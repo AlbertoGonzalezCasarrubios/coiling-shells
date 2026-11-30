@@ -261,7 +261,7 @@ export default {
   'wel.s3': 'En la pestaña Pigmento, haz crecer un patrón con los modelos de Meinhardt y mira cómo cambia al variar sus parámetros.',
   'wel.s4.t': 'Aprende y exporta.',
   'wel.s4':
-    'La ecuación muestra las fórmulas con los valores actuales, Info explica la teoría y Exportar guarda imágenes, un informe en PDF o un modelo para impresión 3D.',
+    'Ver → Ecuación muestra las fórmulas con los valores actuales, Ayuda → Info explica la teoría y Exportar guarda imágenes, un informe en PDF o un modelo para impresión 3D.',
   'wel.s5.t': 'Crea tu propia concha.',
   'wel.s5':
     'El botón de arriba de la barra lateral abre una ventana breve, paso a paso: forma, ornamento, color y aspecto, y después llévatela como fondo de pantalla, PDF o pieza impresa en 3D.',

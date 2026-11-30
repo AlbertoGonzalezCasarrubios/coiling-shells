@@ -258,7 +258,7 @@ export default {
   'wel.s3': 'In the Pigment tab, grow a pattern with Meinhardt’s models and see how it changes as you vary its parameters.',
   'wel.s4.t': 'Learn and export.',
   'wel.s4':
-    'The Equation panel shows the formulas with the current values, About explains the theory, and Export saves images, a PDF report or a model for 3D printing.',
+    'View → Equation shows the formulas with the current values, Help → About explains the theory, and Export saves images, a PDF report or a model for 3D printing.',
   'wel.s5.t': 'Create your own shell.',
   'wel.s5':
     'The button at the top of the sidebar opens a short step-by-step window: shape, ornament, colour and look, and then take it with you as a wallpaper, a PDF or a 3D print.',
