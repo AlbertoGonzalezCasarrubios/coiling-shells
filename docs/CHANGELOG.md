@@ -25,6 +25,8 @@ All notable changes to this project are documented in this file. The format is b
 - Tidier repository: `ARCHITECTURE.md`, `CHANGELOG.md` and `LICENSE-CONTENT.md` are now in `docs/`, the ESLint and TypeScript settings in `config/`, and the Prettier settings in `package.json`.
 
 ### Fixed
+- The render mode chosen by the user is kept: changing the relief, opening the Ornament or Pigment tab, undoing, or coming back from the challenge or the shell creator no longer switches *Lines* to *Solid* (which showed the pattern's colours). Only choosing a pattern switches *Lines* to *Solid*, since colour cannot be seen in lines, and a notice over the 3D view says so and offers *Back to lines*; in *Lines* mode with a pattern, the Pigment tab offers *Show as solid*.
+- A shape preset keeps the orientation chosen by the user; planispiral shells are only turned face-on while the user has not chosen one.
 - After *Create your own shell* had been opened, the challenge showed no sliders: the creator hid every step panel on the page, including the challenge's, which uses the same class.
 - The challenge said that 90 % passes every level; it now gives the score of the current level (85 % in the first one).
 - The space–time record in time, its PDF version and the gallery thumbnails squeezed the whole growth into a fixed box, so long records such as *Oliva* looked flattened into horizontal streaks. Each whorl is now as tall as the last whorl on the shell: the record scrolls and opens on the aperture, the PDF draws it narrower when it is tall, the saved pattern image has the same proportions, and the thumbnails show the last part of the growth.

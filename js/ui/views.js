@@ -53,6 +53,9 @@ export function updateGround() {
   if (minY !== null) ground.position.y = minY - 0.002;
 }
 
+/** Whether the user has chosen the orientation: then loading a shell does not change it. */
+export let orientChosen = false;
+
 export function setOrient(mode, { animate = true } = {}) {
   state.orient = mode;
   controls.enableRotate = mode !== 'free';
@@ -134,7 +137,12 @@ export function stepTween(now) {
 
 /** Connects this part of the interface to the rest of the app. */
 export function initViews() {
-  qsa('.orient [data-orient]').forEach((b) => b.addEventListener('click', () => setOrient(b.dataset.orient)));
+  qsa('.orient [data-orient]').forEach((b) =>
+    b.addEventListener('click', () => {
+      orientChosen = true;
+      setOrient(b.dataset.orient);
+    }),
+  );
 
   renderer.domElement.addEventListener('pointerdown', (e) => {
     freeDrag.pointers.add(e.pointerId);

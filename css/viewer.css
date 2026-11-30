@@ -134,7 +134,7 @@
 }
 .restore:hover, .restore:focus-visible { opacity: 1; }
 body.clean .restore { display: inline-flex; }
-body.clean :is(.sidebar, .formula, .toolbar, .overlays, .views) { display: none !important; }
+body.clean :is(.sidebar, .formula, .toolbar, .overlays, .views, .mode-notice) { display: none !important; }
 body.clean .app { grid-template-columns: 1fr; }
 body.clean .main { height: 100vh; height: 100dvh; }
 .viewport:fullscreen { background: var(--bg); }
@@ -200,3 +200,25 @@ body.clean .main { height: 100vh; height: 100dvh; }
 /* Undo: an icon-only chip */
 .chip.icon-only { padding-inline: 8px; }
 .chip:disabled { opacity: 0.4; cursor: default; }
+
+/* Says that choosing a pattern switched Lines to Solid, with the way back */
+.mode-notice {
+  position: absolute;
+  bottom: 62px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100% - 32px);
+  padding: 7px 8px 7px 14px;
+  border-radius: 9px;
+  font: 500 12.5px var(--font);
+  color: var(--text);
+  background: color-mix(in srgb, var(--surface) 90%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid var(--accent);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.12);
+}
+.mode-notice[hidden] { display: none; }

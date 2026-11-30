@@ -48,7 +48,7 @@ import {
   initControls,
   syncPresence,
 } from './ui/controls.js';
-import { VIEWS, orientTween, setOrient, stepOrient, stepTween, tween, updateGround, initViews } from './ui/views.js';
+import { VIEWS, orientChosen, orientTween, setOrient, stepOrient, stepTween, tween, updateGround, initViews } from './ui/views.js';
 import {
   PATTERN_CELLS,
   PATTERN_ROWS,
@@ -60,7 +60,7 @@ import {
   drawProfile,
   drawProfileOn,
   drawSpacetime,
-  ensureSurfaceMode,
+  syncLinesNote,
   markPatternCustom,
   onGeometryForPattern,
   paintPattern,
@@ -221,6 +221,7 @@ function applyMode() {
   occluder.visible = m === 'lines' && $('hideHidden').checked;
   ground.visible = m !== 'lines';
   qsa('#mode button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === m)));
+  syncLinesNote();
 }
 
 // Sidebar controls (ui/controls.js)
@@ -273,8 +274,9 @@ function applyShape(shape) {
   state.hand = shape.hand;
   $('hand').value = String(shape.hand);
   setMirror(shape.mirror);
-  // Planispiral shells are shown with the plane of coiling upright (unless rotating freely)
-  if (state.orient !== 'free') setOrient(shape.T === 0 && !shape.mirror ? 'horizontal' : 'vertical');
+  // Planispiral shells are shown with the plane of coiling upright, unless the user
+  // has chosen the orientation (or rotates freely)
+  if (state.orient !== 'free' && !orientChosen) setOrient(shape.T === 0 && !shape.mirror ? 'horizontal' : 'vertical');
   const match = Object.keys(PRESETS).find((k) => SHAPE_KEYS.every((key) => pickShape(PRESETS[k])[key] === shape[key]));
   presetSel.value = match ?? 'custom';
   dirty = true;
@@ -546,8 +548,8 @@ initPigment({
 // The theory of the shape tab: Raup's page of the About window
 $('raupTheory').addEventListener('click', () => openInfo('raup'));
 
-// Shape | Ornament | Pigment tabs. Entering Ornament or Pigment switches the shell
-// to solid (relief and colour are read on the surface); the pattern is chosen in the gallery.
+// Shape | Ornament | Pigment tabs. Changing tab never changes the render mode the
+// user chose; the pattern is chosen in the gallery.
 function showTab(name) {
   qsa('.tabs [data-tab]').forEach((b) => {
     const on = b.dataset.tab === name;
@@ -557,14 +559,8 @@ function showTab(name) {
   $('tab-shape').hidden = name !== 'shape';
   $('tab-pigment').hidden = name !== 'pigment';
   $('tab-ornament').hidden = name !== 'ornament';
-  if (name === 'ornament' && state.mode === 'lines') {
-    state.mode = 'solid';
-    applyMode();
-    writeHash();
-  }
   if (name === 'pigment') {
     computeThumbs();
-    ensureSurfaceMode();
     drawSpacetime();
   }
 }
