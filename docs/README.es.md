@@ -167,7 +167,7 @@ python3 -m http.server 8000      # o bien: npm run serve
 
 Three.js, MathJax y jsPDF se cargan desde un CDN, así que hace falta conexión a internet.
 
-**Teclado:** `Ctrl`/`⌘` `Z` deshacer · `F` pantalla completa · `H` ocultar o mostrar todos los paneles · `Esc` salir de la pantalla completa o volver a mostrar los paneles. La ventana *Info* tiene una página *Controles* con todos los controles de ratón, táctiles y de teclado.
+**Teclado:** `Ctrl`/`⌘` `Z` deshacer · `F` pantalla completa · `H` ocultar o mostrar todos los paneles · `Esc` salir de la pantalla completa o volver a mostrar los paneles. *Ayuda → Controles* reúne todos los controles de ratón, táctiles y de teclado.
 
 **Manual de uso:** `npm run manual` regenera el PDF del manual a partir de `docs/manual/en.html`. Abre la app en Chrome sin ventana, hace todas las capturas e imprime la página en A4; `npm run manual -- --pdf` solo la vuelve a imprimir, con las capturas ya hechas, y `-- --only=cover,overview` repite algunas de ellas. Necesita Chrome o Chromium y Node.js 22 o posterior, como la prueba del navegador.
 

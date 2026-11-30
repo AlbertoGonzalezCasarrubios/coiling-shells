@@ -168,7 +168,7 @@ const SHOTS = [
   {
     name: 'overview',
     url: '',
-    js: `__m.mark([['.brand-mark', 1, 'below'], ['#openWizard', 2, 'right'], ['#openChallenge', 3, 'right'], ['.tabs', 4, 'right'], ['#mode', 5, 'left'], ['#lookMenu', 6, 'below'], ['.views', 7, 'above'], ['#viewport', 8, null, 560, 330]])`,
+    js: `__m.mark([['.brand-mark', 1, 'below'], ['#openWizard', 2, 'right'], ['#openChallenge', 3, 'right'], ['.tabs', 4, 'right'], ['#mode', 5, 'below'], ['#viewMenu', 6, 'below'], ['.views', 7, 'above'], ['#viewport', 8, null, 560, 330]])`,
   },
   {
     name: 'shape',

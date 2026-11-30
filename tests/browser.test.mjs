@@ -426,12 +426,17 @@ const TOUR = String.raw`(async () => {
   document.querySelectorAll('dialog[open]').forEach((d) => d.close());
   console.info('stage about pages');
   $('openInfo').click();
-  for (const p of ['raup', 'meinhardt', 'ornament', 'controls', 'app']) { document.querySelector('.info-tabs [data-page=' + p + ']').click(); await sl(1200); }
+  for (const p of ['raup', 'meinhardt', 'ornament', 'app']) { document.querySelector('.info-tabs [data-page=' + p + ']').click(); await sl(1200); }
   log.mathErrors = document.querySelectorAll('[data-mjx-error]').length;
   await audit('About window', document.querySelector('dialog[open]'));
   document.querySelector('#info .icon-btn, #closeInfo')?.click();
   $('infoDialog')?.close?.();
   document.querySelectorAll('dialog[open]').forEach((d) => d.close());
+  // The controls: a window of their own, from the help menu
+  $('helpMenu').open = true; $('openControls').click(); await sl(500);
+  log.controls = $('controlsDlg').open && !$('helpMenu').open && $('controlsDlg').querySelectorAll('.keys tr').length > 10;
+  await audit('Controls window', $('controlsDlg'));
+  $('closeControls').click();
   // The PDF gets its pattern page: the pattern is applied again
   $('tabbtn-pigment').click(); document.querySelectorAll('#patternGallery button')[1].click();
   await until(() => /pg=1/.test(location.hash) && $('patternStatus').hidden);
@@ -512,6 +517,7 @@ test('the whole interface works in a real browser', { skip, timeout: 400_000 }, 
     for (const k of ['jpg', 'tif', 'stl', '3mf', 'glb', 'pdf']) assert.ok(kinds.includes(k), `export ${k} (${log.files})`);
     assert.equal(log.mechCords, true, 'the mechanical model grows cords on the shell');
     assert.equal(log.custom, true, 'moving a shape slider leaves the preset');
+    assert.equal(log.controls, true, 'Help → Controls opens the window of controls');
     assert.equal(log.keepsLines, true, 'changing the relief or the shape keeps the lines mode');
     assert.equal(log.keepsOrient, true, 'a preset keeps the orientation chosen by the user');
     assert.equal(log.linesNote, true, 'choosing a pattern switches lines to solid with a notice and a way back');

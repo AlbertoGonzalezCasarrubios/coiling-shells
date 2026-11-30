@@ -165,7 +165,7 @@ python3 -m http.server 8000      # or: npm run serve
 
 Three.js, MathJax and jsPDF are loaded from a CDN, so an internet connection is needed.
 
-**Keyboard:** `Ctrl`/`⌘` `Z` undo · `F` fullscreen · `H` hide or show all panels · `Esc` leave fullscreen or show the panels again. The *About* window has a *Controls* page with every mouse, touch and keyboard control.
+**Keyboard:** `Ctrl`/`⌘` `Z` undo · `F` fullscreen · `H` hide or show all panels · `Esc` leave fullscreen or show the panels again. *Help → Controls* lists every mouse, touch and keyboard control.
 
 **User manual:** `npm run manual` rebuilds the PDF of the manual from `docs/manual/en.html`. It opens the app in headless Chrome, takes every screenshot and prints the page to A4; `npm run manual -- --pdf` only prints it again, with the screenshots already taken, and `-- --only=cover,overview` retakes some of them. It needs Chrome or Chromium and Node.js 22 or later, like the browser test.
 

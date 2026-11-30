@@ -64,7 +64,7 @@ export default {
     <h3>Theoretical morphospace</h3>
     <p>Every combination of \\(W, D, T\\) and \\(S\\) is a point in a space of possible shells: the <strong>theoretical morphospace</strong>. Raup drew it as a cube with axes \\(W\\), \\(D\\) and \\(T\\). For planispiral shells (\\(T = 0\\)) there is an important boundary in the \\(W\\)–\\(D\\) plane: successive whorls just touch when \\(D = 1/W\\). Below that curve each whorl overlaps the one before; above it the whorls separate and the tube coils freely, a form that is rare (it occurs in some fossil groups, in a few snails and in the living cephalopod <i>Spirula</i>).</p>
     <p>When Raup placed real shells in this space, he found that they occupy only a few small regions. Most gastropods have low \\(W\\) and small \\(D\\); ammonoids have low \\(W\\) and a wider range of \\(D\\); bivalves and brachiopods have very high \\(W\\). Most of the space is empty. Some of the missing forms would be mechanically weak or impractical to live in, some cannot be built by the way a particular group grows, and some simply never evolved. The morphospace turns this question into something that can be measured and compared.</p>
-    <p>The <em>Morphospace</em> panel in the sidebar shows where the current shell lies; it can also be shown on the 3D view from the <em>Graphs</em> menu. Click or drag on it to move to another point.</p>
+    <p>The <em>Morphospace</em> panel in the sidebar shows where the current shell lies; it can also be shown on the 3D view from the <em>View</em> menu. Click or drag on it to move to another point.</p>
     <p>That panel is a flat <strong>section</strong> of Raup's cube: it shows \\(W\\) and \\(D\\) at the current value of \\(T\\). Moving through it changes only \\(W\\) and \\(D\\); \\(T\\), \\(S\\) and \\(N\\) stay as they are. This matters because the groups differ above all in \\(T\\): gastropods and ammonoids overlap in the \\(W\\)–\\(D\\) plane, but ammonoids are planispiral (\\(T = 0\\)) and most gastropods are not. A snail moved into the ammonoid region keeps its spire, so it does not become an ammonite. The panel fades the regions of groups that do not exist at the current \\(T\\), and clicking a group's name loads a typical shell of that group, with all its parameters. The contact curve \\(D = 1/W\\) is exact for \\(T = 0\\) whatever the aperture shape \\(S\\); with \\(T > 0\\) the whorls also move apart along the axis, so they can be separate below the curve.</p>
 
     <h3>Bivalves</h3>
@@ -269,11 +269,12 @@ export default {
     </table>
     <h3>Toolbar</h3>
     <table class="keys">
-      <tr><td>Lines · Solid · Both</td><td>How the shell is drawn.</td></tr>
-      <tr><td>Equation</td><td>The model equations, in general form and with the current values.</td></tr>
-      <tr><td>Axes</td><td>The x, y, z axes in the corner.</td></tr>
+      <tr><td>Lines · Solid · Both</td><td>How the shell is drawn; the active mode is highlighted.</td></tr>
+      <tr><td>Undo</td><td>Undoes the last change (Ctrl+Z / ⌘Z).</td></tr>
+      <tr><td>View</td><td>The model equations, the x, y, z axes in the corner, and the morphospace and the pigment profile over the 3D view.</td></tr>
       <tr><td>Appearance</td><td>Colours, background, mesh resolution, lines and coiling axis.</td></tr>
-      <tr><td>Graphs</td><td>The morphospace and the pigment profile over the 3D view.</td></tr>
+      <tr><td>Help</td><td>The welcome guide, this window of controls and the About pages.</td></tr>
+      <tr><td>Fullscreen · Hide info</td><td>The two icons on the right (F and H).</td></tr>
     </table>
     <h3>Sliders</h3>
     <p>Drag a slider or type a value in its box. The arrow keys move a focused slider step by step. Every change is stored in the page address, so copying the link shares exactly what is on screen.</p>`,

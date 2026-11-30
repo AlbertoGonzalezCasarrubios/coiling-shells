@@ -317,115 +317,143 @@
     </aside>
 
     <main class="main">
-      <section class="formula" id="formula" hidden>
-        <div class="formula-head">
-          <h2 data-i18n="eq.title">Model equation</h2>
-          <div class="segmented eq-view" role="radiogroup" id="eqView">
-            <button type="button" data-eq="raup" aria-pressed="true" data-i18n="tab.shape">Shape · Raup</button>
-            <button type="button" data-eq="meinhardt" aria-pressed="false" data-i18n="tab.pigment">Pigment · Meinhardt</button>
-          </div>
-          <button type="button" class="icon-btn" id="closeFormula" data-i18n-title="eq.close">
-            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-          </button>
-        </div>
-        <div class="formula-body">
-          <div class="formula-col">
-            <h3 data-i18n="eq.general">General form</h3>
-            <div id="formulaGeneral" class="math"></div>
-            <p class="note" id="eqNote" data-i18n="eq.chirality"></p>
-          </div>
-          <div class="formula-col live">
-            <h3 data-i18n="eq.live">With current values</h3>
-            <div id="formulaLive" class="math" aria-live="polite"></div>
-          </div>
-        </div>
-      </section>
-
       <div class="viewport" id="viewport">
-        <div class="toolbar">
-          <div class="segmented" role="radiogroup" data-i18n-title="mode.label" id="mode">
-            <button type="button" data-mode="lines" aria-pressed="true" data-i18n="mode.lines">Lines</button>
-            <button type="button" data-mode="solid" aria-pressed="false" data-i18n="mode.solid">Solid</button>
-            <button type="button" data-mode="both" aria-pressed="false" data-i18n="mode.both">Both</button>
-          </div>
-          <button type="button" class="chip icon-only" id="undo" data-i18n-title="tb.undo" disabled>
-            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 5.5 4 9l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.5 9h7a4.5 4.5 0 0 1 0 9H9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-          </button>
-          <button type="button" class="chip" id="toggleFormula" aria-pressed="false">
-            <span class="chip-sym">∑</span><span data-i18n="tb.equation">Equation</span>
-          </button>
-          <button type="button" class="chip" id="toggleAxes" aria-pressed="true" data-i18n-title="tb.axes.hint">
-            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 15V3M5 15h12M5 15l-3 3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-            <span data-i18n="tb.axes">Axes</span>
-          </button>
-          <details class="chip-menu" id="lookMenu">
-            <summary class="chip" data-i18n-title="look.hint">
-              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5a7.5 7.5 0 1 0 0 15c1.2 0 1.6-.8 1.2-1.7-.5-1 .1-2.1 1.3-2.1h1.6a3.4 3.4 0 0 0 3.4-3.4C17.5 5.6 14.1 2.5 10 2.5z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="6.3" cy="9" r="1.1" fill="currentColor"/><circle cx="9" cy="6" r="1.1" fill="currentColor"/><circle cx="12.8" cy="6.6" r="1.1" fill="currentColor"/></svg>
-              <span data-i18n="look.title">Appearance</span>
-            </summary>
-            <div class="menu look-menu">
-          <div class="field">
-            <span data-i18n="look.palette">Colour presets</span>
-            <div class="palettes">
-              <button type="button" class="palette" data-palette="light" data-i18n-title="palette.hint">
-                <span class="swatches"><i style="background:#f4f0e6"></i><i style="background:#2b3a4a"></i><i style="background:#e8d3b0"></i></span>
-                <span data-i18n="palette.light">Light</span>
+        <!-- The toolbar and, below it, the equation, over the 3D view: opening it never moves the shell -->
+        <div class="viewer-top">
+          <div class="toolbar">
+            <div class="segmented" role="radiogroup" data-i18n-title="mode.label" id="mode">
+              <button type="button" data-mode="lines" aria-pressed="true">
+                <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3.5" y="3.5" width="13" height="13" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M3.5 8h13M3.5 12h13M8 3.5v13M12 3.5v13" stroke="currentColor" stroke-width="1.1"/></svg>
+                <span data-i18n="mode.lines">Lines</span>
               </button>
-              <button type="button" class="palette" data-palette="dark" data-i18n-title="palette.hint">
-                <span class="swatches"><i style="background:#111821"></i><i style="background:#d8c08c"></i><i style="background:#e4cfae"></i></span>
-                <span data-i18n="palette.dark">Dark</span>
+              <button type="button" data-mode="solid" aria-pressed="false">
+                <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3.5" y="3.5" width="13" height="13" rx="2.5" fill="currentColor" opacity="0.85"/></svg>
+                <span data-i18n="mode.solid">Solid</span>
+              </button>
+              <button type="button" data-mode="both" aria-pressed="false">
+                <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3.5" y="3.5" width="13" height="13" rx="2.5" fill="currentColor" opacity="0.35" stroke="currentColor" stroke-width="1.3"/><path d="M3.5 8h13M3.5 12h13M8 3.5v13M12 3.5v13" stroke="currentColor" stroke-width="1.1"/></svg>
+                <span data-i18n="mode.both">Both</span>
               </button>
             </div>
-          </div>
-          <div class="colors">
-            <label class="color-field"><input type="color" id="lineColor" value="#1f2a37" /><span data-i18n="look.lines">Lines</span></label>
-            <label class="color-field"><input type="color" id="shellColor" value="#e7d3b3" /><span data-i18n="look.shell">Shell</span></label>
-            <label class="color-field"><input type="color" id="bgColor" value="#f3f0e8" /><span data-i18n="look.bg">Background</span></label>
-          </div>
-          <label class="field">
-            <span data-i18n="look.quality">Mesh resolution</span>
-            <select id="quality" class="select">
-              <option value="low" data-i18n="look.low">Low</option>
-              <option value="medium" selected data-i18n="look.medium">Medium</option>
-              <option value="high" data-i18n="look.high">High</option>
-            </select>
-          </label>
-          <div id="vis-params"></div>
-          <div class="toggles">
-            <label class="toggle"><input type="checkbox" id="hideHidden" checked /><span data-i18n="look.hideHidden">Hide back lines</span></label>
-            <label class="toggle"><input type="checkbox" id="bands" checked /><span data-i18n="look.bands">Growth bands (solid)</span></label>
-            <label class="toggle"><input type="checkbox" id="showAxis" /><span data-i18n="look.axis">Show coiling axis</span></label>
-            <div id="axis-params" class="sub-params" hidden></div>
-            <label class="toggle"><input type="checkbox" id="autoRotate" /><span data-i18n="look.autoRotate">Auto-rotate</span></label>
-          </div>
+            <button type="button" class="chip icon-only" id="undo" data-i18n-title="tb.undo" disabled>
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 5.5 4 9l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.5 9h7a4.5 4.5 0 0 1 0 9H9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            </button>
+            <details class="chip-menu" id="viewMenu">
+              <summary class="chip" data-i18n-title="tb.view.hint">
+                <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="3.5" width="15" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M2.5 7.5h15M7 11h6M7 13.5h4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+                <span data-i18n="tb.view">View</span>
+                <svg class="caret" viewBox="0 0 20 20" aria-hidden="true"><path d="m6 8 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </summary>
+              <div class="menu">
+                <button type="button" class="menu-toggle" id="toggleFormula" aria-pressed="false">
+                  <span class="chip-sym">∑</span><span data-i18n="tb.equation">Equation</span>
+                </button>
+                <button type="button" class="menu-toggle" id="toggleAxes" aria-pressed="true" data-i18n-title="tb.axes.hint">
+                  <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 15V3M5 15h12M5 15l-3 3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                  <span data-i18n="tb.axes">Axes</span>
+                </button>
+                <p class="menu-label" data-i18n="tb.graphs">Graphs</p>
+                <label class="toggle"><input type="checkbox" id="ovMorphoToggle" /><span data-i18n="graphs.morpho">Position in the morphospace</span></label>
+                <label class="toggle"><input type="checkbox" id="ovProfileToggle" /><span data-i18n="graphs.profile">Activator and inhibitor on the margin</span></label>
+              </div>
+            </details>
+            <details class="chip-menu" id="lookMenu">
+              <summary class="chip" data-i18n-title="look.hint">
+                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5a7.5 7.5 0 1 0 0 15c1.2 0 1.6-.8 1.2-1.7-.5-1 .1-2.1 1.3-2.1h1.6a3.4 3.4 0 0 0 3.4-3.4C17.5 5.6 14.1 2.5 10 2.5z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="6.3" cy="9" r="1.1" fill="currentColor"/><circle cx="9" cy="6" r="1.1" fill="currentColor"/><circle cx="12.8" cy="6.6" r="1.1" fill="currentColor"/></svg>
+                <span data-i18n="look.title">Appearance</span>
+                <svg class="caret" viewBox="0 0 20 20" aria-hidden="true"><path d="m6 8 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </summary>
+              <div class="menu look-menu">
+            <div class="field">
+              <span data-i18n="look.palette">Colour presets</span>
+              <div class="palettes">
+                <button type="button" class="palette" data-palette="light" data-i18n-title="palette.hint">
+                  <span class="swatches"><i style="background:#f4f0e6"></i><i style="background:#2b3a4a"></i><i style="background:#e8d3b0"></i></span>
+                  <span data-i18n="palette.light">Light</span>
+                </button>
+                <button type="button" class="palette" data-palette="dark" data-i18n-title="palette.hint">
+                  <span class="swatches"><i style="background:#111821"></i><i style="background:#d8c08c"></i><i style="background:#e4cfae"></i></span>
+                  <span data-i18n="palette.dark">Dark</span>
+                </button>
+              </div>
             </div>
-          </details>
-          <details class="chip-menu" id="graphsMenu">
-            <summary class="chip" data-i18n-title="tb.graphs.hint">
-              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3v14h14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M5.5 13.5c2-6 3.5-8 5-3s3 4 6-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-              <span data-i18n="tb.graphs">Graphs</span>
-            </summary>
-            <div class="menu">
-              <label class="toggle"><input type="checkbox" id="ovMorphoToggle" /><span data-i18n="graphs.morpho">Position in the morphospace</span></label>
-              <label class="toggle"><input type="checkbox" id="ovProfileToggle" /><span data-i18n="graphs.profile">Activator and inhibitor on the margin</span></label>
+            <div class="colors">
+              <label class="color-field"><input type="color" id="lineColor" value="#1f2a37" /><span data-i18n="look.lines">Lines</span></label>
+              <label class="color-field"><input type="color" id="shellColor" value="#e7d3b3" /><span data-i18n="look.shell">Shell</span></label>
+              <label class="color-field"><input type="color" id="bgColor" value="#f3f0e8" /><span data-i18n="look.bg">Background</span></label>
             </div>
-          </details>
-          <button type="button" class="chip" id="openWelcome" data-i18n-title="tb.guide.hint">
-            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 4.5h5a2 2 0 0 1 2 2v9a1.5 1.5 0 0 0-1.5-1.5h-5.5zM16.5 4.5h-5a2 2 0 0 0-2 2v9a1.5 1.5 0 0 1 1.5-1.5h5.5z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
-            <span data-i18n="tb.guide">Guide</span>
-          </button>
-          <button type="button" class="chip" id="openInfo">
-            <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="10" cy="6.2" r="1.1" fill="currentColor"/></svg>
-            <span data-i18n="tb.info">About</span>
-          </button>
-          <button type="button" class="chip" id="toggleFullscreen" aria-pressed="false" data-i18n-title="tb.fullscreen.hint">
-            <svg viewBox="0 0 20 20" aria-hidden="true"><path id="fsIcon" d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            <span id="fsLabel" data-i18n="tb.fullscreen">Fullscreen</span>
-          </button>
-          <button type="button" class="chip" id="hideInfo" data-i18n-title="tb.hideInfo.hint">
-            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 10s3-6 8-6 8 6 8 6-3 6-8 6-8-6-8-6z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="10" cy="10" r="2.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M3 17 17 3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-            <span data-i18n="tb.hideInfo">Hide info</span>
-          </button>
+            <label class="field">
+              <span data-i18n="look.quality">Mesh resolution</span>
+              <select id="quality" class="select">
+                <option value="low" data-i18n="look.low">Low</option>
+                <option value="medium" selected data-i18n="look.medium">Medium</option>
+                <option value="high" data-i18n="look.high">High</option>
+              </select>
+            </label>
+            <div id="vis-params"></div>
+            <div class="toggles">
+              <label class="toggle"><input type="checkbox" id="hideHidden" checked /><span data-i18n="look.hideHidden">Hide back lines</span></label>
+              <label class="toggle"><input type="checkbox" id="bands" checked /><span data-i18n="look.bands">Growth bands (solid)</span></label>
+              <label class="toggle"><input type="checkbox" id="showAxis" /><span data-i18n="look.axis">Show coiling axis</span></label>
+              <div id="axis-params" class="sub-params" hidden></div>
+              <label class="toggle"><input type="checkbox" id="autoRotate" /><span data-i18n="look.autoRotate">Auto-rotate</span></label>
+            </div>
+              </div>
+            </details>
+            <details class="chip-menu" id="helpMenu">
+              <summary class="chip" data-i18n-title="tb.help.hint">
+                <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7.8 7.8a2.3 2.3 0 1 1 3.2 2.1c-.6.3-1 .8-1 1.5v.4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="10" cy="14.4" r="1" fill="currentColor"/></svg>
+                <span data-i18n="tb.help">Help</span>
+                <svg class="caret" viewBox="0 0 20 20" aria-hidden="true"><path d="m6 8 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </summary>
+              <div class="menu">
+                <button type="button" class="menu-item" id="openWelcome" data-i18n-title="tb.guide.hint">
+                  <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 4.5h5a2 2 0 0 1 2 2v9a1.5 1.5 0 0 0-1.5-1.5h-5.5zM16.5 4.5h-5a2 2 0 0 0-2 2v9a1.5 1.5 0 0 1 1.5-1.5h5.5z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+                  <span data-i18n="tb.guide">Guide</span>
+                </button>
+                <button type="button" class="menu-item" id="openControls" data-i18n-title="tb.controls.hint">
+                <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="5" width="15" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5.5 8h1M8.5 8h1M11.5 8h1M14 8h.5M6 12h8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                <span data-i18n="info.page.controls">Controls</span>
+              </button>
+              <button type="button" class="menu-item" id="openInfo">
+                  <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="10" cy="6.2" r="1.1" fill="currentColor"/></svg>
+                  <span data-i18n="tb.info">About</span>
+                </button>
+              </div>
+            </details>
+            <span class="toolbar-spacer" aria-hidden="true"></span>
+            <button type="button" class="chip icon-only" id="toggleFullscreen" aria-pressed="false" data-i18n-title="tb.fullscreen.hint">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path id="fsIcon" d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span id="fsLabel" class="sr-only" data-i18n="tb.fullscreen">Fullscreen</span>
+            </button>
+            <button type="button" class="chip icon-only" id="hideInfo" data-i18n-title="tb.hideInfo.hint">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 10s3-6 8-6 8 6 8 6-3 6-8 6-8-6-8-6z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="10" cy="10" r="2.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M3 17 17 3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+              <span class="sr-only" data-i18n="tb.hideInfo">Hide info</span>
+            </button>
+          </div>
+          <section class="formula" id="formula" hidden>
+            <div class="formula-head">
+              <h2 data-i18n="eq.title">Model equation</h2>
+              <div class="segmented eq-view" role="radiogroup" id="eqView">
+                <button type="button" data-eq="raup" aria-pressed="true" data-i18n="tab.shape">Shape · Raup</button>
+                <button type="button" data-eq="meinhardt" aria-pressed="false" data-i18n="tab.pigment">Pigment · Meinhardt</button>
+              </div>
+              <button type="button" class="icon-btn" id="closeFormula" data-i18n-title="eq.close">
+                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              </button>
+            </div>
+            <div class="formula-body">
+              <div class="formula-col">
+                <h3 data-i18n="eq.general">General form</h3>
+                <div id="formulaGeneral" class="math"></div>
+                <p class="note" id="eqNote" data-i18n="eq.chirality"></p>
+              </div>
+              <div class="formula-col live">
+                <h3 data-i18n="eq.live">With current values</h3>
+                <div id="formulaLive" class="math" aria-live="polite"></div>
+              </div>
+            </div>
+          </section>
         </div>
 
         <button type="button" class="chip restore" id="showInfo" data-i18n-title="tb.showInfo.hint">
@@ -504,16 +532,24 @@
       <button type="button" role="tab" data-page="raup" aria-selected="true" data-i18n="info.page.raup">Raup · shape</button>
       <button type="button" role="tab" data-page="meinhardt" aria-selected="false" tabindex="-1" data-i18n="info.page.meinhardt">Meinhardt · pigment</button>
       <button type="button" role="tab" data-page="ornament" aria-selected="false" tabindex="-1" data-i18n="info.page.ornament">Ornament · mechanics</button>
-      <button type="button" role="tab" data-page="controls" aria-selected="false" tabindex="-1" data-i18n="info.page.controls">Controls</button>
       <button type="button" role="tab" data-page="app" aria-selected="false" tabindex="-1" data-i18n="info.page.app">Credits</button>
     </div>
     <div class="info-body" id="infoBody" tabindex="0">
       <div class="info-page" data-page="raup" role="tabpanel" data-i18n-html="info.raup"></div>
       <div class="info-page" data-page="meinhardt" role="tabpanel" data-i18n-html="info.meinhardt" hidden></div>
       <div class="info-page" data-page="ornament" role="tabpanel" data-i18n-html="info.ornament" hidden></div>
-      <div class="info-page" data-page="controls" role="tabpanel" data-i18n-html="info.controls" hidden></div>
       <div class="info-page" data-page="app" role="tabpanel" data-i18n-html="info.app" hidden></div>
     </div>
+  </dialog>
+
+  <dialog class="info controls-dlg" id="controlsDlg" aria-labelledby="controlsTitle">
+    <div class="info-head">
+      <h2 id="controlsTitle" data-i18n="info.page.controls">Controls</h2>
+      <button type="button" class="icon-btn" id="closeControls" data-i18n-title="info.close">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="info-body" tabindex="0" data-i18n-html="info.controls"></div>
   </dialog>
 
   <dialog class="info export" id="exportDlg" aria-labelledby="exportTitle">
