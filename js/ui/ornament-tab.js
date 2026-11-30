@@ -13,7 +13,7 @@ import { ORN_BOOLS, ORN_KEYS, ORN_PARAMS, SHAPE_KEYS, state } from './state.js';
 import { $, f, qsa } from './util.js';
 
 // Provided by main.js through init()
-let applyMode, applyShape, controlsByKey, createParam, markDirty;
+let applyShape, controlsByKey, createParam, markDirty;
 
 // Ornament tab
 export const ornPresetSel = $('ornPreset');
@@ -67,10 +67,7 @@ function openActiveDrawers() {
 
 export function onOrnamentChange() {
   ornPresetSel.value = ornPresetKey();
-  if (state.mode === 'lines' && hasOrnament(state)) {
-    state.mode = 'solid'; // relief is read on the surface
-    applyMode();
-  }
+  // The render mode is the user's: the line drawing also follows the relief
   markDirty();
 }
 function setOrnMode(mode) {
@@ -199,7 +196,7 @@ export function drawMech() {
 
 /** Connects this part of the interface to the rest of the app. */
 export function initOrnamentTab(ctx) {
-  ({ applyMode, applyShape, controlsByKey, createParam, markDirty } = ctx);
+  ({ applyShape, controlsByKey, createParam, markDirty } = ctx);
   ORN_PARAMS.forEach((d) => createParam(d, $(`${d.box}-params`), { compact: true, onChange: onOrnamentChange }));
   for (const k of ORN_BOOLS) {
     $(k).checked = !!state[k];

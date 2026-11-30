@@ -204,6 +204,10 @@
           </div>
           <div class="pattern-gallery" id="patternGallery" role="radiogroup" data-i18n-title="pig.preset"></div>
           <button type="button" class="btn btn-wide" id="pigClear" data-i18n="pig.clear">Remove colour</button>
+          <p class="note" id="pigLinesNote" hidden>
+            <span data-i18n="pig.linesNote">The colour is only seen in Solid or Both mode.</span>
+            <button type="button" class="link-btn" id="pigShowSolid" data-i18n="pig.showSolid">Show as solid</button>
+          </p>
           <p class="note" data-i18n="pig.note"></p>
         </section>
 
@@ -456,6 +460,11 @@
             </div>
             <p class="note" id="ovProfileEmpty" data-i18n="graphs.profile.empty" hidden></p>
           </section>
+        </div>
+
+        <div class="mode-notice" id="modeNotice" role="status" hidden>
+          <span data-i18n="mode.toSolid">Solid mode, to show the colour</span>
+          <button type="button" class="link-btn" id="modeNoticeBack" data-i18n="mode.backToLines">Back to lines</button>
         </div>
 
         <div class="views" role="group" data-i18n-title="views.label">

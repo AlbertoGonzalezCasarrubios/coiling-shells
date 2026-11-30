@@ -290,6 +290,27 @@ const TOUR = String.raw`(async () => {
   log.ornHash = /sn=12/.test(location.hash);
   for (const m of ['lines', 'both', 'solid']) { document.querySelector('#mode [data-mode=' + m + ']').click(); await sl(300); }
   for (const o of ['vertical', 'free', 'horizontal']) { document.querySelector('[data-orient=' + o + ']').click(); await sl(300); }
+  // The render mode and the orientation are the user's: nothing else changes them
+  const modeIs = (m) => document.querySelector('#mode [data-mode=' + m + ']').getAttribute('aria-pressed') === 'true';
+  document.querySelector('#mode [data-mode=lines]').click(); await sl(300);
+  $('tabbtn-ornament').click(); await sl(200);
+  $('ornPreset').value = 'cerithium'; $('ornPreset').dispatchEvent(new Event('change')); await sl(1200);
+  $('preset').value = 'caracol'; $('preset').dispatchEvent(new Event('change')); await sl(800);
+  log.keepsLines = modeIs('lines') && /m=lines/.test(location.hash);
+  log.keepsOrient = document.querySelector('[data-orient=horizontal]').getAttribute('aria-pressed') === 'true';
+  // Opening the pigment tab keeps lines; choosing a pattern switches to solid with a
+  // notice and its way back; then, in lines with a pattern, the tab offers the solid
+  $('tabbtn-pigment').click(); await sl(300);
+  log.linesNote = modeIs('lines');
+  document.querySelectorAll('#patternGallery button')[1].click(); await sl(2500);
+  log.linesNote = log.linesNote && modeIs('solid') && !$('modeNotice').hidden;
+  $('modeNoticeBack').click(); await sl(300);
+  log.linesNote = log.linesNote && modeIs('lines') && $('modeNotice').hidden && !$('pigLinesNote').hidden;
+  $('pigShowSolid').click(); await sl(300);
+  log.linesNote = log.linesNote && modeIs('solid') && $('pigLinesNote').hidden;
+  // Back to where the tour was: the spiny ammonite, solid, face-on
+  $('pigClear').click(); $('tabbtn-shape').click();
+  $('ornPreset').value = 'spinyAmmonite'; $('ornPreset').dispatchEvent(new Event('change')); await sl(1200);
   document.querySelector('[data-view=apical]').click(); await sl(800);
   $('toggleFormula').click(); await sl(2500); $('toggleFormula').click();
   console.info('stage pattern');
@@ -491,6 +512,9 @@ test('the whole interface works in a real browser', { skip, timeout: 400_000 }, 
     for (const k of ['jpg', 'tif', 'stl', '3mf', 'glb', 'pdf']) assert.ok(kinds.includes(k), `export ${k} (${log.files})`);
     assert.equal(log.mechCords, true, 'the mechanical model grows cords on the shell');
     assert.equal(log.custom, true, 'moving a shape slider leaves the preset');
+    assert.equal(log.keepsLines, true, 'changing the relief or the shape keeps the lines mode');
+    assert.equal(log.keepsOrient, true, 'a preset keeps the orientation chosen by the user');
+    assert.equal(log.linesNote, true, 'choosing a pattern switches lines to solid with a notice and a way back');
     assert.equal(log.presetLoaded && log.morphoPick, true, 'a click on the morphospace chart picks W and D');
     assert.equal(log.clean, true, 'H hides the panels');
     for (const f of log.files) assert.ok(+f.split(':')[1] > 1000, `non-empty file ${f}`);

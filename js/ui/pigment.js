@@ -608,7 +608,17 @@ export function buildGallery() {
       c.height = THUMB.rows;
       card.append(c, document.createElement('span'));
     }
-    card.addEventListener('click', () => selectPattern(key));
+    card.addEventListener('click', () => {
+      selectPattern(key);
+      // Choosing a pattern asks to see colour: in lines mode it cannot be seen, so the
+      // shell switches to solid and a notice says so, with the way back
+      if (key !== 'none' && state.mode === 'lines') {
+        state.mode = 'solid';
+        applyMode();
+        writeHash();
+        showModeNotice();
+      }
+    });
     gallery.append(card);
   }
   updateGalleryLabels();
@@ -673,22 +683,34 @@ export function markPatternCustom() {
   updateGallerySelection();
 }
 
-/** Colour is seen on the surface: lines are removed and the mode switches to solid. */
-export function ensureSurfaceMode() {
-  if (state.mode !== 'solid') {
-    state.mode = 'solid';
-    applyMode();
-    writeHash();
-  }
+/**
+ * Colour is only seen on the surface. The render mode is the user's: only
+ * choosing a pattern in the gallery switches lines to solid, with a notice that
+ * offers the way back. Anything else (opening the tab, undo, a restored shell)
+ * keeps the mode, and in lines mode with a pattern a note in the tab offers the solid.
+ */
+export function syncLinesNote() {
+  $('pigLinesNote').hidden = !(pattern.on && state.mode === 'lines');
+  // The notice of the switch to solid goes once the mode is changed again
+  if (state.mode !== 'solid') hideModeNotice();
+}
+
+let noticeTimer = 0;
+function showModeNotice() {
+  $('modeNotice').hidden = false;
+  clearTimeout(noticeTimer);
+  noticeTimer = setTimeout(hideModeNotice, 8000);
+}
+function hideModeNotice() {
+  clearTimeout(noticeTimer);
+  $('modeNotice').hidden = true;
 }
 
 export function setPatternOn(on) {
   pattern.on = on;
   $('pigBody').hidden = !on;
-  if (on) {
-    ensureSurfaceMode();
-    if (!patternValues) computePattern();
-  }
+  if (on && !patternValues) computePattern();
+  syncLinesNote();
   applyShellMaterial();
   updateGallerySelection();
   writeHash();
@@ -850,6 +872,16 @@ export function initPigment(ctx) {
 
   $('pigTheory').addEventListener('click', () => openInfo('meinhardt'));
   $('pigClear').addEventListener('click', () => setPatternOn(false));
+  $('modeNoticeBack').addEventListener('click', () => {
+    state.mode = 'lines';
+    applyMode();
+    writeHash();
+  });
+  $('pigShowSolid').addEventListener('click', () => {
+    state.mode = 'solid';
+    applyMode();
+    writeHash();
+  });
 
   $('savePattern').addEventListener('click', () => {
     if (patternValues) downloadImage(recordImage(), `meinhardt_${pattern.preset}_seed${pattern.seed}`, $('savePatternFormat').value);
