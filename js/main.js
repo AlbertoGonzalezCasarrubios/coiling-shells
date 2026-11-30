@@ -426,6 +426,13 @@ $('closeFormula').addEventListener('click', () => setFormulaOpen(false));
 $('openInfo').addEventListener('click', () => openInfo());
 qsa('.info-tabs [data-page]').forEach((b) => b.addEventListener('click', () => showInfoPage(b.dataset.page)));
 $('closeInfo').addEventListener('click', () => infoDialog.close());
+// Controls: a window of its own, apart from the explanations of the About window
+const controlsDlg = $('controlsDlg');
+$('openControls').addEventListener('click', () => controlsDlg.showModal());
+$('closeControls').addEventListener('click', () => controlsDlg.close());
+controlsDlg.addEventListener('click', (e) => {
+  if (e.target === controlsDlg) controlsDlg.close(); // a click on the backdrop
+});
 infoDialog.addEventListener('click', (e) => {
   if (e.target === infoDialog) infoDialog.close(); // click on the backdrop
 });
@@ -584,7 +591,6 @@ if (pattern.on) computePattern();
 // Charts overlaid on the 3D view (off by default)
 // ---------------------------------------------------------------------------
 
-const graphsMenu = $('graphsMenu');
 $('ovMorphoToggle').addEventListener('change', (e) => {
   $('ovMorpho').hidden = !e.target.checked;
   drawMorpho();
@@ -593,8 +599,12 @@ $('ovProfileToggle').addEventListener('change', (e) => {
   $('ovProfile').hidden = !e.target.checked;
   drawProfile();
 });
-// Toolbar menus (graphs, appearance): one open at a time, closed by a click outside or Escape
-const toolbarMenus = [graphsMenu, $('lookMenu')];
+// Toolbar menus (view, appearance, help): one open at a time, closed by a click outside or Escape
+const toolbarMenus = [$('viewMenu'), $('lookMenu'), $('helpMenu')];
+// The actions of the help menu open a window: the menu closes behind them
+$('helpMenu')
+  .querySelectorAll('.menu-item')
+  .forEach((b) => b.addEventListener('click', () => ($('helpMenu').open = false)));
 document.addEventListener('pointerdown', (e) => {
   for (const m of toolbarMenus) if (m.open && !m.contains(e.target)) m.open = false;
 });
