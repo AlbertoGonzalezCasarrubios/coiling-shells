@@ -253,6 +253,10 @@ const TOUR = String.raw`(async () => {
   });
   const audit = async (name, context = document) => {
     if (!log.a11yRan) return;
+    // Colours are checked as the user sees them: after the transitions (the sliding pills, fades) end
+    // (finite ones only, and at most one second: a spinner never ends)
+    const ending = document.getAnimations().filter((a) => a.effect?.getTiming().iterations !== Infinity);
+    await Promise.race([Promise.all(ending.map((a) => a.finished.catch(() => {}))), sl(1000)]);
     const r = await axe.run(context, { resultTypes: ['violations'] });
     for (const v of r.violations) if (v.impact === 'serious' || v.impact === 'critical') log.a11y.push(name + ': ' + v.id + ' (' + v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(', ') + ')');
   };
@@ -357,8 +361,11 @@ const TOUR = String.raw`(async () => {
   await sl(600); $('undo').click();
   log.lookUndone = await until(() => $('bgColor').value === bg0);
   // Then undo goes back through the slider drag to the plain shell
-  for (let i = 0; i < 3 && !/pg=0/.test(location.hash); i++) { await sl(600); $('undo').click(); await until(() => !$('patternStatus').hidden || /pg=0/.test(location.hash), 1500); }
+  // (each undo waits for the address to settle, so that a slow machine never undoes one step too many)
+  for (let i = 0; i < 3 && !/pg=0/.test(location.hash); i++) { await sl(600); $('undo').click(); await until(() => /pg=0/.test(location.hash), 2000); }
   log.undone = await until(() => /pg=0/.test(location.hash), 3000);
+  // ... and stops there: the shell is still the spiny ammonite (its spines are checked in the exports)
+  log.undoneStops = /sn=12/.test(location.hash);
   console.info('stage shell creator');
   // The creator starts from the garden snail; the shell of the main view can be brought in
   $('preset').value = 'turritella'; $('preset').dispatchEvent(new Event('change')); await sl(800);
@@ -428,10 +435,16 @@ const TOUR = String.raw`(async () => {
   $('openInfo').click();
   for (const p of ['raup', 'meinhardt', 'ornament', 'app']) { document.querySelector('.info-tabs [data-page=' + p + ']').click(); await sl(1200); }
   log.mathErrors = document.querySelectorAll('[data-mjx-error]').length;
-  await audit('About window', document.querySelector('dialog[open]'));
+  await audit('Theory window', document.querySelector('dialog[open]'));
   document.querySelector('#info .icon-btn, #closeInfo')?.click();
   $('infoDialog')?.close?.();
   document.querySelectorAll('dialog[open]').forEach((d) => d.close());
+  // The three lines fold the side panel away: the 3D view takes the whole width, and they bring it back
+  const vw0 = $('viewport').clientWidth;
+  $('toggleSidebar').click();
+  log.sidebar = (await until(() => $('viewport').clientWidth > vw0 + 200, 5000)) && $('toggleSidebar').getAttribute('aria-expanded') === 'false';
+  $('toggleSidebar').click();
+  log.sidebar = log.sidebar && (await until(() => Math.abs($('viewport').clientWidth - vw0) < 2, 5000));
   // The controls: a window of their own, from the help menu
   $('helpMenu').open = true; $('openControls').click(); await sl(500);
   log.controls = $('controlsDlg').open && !$('helpMenu').open && $('controlsDlg').querySelectorAll('.keys tr').length > 10;
@@ -441,6 +454,8 @@ const TOUR = String.raw`(async () => {
   $('tabbtn-pigment').click(); document.querySelectorAll('#patternGallery button')[1].click();
   await until(() => /pg=1/.test(location.hash) && $('patternStatus').hidden);
   console.info('stage exports');
+  // The shell must still be the spiny ammonite here (the address is logged to find out, if not)
+  log.exportShell = /sn=12/.test(location.hash) || location.hash;
   $('openExport').click(); await sl(1200);
   // Spines (the spiny ammonite) printed very small: the warning appears
   await until(() => $('exDims').textContent !== '');
@@ -492,7 +507,9 @@ test('the whole interface works in a real browser', { skip, timeout: 400_000 }, 
     assert.equal(log.patternTiff, true, 'the pattern button saves a TIFF');
     assert.equal(log.lookHash, true, 'the colours reach the address');
     assert.equal(log.lookUndone, true, 'undo restores the previous colours');
+    assert.equal(log.undoneStops, true, 'undo stops at the shell without pattern, which keeps its spines');
     assert.equal(log.undone, true, 'undo removes it again');
+    assert.equal(log.exportShell, true, 'the exports start from the spiny ammonite');
     assert.equal(log.spineOk, true, 'no spine warning at 80 mm');
     assert.equal(log.spineWarn, true, 'spine warning at 20 mm');
     assert.equal(log.wizardClosed, true, 'the shell creator gives the canvas back');
@@ -518,6 +535,7 @@ test('the whole interface works in a real browser', { skip, timeout: 400_000 }, 
     assert.equal(log.mechCords, true, 'the mechanical model grows cords on the shell');
     assert.equal(log.custom, true, 'moving a shape slider leaves the preset');
     assert.equal(log.controls, true, 'Help → Controls opens the window of controls');
+    assert.equal(log.sidebar, true, 'the three lines hide the side panel and bring it back');
     assert.equal(log.keepsLines, true, 'changing the relief or the shape keeps the lines mode');
     assert.equal(log.keepsOrient, true, 'a preset keeps the orientation chosen by the user');
     assert.equal(log.linesNote, true, 'choosing a pattern switches lines to solid with a notice and a way back');
