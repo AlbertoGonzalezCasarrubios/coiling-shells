@@ -321,6 +321,9 @@
         <!-- The toolbar and, below it, the equation, over the 3D view: opening it never moves the shell -->
         <div class="viewer-top">
           <div class="toolbar">
+            <button type="button" class="chip icon-only" id="toggleSidebar" aria-controls="sidebar" aria-expanded="true" data-i18n-title="tb.sidebar.hint">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 5.5h13M3.5 10h13M3.5 14.5h13" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+            </button>
             <div class="segmented" role="radiogroup" data-i18n-title="mode.label" id="mode">
               <button type="button" data-mode="lines" aria-pressed="true">
                 <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3.5" y="3.5" width="13" height="13" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M3.5 8h13M3.5 12h13M8 3.5v13M12 3.5v13" stroke="currentColor" stroke-width="1.1"/></svg>
@@ -417,7 +420,7 @@
               </button>
               <button type="button" class="menu-item" id="openInfo">
                   <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="10" cy="6.2" r="1.1" fill="currentColor"/></svg>
-                  <span data-i18n="tb.info">About</span>
+                  <span data-i18n="tb.info">Theory</span>
                 </button>
               </div>
             </details>
@@ -523,7 +526,7 @@
 
   <dialog class="info" id="info" aria-labelledby="infoTitle">
     <div class="info-head">
-      <h2 id="infoTitle" data-i18n="info.title">About this app</h2>
+      <h2 id="infoTitle" data-i18n="info.title">Theory</h2>
       <button type="button" class="icon-btn" id="closeInfo" data-i18n-title="info.close">
         <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
       </button>

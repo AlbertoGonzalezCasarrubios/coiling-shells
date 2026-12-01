@@ -48,6 +48,7 @@ import {
   initControls,
   syncPresence,
 } from './ui/controls.js';
+import { initPills } from './ui/pill.js';
 import { VIEWS, orientChosen, orientTween, setOrient, stepOrient, stepTween, tween, updateGround, initViews } from './ui/views.js';
 import {
   PATTERN_CELLS,
@@ -469,6 +470,12 @@ $('toggleFullscreen').addEventListener('click', toggleFullscreen);
 document.addEventListener('fullscreenchange', updateFullscreenButton);
 document.addEventListener('webkitfullscreenchange', updateFullscreenButton);
 $('hideInfo').addEventListener('click', () => setClean(true));
+// The three lines: hide or show only the side panel, so the 3D view takes the whole width
+function setSidebar(open) {
+  document.body.classList.toggle('no-sidebar', !open);
+  $('toggleSidebar').setAttribute('aria-expanded', String(open));
+}
+$('toggleSidebar').addEventListener('click', () => setSidebar(document.body.classList.contains('no-sidebar')));
 $('showInfo').addEventListener('click', () => setClean(false));
 
 window.addEventListener('keydown', (e) => {
@@ -542,6 +549,8 @@ function stepGrow(now) {
 
 // Views and orientation (ui/views.js)
 initViews();
+// Sliding indicators under the active button of every group (mode, views, orientation, tabs…)
+initPills();
 
 // Pigment tab (ui/pigment.js)
 initPigment({
@@ -770,7 +779,11 @@ function resize() {
   camera.updateProjectionMatrix();
   lineMat.resolution.set(w, h);
   axisMat.resolution.set(w, h);
+  // Resizing empties the canvas: the shell is drawn again at once, before the page is
+  // painted, so it never flickers (e.g. while the side panel folds away)
+  if (loopStarted && !welcomeDlg.open) renderFrame();
 }
+let loopStarted = false;
 new ResizeObserver(resize).observe(viewport);
 new ResizeObserver(() => wizardDlg.open && resize()).observe($('wizView'));
 new ResizeObserver(() => challengeDlg.open && resize()).observe($('chView'));
@@ -808,6 +821,7 @@ applyMode();
 setOrient(state.orient, { animate: false });
 startUndo(); // undo history starts from the state the page opened with
 
+loopStarted = true;
 renderer.setAnimationLoop((now) => {
   if (welcomeDlg.open) return; // the guide covers the viewer: no need to draw it
   if (growAnim) stepGrow(now);

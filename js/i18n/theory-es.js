@@ -1,5 +1,5 @@
 /**
- * Long pages of the About window in Spanish: the theory of each model, the
+ * Long pages of the Theory window in Spanish: the theory of each model, the
  * controls and the credits (HTML with TeX, typeset by MathJax when shown).
  */
 import {
@@ -274,7 +274,8 @@ export default {
       <tr><td>Deshacer</td><td>Deshace el último cambio (Ctrl+Z / ⌘Z).</td></tr>
       <tr><td>Ver</td><td>Las ecuaciones del modelo, los ejes x, y, z de la esquina, y el morfoespacio y el perfil del pigmento sobre la vista 3D.</td></tr>
       <tr><td>Apariencia</td><td>Colores, fondo, resolución de la malla, líneas y eje de enrollamiento.</td></tr>
-      <tr><td>Ayuda</td><td>La guía de bienvenida, esta ventana de controles y las páginas de Acerca de.</td></tr>
+      <tr><td>Ayuda</td><td>La guía de bienvenida, esta ventana de controles y la teoría.</td></tr>
+      <tr><td>Tres líneas</td><td>Oculta o muestra el panel lateral, para dar a la vista 3D todo el ancho.</td></tr>
       <tr><td>Pantalla completa · Ocultar info</td><td>Los dos iconos de la derecha (F y H).</td></tr>
     </table>
     <h3>Deslizadores</h3>

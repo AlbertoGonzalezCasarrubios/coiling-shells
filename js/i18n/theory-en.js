@@ -1,5 +1,5 @@
 /**
- * Long pages of the About window in English: the theory of each model, the
+ * Long pages of the Theory window in English: the theory of each model, the
  * controls and the credits (HTML with TeX, typeset by MathJax when shown).
  */
 import {
@@ -273,7 +273,8 @@ export default {
       <tr><td>Undo</td><td>Undoes the last change (Ctrl+Z / ⌘Z).</td></tr>
       <tr><td>View</td><td>The model equations, the x, y, z axes in the corner, and the morphospace and the pigment profile over the 3D view.</td></tr>
       <tr><td>Appearance</td><td>Colours, background, mesh resolution, lines and coiling axis.</td></tr>
-      <tr><td>Help</td><td>The welcome guide, this window of controls and the About pages.</td></tr>
+      <tr><td>Help</td><td>The welcome guide, this window of controls and the theory.</td></tr>
+      <tr><td>Three lines</td><td>Hide or show the side panel, to give the 3D view the whole width.</td></tr>
       <tr><td>Fullscreen · Hide info</td><td>The two icons on the right (F and H).</td></tr>
     </table>
     <h3>Sliders</h3>

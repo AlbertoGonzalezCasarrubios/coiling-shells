@@ -137,13 +137,12 @@
   cursor: pointer;
   white-space: nowrap;
 }
-.views button:hover { background: var(--surface-2); color: var(--text); }
-.views button.active { color: var(--accent); }
+.views button:hover:not(.active):not([aria-pressed='true']) { background: var(--surface-2); color: var(--text); }
 .views-sep { width: 1px; align-self: stretch; margin: 4px 4px; background: var(--border); }
 .views .orient { display: inline-flex; gap: 2px; }
 .views .orient button { padding-inline: 7px; }
 .views .orient button svg { width: 17px; height: 17px; display: block; }
-.views .orient button[aria-pressed='true'] { color: var(--accent); background: var(--surface-2); }
+
 
 .loading { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); }
 .loading[hidden] { display: none; }
@@ -175,6 +174,9 @@ body.clean .main { height: 100vh; height: 100dvh; }
   .main { order: -1; height: 78vh; height: 78dvh; }
   .sidebar { border-right: 0; border-top: 1px solid var(--border); overflow: visible; padding: 16px; }
   .formula { padding: 8px 12px; font-size: 12px; max-height: 40vh; }
+  /* On a phone the panel is below the view: hiding it just leaves the view */
+  body.no-sidebar .app { grid-template-columns: 1fr; }
+  body.no-sidebar .sidebar { display: none; }
 }
 
 /* ---------- Charts overlaid on the 3D view ---------- */
@@ -241,6 +243,8 @@ body.clean .main { height: 100vh; height: 100dvh; }
   .overlay .profile { height: 70px; }
 }
 
+/* The three lines are highlighted while the side panel is hidden */
+#toggleSidebar[aria-expanded='false'] { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 50%, var(--border)); }
 /* Undo: an icon-only chip */
 .chip.icon-only { padding-inline: 8px; }
 .chip:disabled { opacity: 0.4; cursor: default; }
@@ -272,3 +276,28 @@ body.clean .main { height: 100vh; height: 100dvh; }
   .chip-menu > summary > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .chip-menu > summary { padding-inline: 9px; }
 }
+
+/* ---------- Motion: menus, the equation, charts and notices appear gently ---------- */
+@keyframes rise-in { from { opacity: 0; transform: translateY(-4px); } }
+@keyframes fade-in { from { opacity: 0; } }
+.chip-menu[open] > .menu { animation: rise-in 0.16s ease-out; }
+.formula:not([hidden]) { animation: rise-in 0.2s ease-out; }
+.overlay:not([hidden]) { animation: fade-in 0.2s ease-out; }
+.mode-notice:not([hidden]) { animation: rise-in 0.2s ease-out; }
+.chip, .menu-toggle, .menu-item { transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease; }
+.chip .caret { transition: transform 0.2s ease; }
+
+/* ---------- Relief: the controls over the 3D view look like slightly raised glass ---------- */
+.toolbar .chip,
+.toolbar .segmented,
+.views,
+.mode-notice {
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
+  backdrop-filter: blur(12px) saturate(1.2);
+  -webkit-backdrop-filter: blur(12px) saturate(1.2);
+  box-shadow: inset 0 1px 0 var(--glass-edge), var(--glass-shadow);
+}
+.toolbar .chip:hover:not(:disabled) { background: color-mix(in srgb, var(--surface) 88%, transparent); }
+.toolbar .chip:disabled { box-shadow: inset 0 1px 0 var(--glass-edge); }
+/* The accent pill is raised too */
+.seg-pill.accent { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 1px 3px rgba(0, 0, 0, 0.25); }
