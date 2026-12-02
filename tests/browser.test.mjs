@@ -456,8 +456,10 @@ const TOUR = String.raw`(async () => {
   console.info('stage exports');
   // The exports start from the spiny ammonite itself (the creator stage left the spines on a
   // Turritella of 14 whorls, whose print mesh is several times heavier)
-  $('ornPreset').value = 'spinyAmmonite'; $('ornPreset').dispatchEvent(new Event('change')); await sl(1200);
-  log.exportShell = /sn=12/.test(location.hash) && /[#&]T=0&/.test(location.hash) ? true : location.hash;
+  // (the address is written once the shell has been rebuilt, which takes a while on a slow machine)
+  $('ornPreset').value = 'spinyAmmonite'; $('ornPreset').dispatchEvent(new Event('change'));
+  log.exportShell = (await until(() => /sn=12/.test(location.hash) && /[#&]T=0&/.test(location.hash))) || location.hash;
+  await sl(600);
   $('openExport').click(); await sl(1200);
   // Spines (the spiny ammonite) printed very small: the warning appears
   await until(() => $('exDims').textContent !== '');
