@@ -17,7 +17,7 @@ Contreras-Figueroa & Aragón (2023, Table 1) measured the parameters of their ow
 
 D and S have no exact counterpart, because their aperture is not in the axial plane. They are read on the axial section of their surface, computed numerically, as Raup's are; where the section crosses the axis it is cut there, as in Raup's model. ψ is left out. Of the fifteen specimens, the orthocone *Baculites* (W → ∞) and the two limpets (*Scelidotoma*, *Crepidula*), measured by the authors as valves, are left out.
 
-| Specimen | Group | W | T | D | S | Section vs Raup's ellipse |
+| Specimen | Group | W | T | D | S | Error of Raup's ellipse |
 |---|---|---|---|---|---|---|
 | *Asperiscala pacis* | gastropod | 1.33 | 8.21 | 0.13 | 1.17 | 3.9 % |
 | *Acteon sullivanae* | gastropod | 1.51 | 6.32 | 0.09 | 1.82 | 31.8 % |
@@ -32,7 +32,7 @@ D and S have no exact counterpart, because their aperture is not in the axial pl
 | *Glycymerita banosensis* | bivalve | 92 | 0 | 0.11 | 1.14 | 2.4 % |
 | *Indogrammatodon vancouverensis* | bivalve | 155 | 0 | 0.10 | 1.53 | 11.6 % |
 
-The last column is the largest distance between their axial section and the ellipse of Raup's model with the same extents, relative to the size of the aperture.
+The last column is the error of Raup's aperture: the largest distance between the axial section of the measured shell and the ellipse of Raup's model with the same extents, relative to the size of the aperture (0 % means that they coincide; lower is better).
 
 **Results.**
 
