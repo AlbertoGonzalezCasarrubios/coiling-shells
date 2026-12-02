@@ -4,6 +4,8 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-02
+
 ### Added
 - Validation of the shape model ([VALIDATION.md](VALIDATION.md) and `tests/validation.test.mjs`): W, D, T and S measured on the generated mesh equal Raup's parameters it was built with, and twelve fossil shells measured by Contreras-Figueroa & Aragón (2023) fall in the morphospace region of their group, with Raup's aperture reproducing the axial section of the cephalopods to within 2.3 %.
 - [ROADMAP.md](ROADMAP.md): ideas for future work that anyone can pick up.
@@ -139,6 +141,8 @@ First release in its own repository. The app was previously published as `shells
 - Automated test suite (`npm test`) with continuous integration.
 - Licences: MIT for the code and CC BY 4.0 for texts and images.
 
+[Unreleased]: https://github.com/AlbertoGonzalezCasarrubios/coiling-shells/compare/v1.4.0...HEAD
+[1.4.0]: https://github.com/AlbertoGonzalezCasarrubios/coiling-shells/releases/tag/v1.4.0
 [1.3.0]: https://github.com/AlbertoGonzalezCasarrubios/coiling-shells/releases/tag/v1.3.0
 [1.2.0]: https://github.com/AlbertoGonzalezCasarrubios/coiling-shells/releases/tag/v1.2.0
 [1.1.0]: https://github.com/AlbertoGonzalezCasarrubios/coiling-shells/releases/tag/v1.1.0
