@@ -454,8 +454,10 @@ const TOUR = String.raw`(async () => {
   $('tabbtn-pigment').click(); document.querySelectorAll('#patternGallery button')[1].click();
   await until(() => /pg=1/.test(location.hash) && $('patternStatus').hidden);
   console.info('stage exports');
-  // The shell must still be the spiny ammonite here (the address is logged to find out, if not)
-  log.exportShell = /sn=12/.test(location.hash) || location.hash;
+  // The exports start from the spiny ammonite itself (the creator stage left the spines on a
+  // Turritella of 14 whorls, whose print mesh is several times heavier)
+  $('ornPreset').value = 'spinyAmmonite'; $('ornPreset').dispatchEvent(new Event('change')); await sl(1200);
+  log.exportShell = /sn=12/.test(location.hash) && /[#&]T=0&/.test(location.hash) ? true : location.hash;
   $('openExport').click(); await sl(1200);
   // Spines (the spiny ammonite) printed very small: the warning appears
   await until(() => $('exDims').textContent !== '');
@@ -463,6 +465,8 @@ const TOUR = String.raw`(async () => {
   log.spineOk = $('exSpineWarn').hidden;
   $('exSize').value = 20; $('exSize').dispatchEvent(new Event('input'));
   log.spineWarn = await until(() => !$('exSpineWarn').hidden);
+  // What the dialog says at 20 mm (in the log, to find out if the warning is missing)
+  if (!log.spineWarn) log.dims20 = $('exDims').textContent + ' | ' + $('exSpineWarn').textContent;
   $('exSize').value = 80; $('exSize').dispatchEvent(new Event('input'));
   await until(() => $('exSpineWarn').hidden);
   // Each export: wait until its file has been produced

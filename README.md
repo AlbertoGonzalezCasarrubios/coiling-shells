@@ -183,6 +183,8 @@ The tests themselves need no dependencies. `npm ci` installs ESLint and Prettier
 
 The tests check, among other things, that:
 
+- W, D, T and S measured on the generated mesh, as on a shell sectioned along its axis, equal the values it was built with, so the sliders are Raup's parameters;
+- twelve fossil shells measured on photographs by Contreras-Figueroa & Aragón (2023), converted to Raup's parameters, fall in the morphospace region of their group, and Raup's elliptical aperture reproduces the axial section of the cephalopods to within 2.3 % ([VALIDATION.md](docs/VALIDATION.md) gives the method, the table and the limits);
 - planispiral whorls touch exactly at D = 1/W for any aperture shape;
 - pattern cells are evenly spaced along elliptical apertures;
 - every pigmentation preset forms a pattern, and the same seed always gives the same pattern;

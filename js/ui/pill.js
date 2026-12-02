@@ -32,6 +32,8 @@ function slidingPill(group, buttons, accent) {
     // No active button (e.g. the view after turning the shell by hand), or the group is hidden
     if (!btn || !btn.offsetParent) {
       pill.style.opacity = '0';
+      // (only when it changes: the observer below watches classes too)
+      if (group.classList.contains('pill-ready')) group.classList.remove('pill-ready');
       shown = false;
       return;
     }
@@ -41,6 +43,7 @@ function slidingPill(group, buttons, accent) {
     pill.style.height = `${btn.offsetHeight}px`;
     pill.style.transform = `translate(${btn.offsetLeft}px, ${btn.offsetTop}px)`;
     pill.style.opacity = '1';
+    if (!group.classList.contains('pill-ready')) group.classList.add('pill-ready');
     if (!shown) {
       void pill.offsetWidth; // apply the position before the transition is enabled again
       pill.classList.remove('no-slide');

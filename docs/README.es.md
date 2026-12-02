@@ -185,6 +185,8 @@ Los tests en sí no necesitan dependencias. `npm ci` instala ESLint y Prettier, 
 
 Los tests comprueban, entre otras cosas, que:
 
+- W, D, T y S medidos sobre la malla generada, como en una concha cortada a lo largo de su eje, coinciden con los valores con que se construyó, así que los deslizadores son los parámetros de Raup;
+- doce conchas fósiles medidas en fotografías por Contreras-Figueroa y Aragón (2023), convertidas a los parámetros de Raup, caen en la región de su grupo del morfoespacio, y la apertura elíptica de Raup reproduce la sección axial de los cefalópodos con un error de menos del 2,3 % ([VALIDATION.md](VALIDATION.md), en inglés, explica el método, la tabla y los límites);
 - las vueltas planispirales se tocan exactamente en D = 1/W para cualquier forma de la apertura;
 - las células del patrón quedan igual de espaciadas a lo largo de las aperturas elípticas;
 - cada preset de pigmentación forma un patrón, y la misma semilla da siempre el mismo patrón;

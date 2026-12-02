@@ -93,11 +93,14 @@ svg { flex: none; }
     height 0.32s cubic-bezier(0.3, 0.8, 0.25, 1), opacity 0.2s ease;
 }
 .seg-pill.accent { background: var(--accent); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22); }
-.seg-pill.no-slide { transition: opacity 0.2s ease; }
-.has-pill > button[aria-pressed='true'],
-.has-pill > button[aria-selected='true'],
-.has-pill > button.active { background: transparent !important; box-shadow: none !important; }
+.seg-pill.no-slide { transition: none; }
+.pill-ready > button[aria-pressed='true'],
+.pill-ready > button[aria-selected='true'],
+.pill-ready > button.active { background: transparent !important; box-shadow: none !important; }
+/* Until the pill is in place, the active button keeps its own background (never white on white) */
 .pill-accent > button[aria-pressed='true'],
 .pill-accent > button.active { color: var(--surface) !important; }
+.pill-accent:not(.pill-ready) > button[aria-pressed='true'],
+.pill-accent:not(.pill-ready) > button.active { background: var(--accent) !important; }
 /* Buttons change colour smoothly, so the label follows the pill */
 :is(.segmented, .tabs, .lang, .views, .orient) button { transition: color 0.25s ease, background-color 0.2s ease; }
