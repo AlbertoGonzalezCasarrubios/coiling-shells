@@ -567,14 +567,24 @@ $('raupTheory').addEventListener('click', () => openInfo('raup'));
 // Shape | Ornament | Pigment tabs. Changing tab never changes the render mode the
 // user chose; the pattern is chosen in the gallery.
 function showTab(name) {
+  // The tab buttons stay where they are: the panel keeps its scroll, and a shorter tab
+  // is given the height that scroll needs (otherwise the panel scrolls back and the
+  // buttons jump). On a phone the page scrolls instead of the panel.
+  const sidebar = $('sidebar');
+  const scroller = getComputedStyle(sidebar).overflowY === 'visible' ? document.scrollingElement : sidebar;
+  const scroll = scroller.scrollTop;
   qsa('.tabs [data-tab]').forEach((b) => {
     const on = b.dataset.tab === name;
     b.setAttribute('aria-selected', String(on));
     b.tabIndex = on ? 0 : -1;
   });
-  $('tab-shape').hidden = name !== 'shape';
-  $('tab-pigment').hidden = name !== 'pigment';
-  $('tab-ornament').hidden = name !== 'ornament';
+  for (const tab of ['shape', 'pigment', 'ornament']) {
+    $(`tab-${tab}`).hidden = name !== tab;
+    $(`tab-${tab}`).style.minHeight = '';
+  }
+  const lack = scroll + scroller.clientHeight - scroller.scrollHeight;
+  if (lack > 0) $(`tab-${name}`).style.minHeight = `${$(`tab-${name}`).offsetHeight + lack}px`;
+  scroller.scrollTop = scroll;
   if (name === 'pigment') {
     computeThumbs();
     drawSpacetime();
