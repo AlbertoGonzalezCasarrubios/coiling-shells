@@ -208,7 +208,7 @@ The tests check, among other things, that:
 - the libraries loaded from the CDN have the same versions as the local copies;
 - the interface has no serious accessibility problems (audited with axe-core in both themes) and meets WCAG AA contrast.
 
-The code is also type-checked (TypeScript on the JSDoc of the JavaScript) and every line of the modules that run in Node is covered by the tests.
+The code is also type-checked (TypeScript on the JSDoc of the JavaScript) and almost every line of the modules that run in Node is covered by the tests (all but the inverse problem, whose fits are too slow to run with coverage and are tested on their own).
 
 They run on every push through GitHub Actions. [ARCHITECTURE.md](docs/ARCHITECTURE.md) describes how the program is organised and what each test covers.
 
