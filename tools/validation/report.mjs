@@ -13,8 +13,8 @@ const MESHES = new URL('../../other/mallas/', import.meta.url);
 const measured = specimens.filter((s) => s.W && s.determined);
 
 const f = (v, d = 2) => (v === undefined || v === null ? '–' : v.toFixed(d));
+// The region of each group (nautiloids have none: the ammonoid region is drawn from ammonoids)
 const REGION = {
-  nautiloids: 'ammonoids',
   ammonoids: 'ammonoids',
   cephalopods: 'ammonoids',
   gastropods: 'gastropods',
@@ -38,7 +38,8 @@ for (const s of specimens) {
   }
   const onlyW = s.onlyW;
   const region = MORPHO_REGIONS.find((r) => r.key === REGION[s.group]);
-  const inside = onlyW ? '–' : region.tOk(s.T) && inRegion(region, s.W, Math.max(0.002, s.D)) ? 'yes' : 'no';
+  // The regions drawn from data reach below D = 0, as measured shells do
+  const inside = onlyW || !region ? '–' : region.tOk(s.T) && inRegion(region, s.W, s.D) ? 'yes' : 'no';
   // A value with its interval; D below 0 means a section that reaches across the axis,
   // drawn by Raup's model as D = 0
   const ci = (k) => `${f(s[k])} (${f(s.ci95[k][0])}–${f(s.ci95[k][1])})`;

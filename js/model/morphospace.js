@@ -7,14 +7,20 @@
  *
  * Pure module (no Three.js): it can be tested in Node.
  */
+import { DATA_REGIONS } from './morphospace-data.js';
 
 /** Value of D at which successive whorls of a planispiral shell just touch. */
 export const contactD = (W) => 1 / W;
 
 /**
- * Regions occupied by each group, in (log10 W, D) coordinates. They are
- * approximate (after Raup, 1966, 1967) and start at D = 0, where many real
- * shells lie. The plane is a section of Raup's W–D–T cube: the groups differ
+ * Regions occupied by each group, in (log10 W, D) coordinates. Gastropods and
+ * ammonoids: the region holding 95 % of the species measured by Noshita et al.
+ * (2012) and by Walton & Korn (2017), from a kernel density estimate
+ * (morphospace-data.js, made by tools/morphospace/regions.mjs; docs/VALIDATION.md,
+ * Section 5). Bivalves: approximate (after Raup, 1966), as no published
+ * measurements were found. The gastropod region reaches below D = 0, where many
+ * real shells lie (their generating curve crosses the axis; the model draws them
+ * at D = 0). The plane is a section of Raup's W–D–T cube: the groups differ
  * mainly in T, so each region states the T at which it exists (`tOk`).
  * Clicking a group's name loads a typical shell of that group (`preset`).
  */
@@ -37,26 +43,19 @@ export const MORPHO_REGIONS = [
     preset: 'caracol',
     color: '#3f7fbf',
     tOk: () => true,
-    poly: halfEllipse(0.3, 0.29, 0.42),
+    poly: DATA_REGIONS.gastropods.poly,
     label: [0.64, 0.4, 'left'],
-    labelNear: [0.98, 0.5, 'right'],
+    labelNear: [0.98, 0.16, 'right'],
   },
   {
-    // Ammonoids and nautiloids: whorls in contact or overlapping (below D = 1/W)
+    // Planispiral: T = 0
     key: 'ammonoids',
     preset: 'ammonite',
     color: '#c77d2e',
     tOk: (T) => T <= 0.25,
-    poly: (() => {
-      const pts = [];
-      for (let lw = 0.146; lw <= 0.6021; lw += 0.01) pts.push([lw, Math.min(1, 10 ** -lw + 0.02)]);
-      // The lower edge reaches D = 0 at the W of Nautilus, which a 3D scan measures with
-      // its section reaching the axis (docs/VALIDATION.md, Section 3)
-      for (let lw = 0.6021; lw >= 0.146; lw -= 0.01) pts.push([lw, Math.max(0, 10 ** -lw - 0.35)]);
-      return pts;
-    })(),
+    poly: DATA_REGIONS.ammonoids.poly,
     label: [0.36, 0.66, 'left'],
-    labelNear: [0.98, 0.3, 'right'],
+    labelNear: [0.98, 0.32, 'right'],
   },
 ];
 

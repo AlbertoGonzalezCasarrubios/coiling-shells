@@ -5,7 +5,7 @@
 //    axis, give back the values the shell was built with.
 // 2. Real shells: the 12 coiled specimens measured on photographs by
 //    Contreras-Figueroa & Aragón (2023, Table 1), converted to Raup's parameters,
-//    fall in the morphospace region of their group, and Raup's elliptical aperture
+//    fall in the morphospace region of their group (but for three cephalopods), and Raup's elliptical aperture
 //    reproduces the axial section of the cephalopods and bivalves.
 import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
@@ -130,11 +130,16 @@ function toRaup(sp) {
   return { W: Math.exp(2 * Math.PI * b), T: z / d, D: r0 / r1, S: (z1 - z0) / (r1 - r0), dev };
 }
 
-test('the measured specimens of Contreras-Figueroa & Aragón (2023) fall in the region of their group', () => {
+test('the measured specimens of Contreras-Figueroa & Aragón (2023) fall in the region of their group, but for three cephalopods', () => {
+  // Outside: the Nautilus, and two Cretaceous ammonites with a W above that of the
+  // Palaeozoic to Jurassic species the ammonoid region is drawn from (docs/VALIDATION.md, Section 5)
+  const outside = ['Nautilus aff. N. cookanum', 'Oregoniceras siskiyouense', 'Cleoniceras susukii'];
   for (const sp of SPECIMENS) {
     const { W, D, T } = toRaup(sp);
     const fits = MORPHO_REGIONS.filter((r) => r.tOk(T) && inRegion(r, W, Math.max(D, 0.002))).map((r) => r.key);
-    assert.ok(fits.includes(sp[6]), `${sp[0]} (W ${W.toFixed(2)}, D ${D.toFixed(2)}, T ${T.toFixed(2)}): ${fits}`);
+    const label = `${sp[0]} (W ${W.toFixed(2)}, D ${D.toFixed(2)}, T ${T.toFixed(2)}): ${fits}`;
+    assert.equal(fits.includes(sp[6]), !outside.includes(sp[0]), label);
+    if (outside.includes(sp[0]) && sp[0] !== outside[0]) assert.ok(W > 2.25, label);
   }
 });
 

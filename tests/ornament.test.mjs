@@ -137,10 +137,14 @@ test('mechanics: threshold, unstable band and amplitude', () => {
 });
 
 test('ornamented presets use real shapes inside the morphospace', () => {
+  // Outside the ammonoid region, drawn from Palaeozoic to Jurassic species (docs/VALIDATION.md,
+  // Section 5): the spiny ammonite (drawn by eye, W 2.3) and Dactylioceras, which uses the
+  // evolute shape of the ammonite preset (D 0.45)
+  const outside = ['spinyAmmonite', 'dactylioceras'];
   for (const [key, p] of Object.entries(ORNAMENT_PRESETS)) {
     if (!p.shape) continue;
     for (const k of ['W', 'D', 'T', 'S', 'turns', 'hand', 'mirror']) assert.ok(k in p.shape, `${key}.${k}`);
-    assert.ok(regionsAt(p.shape.W, Math.max(p.shape.D, 0.002)).length > 0, key);
+    assert.equal(regionsAt(p.shape.W, Math.max(p.shape.D, 0.002)).length > 0, !outside.includes(key), key);
     assert.ok(hasOrnament({ ...ORNAMENT_DEFAULTS, ...p.orn }), key);
   }
   assert.ok(PRESETS.ammonite && PRESETS.almeja);
