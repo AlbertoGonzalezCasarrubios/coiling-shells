@@ -1,7 +1,7 @@
 // Meshes: reading binary glTF (GLB) files, sampling points on a surface and a
 // k-d tree for nearest-neighbour queries.
 import { readFileSync } from 'node:fs';
-import { rng } from './numeric.mjs';
+import { rng } from '../../../js/model/numeric.js';
 
 const COMPONENTS = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4, MAT4: 16 };
 const TYPED = { 5120: Int8Array, 5121: Uint8Array, 5122: Int16Array, 5123: Uint16Array, 5125: Uint32Array, 5126: Float32Array };

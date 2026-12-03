@@ -1,13 +1,14 @@
-// The measurement of real shells (tools/validation/, docs/VALIDATION.md) checked on
-// shells of known parameters: built by raup.js, reduced to the surface a scanner
-// sees from outside, with noise, ornament or a broken apex. The real scans are not
-// needed: this runs on every push.
+// The inverse problem (js/model/inverse.js) on shells of known parameters, built by
+// raup.js: Raup's parameters measured on the surface a scanner sees from outside
+// (with noise, ornament or a broken apex; the method of tools/validation/ and
+// docs/VALIDATION.md, Section 3) and on the outlines of an axial section (Section 4).
+// The real scans are not needed: this runs on every push.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { buildShell } from '../js/model/raup.js';
 import { samplePoints } from '../tools/validation/lib/mesh.mjs';
-import { fitRaupSurface, fitSpiralMotion } from '../tools/validation/lib/spiral.mjs';
-import { rng } from '../tools/validation/lib/numeric.mjs';
+import { axialSection, fitAxialSection, fitPointCloud, fitRaupSurface, fitSpiralMotion } from '../js/model/inverse.js';
+import { rng } from '../js/model/numeric.js';
 
 /** Points of a shell that a scanner would see: the front-most ones from 26 directions. */
 function exterior(points, normals, res = 140) {
@@ -80,7 +81,7 @@ function scan(p, { count = 2500, noise = 0, fromWhorl = 0, seed = 1 } = {}) {
 
 function measure(p, opts) {
   const { points, normals } = scan(p, opts);
-  return fitRaupSurface(points, fitSpiralMotion(points, normals), { maxEval: 2500 });
+  return fitPointCloud(points, normals, { maxEval: 2500 });
 }
 
 function close(m, p, tol, label) {
@@ -96,6 +97,8 @@ const SHELLS = {
   snail: { W: 2.4, D: 0.08, T: 1.6, S: 1, turns: 4.5, hand: 1 },
   spire: { W: 1.3, D: 0.1, T: 6.5, S: 1, turns: 10, hand: 1 },
   sinistral: { W: 1.8, D: 0.2, T: 3, S: 1.3, turns: 5, hand: -1 },
+  // A tall spire of many whorls
+  tower: { W: 1.15, D: 0.1, T: 8, S: 1, turns: 18, hand: 1 },
 };
 
 test('the surface seen from outside gives back W, D, T and S and the coiling direction', () => {
@@ -104,10 +107,79 @@ test('the surface seen from outside gives back W, D, T and S and the coiling dir
 
 test('with scanner noise (1 % of the size) and a broken apex the parameters stay close', () => {
   for (const [label, p] of Object.entries(SHELLS))
-    close(measure(p, { noise: 0.01, fromWhorl: 1.5, seed: 3 }), p, { W: 0.03, D: 0.03, T: 0.03, S: 0.05 }, label);
+    // On a tall spire each whorl shows only a narrow band between its sutures, so S is
+    // poorly determined (docs/VALIDATION.md, Section 3): it is not checked there
+    close(
+      measure(p, { noise: 0.01, fromWhorl: 1.5, seed: 3 }),
+      p,
+      { W: 0.03, D: 0.03, T: 0.03, S: label === 'tower' ? Infinity : 0.05 },
+      label,
+    );
 });
 
 test('ribs and cords on the surface do not shift the parameters much', () => {
   const p = { ...SHELLS.snail, ribN: 20, ribH: 0.08, ribW: 0.3, cordN: 8, cordH: 0.05, cordW: 0.4 };
   close(measure(p, { seed: 5 }), p, { W: 0.03, D: 0.05, T: 0.05, S: 0.1 }, 'ornamented snail');
+});
+
+test('resampling from a given motion and ellipse gives back the same shell', () => {
+  const p = SHELLS.snail;
+  const { points, normals } = scan(p, { seed: 7 });
+  const full = fitPointCloud(points, normals, { maxEval: 2500 });
+  // Every other point, started from the full fit, as the bootstrap of tools/validation does
+  const half = Uint32Array.from({ length: Math.floor(points.length / 6) }, (_, i) => 2 * i);
+  const pick = (A) => Float64Array.from([...half].flatMap((i) => [A[3 * i], A[3 * i + 1], A[3 * i + 2]]));
+  const motion = fitSpiralMotion(points, normals, half, full);
+  const again = fitRaupSurface(pick(points), motion, { maxEval: 1500, start: full.x });
+  close(again, p, { W: 0.01, D: 0.01, T: 0.01, S: 0.01 }, 'resampled');
+  assert.ok(motion.consensus > 0.9);
+});
+
+/** An axial section traced on a photograph: in any position, orientation and scale, with noise. */
+function traced(p, { noise = 0, seed = 1, ...opts } = {}) {
+  const rand = rng(seed);
+  const gauss = () => Math.sqrt(-2 * Math.log(rand() + 1e-12)) * Math.cos(2 * Math.PI * rand());
+  const pts = axialSection(p, { samples: 100, ...opts });
+  const a = 2 * Math.PI * rand(),
+    k = 10 + 90 * rand();
+  return pts.map((_, i) => {
+    const j = i - (i % 2);
+    const u = pts[j] + noise * gauss(),
+      v = pts[j + 1] + noise * gauss();
+    return k * (i % 2 ? Math.sin(a) * u + Math.cos(a) * v : Math.cos(a) * u - Math.sin(a) * v) + 50;
+  });
+}
+
+function closeSection(m, p, tol, label) {
+  assert.ok(Math.abs(m.W / p.W - 1) < tol, `${label}: W ${m.W} for ${p.W}`);
+  assert.ok(Math.abs(m.D - p.D) < tol, `${label}: D ${m.D} for ${p.D}`);
+  assert.ok(Math.abs(m.S / p.S - 1) < tol, `${label}: S ${m.S} for ${p.S}`);
+  assert.ok(Math.abs(m.T - p.T) < tol * Math.max(1, p.T), `${label}: T ${m.T} for ${p.T}`);
+}
+
+test('the outlines of an axial section give back W, D, T and S', () => {
+  for (const label of ['nautilus', 'snail', 'spire']) {
+    const p = SHELLS[label];
+    const m = fitAxialSection(traced(p, { seed: label.length }));
+    closeSection(m, p, 0.01, label);
+    assert.ok(m.rms < 0.002 && m.inliers > 0.99, `${label}: rms ${m.rms}`);
+  }
+});
+
+test('a section with tracing noise, cut beside the axis or without its first whorls stays close', () => {
+  // Noise of 0.5 % of the size and a cut 3 % of the shell away from the axis
+  closeSection(fitAxialSection(traced(SHELLS.snail, { noise: 0.005, offset: 0.03, seed: 2 })), SHELLS.snail, 0.03, 'snail');
+  // Only the last two whorls
+  closeSection(fitAxialSection(traced(SHELLS.snail, { whorls: 2, seed: 3 })), SHELLS.snail, 0.02, 'snail, two whorls');
+});
+
+test('on a section the whorl overlapped by the next one loses the part inside it', () => {
+  // Below the contact curve (D < 1/W) each whorl rests on the one before; above it they are whole
+  const overlapping = axialSection({ W: 2, D: 0.2, T: 0, S: 1, turns: 4 }, { samples: 100 });
+  const apart = axialSection({ W: 2, D: 0.6, T: 0, S: 1, turns: 4 }, { samples: 100 });
+  assert.ok(overlapping.length < apart.length);
+  // The last whorl, with its outer edge at u = 1 on the side u > 0
+  let far = 0;
+  for (let i = 0; i < apart.length; i += 2) far = Math.max(far, apart[i]);
+  assert.ok(Math.abs(far - 1) < 1e-9);
 });

@@ -4,8 +4,8 @@
 // units) and the distances between the two surfaces are measured.
 import { buildShell } from '../../../js/model/raup.js';
 import { KdTree, samplePoints } from './mesh.mjs';
-import { fitSpiralMotion } from './spiral.mjs';
-import { quantile, symEigen } from './numeric.mjs';
+import { fitSpiralMotion } from '../../../js/model/inverse.js';
+import { quantile, symEigen } from '../../../js/model/numeric.js';
 
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];

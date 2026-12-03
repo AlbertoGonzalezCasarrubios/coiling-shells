@@ -22,6 +22,7 @@ export function rng(seed) {
 export function symEigen(M) {
   const n = M.length;
   const A = M.map((r) => r.slice());
+  /** @type {number[][]} */
   const V = Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => (i === j ? 1 : 0)));
   for (let sweep = 0; sweep < 100; sweep++) {
     let off = 0;

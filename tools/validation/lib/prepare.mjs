@@ -2,7 +2,7 @@
 // shells, a calibration cube, a stand), flat cut faces of sectioned shells and the
 // two valves of a bivalve. Every step is automatic and reported, so that it can be
 // checked on the images written by measure.mjs.
-import { symEigen } from './numeric.mjs';
+import { symEigen } from '../../../js/model/numeric.js';
 
 /** Triangles with their centroid, unit normal and area. */
 export function triangles({ positions: P, indices: I }) {

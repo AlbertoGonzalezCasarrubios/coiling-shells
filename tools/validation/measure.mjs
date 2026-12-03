@@ -12,7 +12,7 @@
 //     bivalves scanned with both valves are cut into two;
 //  2. a flat cut face (sectioned shells) is taken out of the surface;
 //  3. W, the axis and the apex from the spiral motion, then D, S and T from the axial
-//     section (lib/spiral.mjs);
+//     section (js/model/inverse.js);
 //  4. 95 % intervals by a bootstrap over sectors of azimuth, and the agreement of
 //     two independent halves (alternate sectors);
 //  5. for planispiral shells, W measured again by an independent method: the outline
@@ -21,9 +21,9 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { readGlb, samplePoints } from './lib/mesh.mjs';
 import { boxiness, components, flatFace, sizeOf, splitValves, subMesh } from './lib/prepare.mjs';
-import { fitRaupSurface, fitSpiralMotion } from './lib/spiral.mjs';
+import { fitRaupSurface, fitSpiralMotion } from '../../js/model/inverse.js';
 import { compareWithModel } from './lib/compare.mjs';
-import { median, nelderMead, quantile, rng } from './lib/numeric.mjs';
+import { median, nelderMead, quantile, rng } from '../../js/model/numeric.js';
 
 const DIR = new URL('../../other/mallas/', import.meta.url);
 const OUT = new URL('results.json', import.meta.url);
