@@ -1,0 +1,284 @@
+{
+  "about": "3D models of real shells used to validate the shape model (docs/VALIDATION.md). The meshes are not in the repository: download.mjs fetches them into other/mallas/ and records the licence, author and SHA-256 of each file. `preset` is the shape preset the shell is compared with; `method` is how the model was made, as its page states (null when it does not say). `valves: 2` marks a bivalve scanned with both valves, which are measured separately; `exclude` gives the reason a mesh cannot be measured. `cut: median` marks a planispiral shell cut through its median plane, of which only W can be measured (each half-plane holds half of the generating curve); `cut: axial`, a shell cut along its axis.",
+  "meshes": [
+    {
+      "id": "nautilus-pri70573",
+      "source": "sketchfab",
+      "uid": "ff2344351c384ee4be2adb73c22250e7",
+      "taxon": "Nautilus pompilius",
+      "specimen": "PRI 70573",
+      "group": "nautiloids",
+      "preset": "nautilus",
+      "method": null
+    },
+    {
+      "id": "nautilus-risd",
+      "source": "sketchfab",
+      "uid": "ad379c7c5ca345ac801bd249d864c94f",
+      "taxon": "Nautilus pompilius",
+      "specimen": "RISD Nature Lab",
+      "group": "nautiloids",
+      "preset": "nautilus",
+      "method": null,
+      "cut": "median"
+    },
+    {
+      "id": "nautilus-sedgwick",
+      "source": "sketchfab",
+      "uid": "9c228487c3f941d1b8f99ae6c26da217",
+      "taxon": "Nautilus",
+      "specimen": "Sedgwick Museum EduF466b",
+      "group": "nautiloids",
+      "preset": "nautilus",
+      "method": null,
+      "cut": "median"
+    },
+    {
+      "id": "nautilus-dundee-section",
+      "source": "sketchfab",
+      "uid": "7c9e391fbd5043e6bc1a044b9fb76905",
+      "taxon": "Nautilus",
+      "specimen": "D'Arcy Thompson Zoology Museum, Dundee (half section)",
+      "group": "nautiloids",
+      "preset": "nautilus",
+      "method": "micro-CT",
+      "cut": "median"
+    },
+    {
+      "id": "nautilus-mzrc3515",
+      "source": "morphosource",
+      "uid": "000343987",
+      "taxon": "Nautilus pompilius",
+      "specimen": "MZRC 3515",
+      "group": "nautiloids",
+      "preset": "nautilus",
+      "method": "micro-CT"
+    },
+    {
+      "id": "dactylioceras-pri76785",
+      "source": "sketchfab",
+      "uid": "74b057cedf9a4650bbf36c58ef85c04a",
+      "taxon": "Dactylioceras commune",
+      "specimen": "PRI 76785",
+      "group": "ammonoids",
+      "preset": "ammonite",
+      "method": null
+    },
+    {
+      "id": "asteroceras-pri43873",
+      "source": "sketchfab",
+      "uid": "a0bd5eaae0544f2fb8d421bfd1c4f6a7",
+      "taxon": "Asteroceras obtusum",
+      "specimen": "PRI 43873",
+      "group": "ammonoids",
+      "preset": "ammonite",
+      "method": null
+    },
+    {
+      "id": "spirula-mzrc2719",
+      "source": "morphosource",
+      "uid": "000343976",
+      "taxon": "Spirula spirula",
+      "specimen": "MZRC 2719",
+      "group": "cephalopods",
+      "preset": null,
+      "method": "micro-CT"
+    },
+    {
+      "id": "biomphalaria-nhm",
+      "source": "sketchfab",
+      "uid": "c85437e3938c415684014bf3d8392c23",
+      "taxon": "Biomphalaria pfeifferi",
+      "specimen": "NHM London",
+      "group": "gastropods",
+      "preset": "planorbis",
+      "method": null
+    },
+    {
+      "id": "planorbarius-mzrc1121",
+      "source": "morphosource",
+      "uid": "000344009",
+      "taxon": "Planorbarius corneus",
+      "specimen": "MZRC 1121",
+      "group": "gastropods",
+      "preset": "planorbis",
+      "method": "micro-CT"
+    },
+    {
+      "id": "architectonica-risd",
+      "source": "sketchfab",
+      "uid": "7381136cd9964b468cca28ccedb0c422",
+      "taxon": "Architectonica",
+      "specimen": "RISD Nature Lab",
+      "group": "gastropods",
+      "preset": null,
+      "method": null
+    },
+    {
+      "id": "bulinus-nhm",
+      "source": "sketchfab",
+      "uid": "8395f1f780bb46c1ba446df56dfd88f9",
+      "taxon": "Bulinus globosus",
+      "specimen": "NHM London",
+      "group": "gastropods",
+      "preset": "physa",
+      "method": null
+    },
+    {
+      "id": "helix-nox",
+      "source": "sketchfab",
+      "uid": "9a1c360b463e4bedbf6a963a14f4c4f3",
+      "taxon": "Helix pomatia",
+      "specimen": "private collection (Peter Nox)",
+      "group": "gastropods",
+      "preset": "caracol",
+      "method": null
+    },
+    {
+      "id": "turritella-ep25401",
+      "source": "sketchfab",
+      "uid": "e24ed3558af6468d9a562840ad08382a",
+      "taxon": "Turritella saemanni",
+      "specimen": "MNHN Luxembourg EP25401",
+      "group": "gastropods",
+      "preset": "turritella",
+      "method": null,
+      "exclude": "the fossil is embedded in a block of rock: its surface cannot be separated"
+    },
+    {
+      "id": "turritella-ensg-section",
+      "source": "sketchfab",
+      "uid": "a73785d897f84e0f93086aa4f975faed",
+      "taxon": "Turritella",
+      "specimen": "ENSG Nancy (longitudinal section)",
+      "group": "gastropods",
+      "preset": "turritella",
+      "method": "photogrammetry",
+      "cut": "axial"
+    },
+    {
+      "id": "terebra-risd",
+      "source": "sketchfab",
+      "uid": "b23dab375c294e958124bf82318050f5",
+      "taxon": "Terebra",
+      "specimen": "RISD Nature Lab 220.12",
+      "group": "gastropods",
+      "preset": "turritella",
+      "method": null
+    },
+    {
+      "id": "rhinoclavis-nox",
+      "source": "sketchfab",
+      "uid": "7e0b4a54d0da44f1ac014ac23abff281",
+      "taxon": "Rhinoclavis vertagus",
+      "specimen": "private collection (Peter Nox)",
+      "group": "gastropods",
+      "preset": "turritella",
+      "method": null
+    },
+    {
+      "id": "batillaria-ffish",
+      "source": "sketchfab",
+      "uid": "b46bd1766a4641fda93c92e0fec0a925",
+      "taxon": "Batillaria zonalis",
+      "specimen": "ffish.asia",
+      "group": "gastropods",
+      "preset": "turritella",
+      "method": null
+    },
+    {
+      "id": "phasianella-mzrc10085",
+      "source": "morphosource",
+      "uid": "000343971",
+      "taxon": "Phasianella australis",
+      "specimen": "MZRC 10085",
+      "group": "gastropods",
+      "preset": null,
+      "method": "micro-CT"
+    },
+    {
+      "id": "trochus-ffish",
+      "source": "sketchfab",
+      "uid": "42d0b7ec74d640e7a18f3924c599bd1a",
+      "taxon": "Trochus niloticus",
+      "specimen": "ffish.asia",
+      "group": "gastropods",
+      "preset": "trochus",
+      "method": null
+    },
+    {
+      "id": "umbonium-ffish",
+      "source": "sketchfab",
+      "uid": "192b214f18db43f28f7d45718f4f7c31",
+      "taxon": "Umbonium giganteum",
+      "specimen": "ffish.asia",
+      "group": "gastropods",
+      "preset": null,
+      "method": null
+    },
+    {
+      "id": "glycymeris-pri76898",
+      "source": "sketchfab",
+      "uid": "c864fc85100c4dc9a493f527df7510bf",
+      "taxon": "Glycymeris americana",
+      "specimen": "PRI 76898",
+      "group": "bivalves",
+      "preset": "almeja",
+      "method": null
+    },
+    {
+      "id": "glycymeris-usnm199801",
+      "source": "morphosource",
+      "uid": "000429894",
+      "taxon": "Glycymeris glycymeris",
+      "specimen": "USNM 199801",
+      "group": "bivalves",
+      "preset": "almeja",
+      "method": "micro-CT"
+    },
+    {
+      "id": "mercenaria-ffish",
+      "source": "sketchfab",
+      "uid": "cf7da692266942b2a63be9e954af7284",
+      "taxon": "Mercenaria mercenaria",
+      "specimen": "ffish.asia",
+      "group": "bivalves",
+      "preset": "almeja",
+      "method": null,
+      "valves": 2
+    },
+    {
+      "id": "cockle-risd",
+      "source": "sketchfab",
+      "uid": "53d046ea69e64d00a48f160136251fde",
+      "taxon": "cockle (Cardiidae)",
+      "specimen": "RISD Nature Lab",
+      "group": "bivalves",
+      "preset": "almeja",
+      "method": null,
+      "valves": 2
+    },
+    {
+      "id": "clinocardium-rosario",
+      "source": "sketchfab",
+      "uid": "7ed1903c2f4d417e8f8a8a3922c2bfda",
+      "taxon": "Clinocardium nuttallii",
+      "specimen": "Rosario Beach Marine Laboratory",
+      "group": "bivalves",
+      "preset": "almeja",
+      "method": null,
+      "valves": 2
+    },
+    {
+      "id": "nautilus-pimuz7825",
+      "source": "morphosource",
+      "uid": "000107483",
+      "taxon": "Nautilus pompilius",
+      "specimen": "PIMUZ 7825 (Tajika & Klug 2020)",
+      "group": "nautiloids",
+      "preset": "nautilus",
+      "method": "micro-CT (image stack, 6.7 GB)",
+      "large": true
+    }
+  ]
+}

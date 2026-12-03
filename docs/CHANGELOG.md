@@ -4,6 +4,23 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+### Added
+- Validation on 3D scans of real shells ([VALIDATION.md](VALIDATION.md), Section 3, and `tools/validation/`): 21 scans from museum and teaching collections, W, D, T and S measured from the spiral motion of the surface and its axial section, with bootstrap intervals, two independent halves, a second method for W and the distance between Raup's shell and the scan; the method is tested on shells built by the model (`tests/inverse.test.mjs`).
+- [PRESETS.md](PRESETS.md): where every value of every preset comes from (measured, published, a trait of the real shell, or chosen by eye), written from `js/model/provenance.js` by `npm run presets`; a test fails if a preset sets a value without a source.
+- The inverse problem as a pure module, `js/model/inverse.js`: W, D, T and S measured on a cloud of points with normals (a 3D scan) or on the outlines of an axial section traced in any position, orientation and units (a cut shell, a CT slice, a drawing), with gradient-free fits. Its expected error on sections, with tracing noise, a cut beside the axis or missing first whorls, is measured by `tools/validation/section-error.mjs` and given in [VALIDATION.md](VALIDATION.md), Section 4.
+
+- Property-based tests (`tests/properties.test.mjs`, fast-check): statements that must hold for any valid input, checked on many random ones with a fixed seed: every shell is a finite mesh of the requested size whose faces point out of the tube; the unrolled surface has the proportions of the spiral and the aperture; every printable solid is closed and outward; patterns are finite and normalised for any constants; the numerical tools, the buckling model, the ornament profiles and the image framing behave as stated.
+- Mutation testing of the pure modules with Stryker (`npm run mutation`, not in CI: it takes about 20 minutes).
+- Tests in Chromium, Firefox and WebKit with Playwright (`npm run test:visual`): comparisons of parts of the interface with reference images (macOS only), and checks that the title and the tab buttons stay in place when the tab changes, which also run in CI.
+
+### Changed
+- The *Nautilus* shape preset takes W, D, T and S from a 3D scan of *Nautilus pompilius* PRI 70573 (W 3.2 → 3.05, D 0.02 → 0, S 0.85 → 0.71): a closed umbilicus and a slightly narrower whorl.
+- The gastropod and ammonoid regions of the morphospace are drawn from published measurements: the region holding 95 % of 359 living gastropods (Noshita et al. 2012) and of 177 Devonian to Jurassic ammonoids (Walton & Korn 2017), from a kernel density estimate (`tools/morphospace/`, `npm run regions`; [VALIDATION.md](VALIDATION.md), Section 5). The ammonoid region no longer claims to include nautiloids. The bivalve region remains approximate.
+
+### Fixed
+- The title of the side panel no longer wraps differently on changing tab: a short tab without a scroll bar used to widen the panel (the scroll bar now always has its room), and the Spanish title, a pixel too long, broke in three lines with the bar and in two without it (it is now slightly smaller, in two lines).
+- The Shape, Ornament and Pigment buttons no longer jump when the tab changes: with the panel scrolled down, a shorter tab used to scroll it back up. The panel now keeps its scroll, and a shorter tab gets the height it needs.
+
 ## [1.4.0] - 2026-12-02
 
 ### Added

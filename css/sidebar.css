@@ -13,6 +13,9 @@
   background: var(--surface);
   border-right: 1px solid var(--border);
   overflow-y: auto;
+  /* Room for the scroll bar even when a tab is short enough not to need it: otherwise
+     the panel widens and the title wraps differently on changing tab */
+  scrollbar-gutter: stable;
   padding: 20px 18px 24px;
   display: flex;
   flex-direction: column;
@@ -27,10 +30,12 @@
 .sidebar::-webkit-scrollbar-thumb { background: transparent; border: 2px solid transparent; border-radius: 8px; background-clip: content-box; }
 .sidebar:hover::-webkit-scrollbar-thumb { background-color: var(--border); }
 
-.brand { display: flex; gap: 12px; align-items: center; }
+/* Room for the Spanish title in two lines ("Conchas en espiral: / forma y color") also
+   with the scroll bar of the panel */
+.brand { display: flex; gap: 10px; align-items: center; }
 .brand-mark { width: 38px; height: 38px; color: var(--accent); }
 .brand-text { flex: 1; min-width: 0; }
-.brand h1 { font-size: 18px; font-weight: 600; margin: 0; letter-spacing: -0.01em; }
+.brand h1 { font-size: 17.5px; font-weight: 600; margin: 0; letter-spacing: -0.01em; }
 .brand p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
 
 .lang { display: flex; border: 1px solid var(--border); border-radius: 7px; overflow: hidden; align-self: flex-start; background: var(--surface); }

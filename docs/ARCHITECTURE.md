@@ -31,7 +31,11 @@ js/model/             The science, pure modules without DOM or Three.js (tested 
   challenge.js        Match-the-shell challenge: silhouettes, score, hints, levels, targets (pure)
   meinhardt.js        Pigmentation: Meinhardt's reaction–diffusion models
   morphospace.js      W–D morphospace: contact curve and occupied regions
+  morphospace-data.js Regions drawn from published measurements (written by tools/morphospace/regions.mjs)
+  inverse.js          The inverse problem: W, D, T and S measured on a point cloud or an axial section
+  numeric.js          Small numerical tools: seeded random numbers, eigenvectors, Nelder–Mead
   presets.js          Shape, ornament and pigmentation presets
+  provenance.js       Source of every value of the presets (read by the tests and docs/presets.mjs)
 js/export/            File formats, pure
   export3d.js         3D printing: closed solid with a real wall, binary STL and 3MF
   imagefile.js        Image export: fixed sizes, reframing, plate layout, file names, TIFF encoder
@@ -64,11 +68,21 @@ docs/ARCHITECTURE.md  This file
 docs/CHANGELOG.md     Changes in each version
 docs/LICENSE-CONTENT.md  CC BY 4.0 licence of the texts and images
 docs/README.es.md     Spanish translation of the README
+docs/PRESETS.md       Source of every value of the presets, written by presets.mjs (npm run presets)
+docs/VALIDATION.md    Validation of the shape model against Raup's definitions and measured shells
 docs/introduccion-divulgativa.md  Non-technical introduction in Spanish
 docs/images/          Images used by the documentation
 docs/manual/          User manual in English: en.html, manual.css, the PDF, and build.mjs, which takes
                       the screenshots (images/, not versioned) and prints the PDF (npm run manual)
 package.json          Scripts (test, lint, format), Prettier settings and development dependencies (npm ci)
+tools/validation/     Validation on 3D scans of real shells (docs/VALIDATION.md): meshes.json lists them,
+                      download.mjs fetches them into other/mallas/, measure.mjs measures them (with
+                      js/model/inverse.js), report.mjs writes the table and figures; lib/ holds the GLB
+                      reader, the preparation of the meshes and the comparison with the model;
+                      section-error.mjs measures the expected error of the fit to an axial section
+tools/morphospace/    Regions of the morphospace from published measurements: extract.mjs downloads two
+                      CC0 datasets and writes data/*.csv, regions.mjs computes the regions
+                      (npm run regions)
 config/eslint.config.js  Linter settings
 config/jsconfig.json  Type check settings
 .git-blame-ignore-revs  Formatting-only commits that git blame skips
@@ -103,6 +117,7 @@ flowchart LR
     mech["mechanics.js<br/>buckling of the mantle edge"]
     mein["meinhardt.js<br/>reaction–diffusion"]
     morpho["morphospace.js<br/>contact curve · regions"]
+    inverse["inverse.js<br/>W, D, T, S from a scan or a section"]
     presets["presets.js<br/>shape · ornament · pattern"]
   end
 
@@ -262,7 +277,7 @@ In `js/ui/pigment.js` the result is coloured with a **pigmentation threshold**, 
 ## Morphospace (`js/model/morphospace.js`)
 
 - **Contact curve.** For T = 0 the inner edge of a whorl lies at distance g·D from the axis and the outer edge of the previous whorl at g/W, so they touch exactly when D = 1/W, for any S. The tests check this numerically with `buildShell`.
-- **Regions.** Polygons in (log W, D) that start at D = 0. Gastropods and bivalves are half-ellipses; ammonoids and nautiloids are a band below D = 1/W (whorls in contact or overlapping). They are approximate and do not reproduce published numerical outlines.
+- **Regions.** Polygons in (log W, D). Gastropods and ammonoids: the region holding 95 % of the species measured by Noshita et al. (2012, 359 living gastropods) and by Walton & Korn (2017, 177 Devonian to Jurassic ammonoids), from a Gaussian kernel density estimate with one point per species (`tools/morphospace/regions.mjs`, which writes `morphospace-data.js`; [VALIDATION.md](VALIDATION.md), Section 5). The gastropod region reaches below D = 0, where most of the measured gastropods lie. Bivalves: an approximate half-ellipse (after Raup 1966), for want of published measurements.
 - **Section of the cube.** The plane is a section at the current T, so each region has `tOk(T)`; regions that fail it are drawn faded.
 - **Interaction.** In `js/ui/morphospace-chart.js`, the group names are links (`labelBoxes`) that load the typical preset of the group; clicking anywhere else changes only W and D. The W axis can span 1–10 or 1–10⁴ (`MORPHO.logMax`).
 
@@ -272,7 +287,7 @@ In `js/ui/pigment.js` the result is coloured with a **pigmentation threshold**, 
 - **Lines with a width.** Native WebGL lines are always 1 px wide, so `LineSegments2` with `LineMaterial` is used. The coiling axis is a dashed `Line2` whose width (`state.axisWidth`, 1 px by default) can be changed.
 - **Hidden-line removal.** In *Lines* mode the surface is drawn with `colorWrite: false`: it only writes to the depth buffer and hides the back lines. A `polygonOffset` pushes the surface back slightly so the visible lines do not flicker.
 - **Axes gizmo.** A second scene with an orthographic camera that copies the orientation of the main camera and is drawn in a corner with `setScissor` / `setViewport`.
-- **Standard views.** The transition interpolates the camera position in spherical coordinates (azimuth and elevation separately), so the orientation stays continuous even at the apical and umbilical views, which look along the vertical axis. Pending `OrbitControls` inertia is consumed first so the camera does not spin afterwards.
+- **Standard views.** Each one frames the shell the same way whatever the zoom before it: the 3/4 view at the starting distance of the camera, the other five 15 % farther, as they show the whole length of the shell across the screen. The transition interpolates the camera position in spherical coordinates (azimuth and elevation separately), so the orientation stays continuous even at the apical and umbilical views, which look along the vertical axis. Pending `OrbitControls` inertia is consumed first so the camera does not spin afterwards.
 - **Portrait screens.** On mobile the vertical field of view is widened to keep the horizontal framing.
 - **Rebuilds.** Any control marks the mesh as dirty and it is rebuilt once on the next frame, even if several values changed.
 
@@ -346,24 +361,34 @@ npm run lint      # ESLint, Prettier and tsc (type check)
 npm run typecheck # only the type check
 npm run coverage  # node tests with coverage (at least 98 % of lines and 90 % of branches)
 npm run format    # Prettier rewrites the JavaScript in place
+npm run test:visual # Playwright: Chromium, Firefox and WebKit (npx playwright install first)
+npm run mutation    # Stryker on the pure modules (about 20 minutes)
 ```
 
 | File | What it checks |
 |---|---|
 | `tests/raup.test.mjs` | Grid sizes and index ranges; normalisation to the requested size; mirror valve; dextral/sinistral symmetry; dextral shells coil clockwise seen from the apex; with T = 0 every whorl is centred on one plane; arc-length u coordinate; **whorls touch exactly at D = 1/W for any S** (measured on the mesh), overlap below and separate above, and with T > 0 are apart at D = 1/W; growth animation |
 | `tests/presets.test.mjs` | Shape presets: valid parameters and finite shells; *Nautilus* and the ammonite are planispiral (T = 0) with overlapping whorls, the ammonite close to the contact curve; real coiling directions (*Physa* sinistral) and a mirrored bivalve; W of *Nautilus* and of the clam within the values measured by Contreras-Figueroa and Aragón (2023) |
-| `tests/validation.test.mjs` | Validation of the shape model ([VALIDATION.md](VALIDATION.md)): W, D, T and S measured on the axial section of the mesh equal the input; the twelve coiled specimens of Contreras-Figueroa & Aragón (2023, Table 1), converted to Raup's parameters (W = e^{2πb}, T = z/d, D and S from the axial section of their surface, computed numerically), fall in the region of their group at their T; Raup's ellipse reproduces the axial section of their cephalopods (< 3 %) and bivalves (< 12 %); the *Nautilus* preset matches the measured *Nautilus* |
+| `tests/provenance.test.mjs` | Every value of every preset (shape, ornament, pattern and model defaults) has a source in `provenance.js`, measured and published values with a reference and what was taken from it; [PRESETS.md](PRESETS.md), written from them by `npm run presets`, is up to date |
+| `tests/inverse.test.mjs` | The inverse problem (`js/model/inverse.js`) on shells of known parameters built by `raup.js`. Point clouds, reduced to the surface a scanner sees: W, D, T, S and the coiling direction within 1 % (also a tower of 18 whorls); with 1 % noise and a broken apex within 3–5 % (but S on the tower, poorly determined on tall spires); with ribs and cords within 3–10 %; a resample started from the full fit gives the same shell. Axial sections in any position, orientation and scale: within 1 %; with 0.5 % noise and a cut 3 % away from the axis, or with only the last two whorls, within 2–3 %; the part of a whorl inside the one before is left out of the section |
+| `tests/validation.test.mjs` | Validation of the shape model ([VALIDATION.md](VALIDATION.md)): W, D, T and S measured on the axial section of the mesh equal the input; the twelve coiled specimens of Contreras-Figueroa & Aragón (2023, Table 1), converted to Raup's parameters (W = e^{2πb}, T = z/d, D and S from the axial section of their surface, computed numerically), fall in the region of their group at their T, but for *Nautilus* and two Cretaceous ammonites with W > 2.25; Raup's ellipse reproduces the axial section of their cephalopods (< 3 %) and bivalves (< 12 %); the *Nautilus* preset has the W, D, T and S measured on a 3D scan of *Nautilus pompilius* (`tools/validation/results.json`) and the W of the *Nautilus* measured by Contreras-Figueroa & Aragón |
 | `tests/meinhardt.test.mjs` | Seeded generator; every pattern preset forms a pattern with values in [0, 1]; same seed, same pattern; `extinct` and `uniform` diagnoses; bands are stable in time while flames oscillate; the default constants of each model form a pattern, and those of the activator–substrate model draw travelling waves; in the *Oliva* preset the wave fronts never die out and new ones keep appearing, and without the hormone the same constants form no pattern; in the *Conus* preset most of the margin is pigmented with white gaps that open and close, and without the hormone it forms no such pattern; with the gradient the *Nautilus* preset draws 1.5–2.2 times as many stripes on the outer side of the last whorl as on the inner side, about the same number without it, and G = 0 gives exactly the result without the parameter; the time step keeps diffusion and the linear decays stable, and halving it keeps the pigmented fraction, the lines per row and per column of every preset within 10 % |
-| `tests/morphospace.test.mjs` | Contact curve; each shape preset lies in the region of its group; freely coiled forms lie outside; regions point to existing presets and state their range of T |
+| `tests/morphospace.test.mjs` | Contact curve; each shape preset lies in the region of its group, but for *Nautilus*, the ammonite and *Planorbis*, which are checked to lie outside; the gastropod and ammonoid regions are those of the published measurements; freely coiled forms lie outside; regions point to existing presets and state their range of T |
 | `tests/export3d.test.mjs` | Every preset and extreme parameters (W 1.01 and 10⁴, D 0.9, T 10, S 0.5 and 2, N 0.25 and 20, mirror valve; walls 0.4 and 6 mm; sizes 30 and 250 mm), every kind of ornament and every ornamented preset give closed, consistently oriented, outward-facing solids of the exact size with the base at z = 0; STL structure; 3MF package (ZIP entries, units, vertex and triangle counts) |
 | `tests/challenge.test.mjs` | Silhouettes of the normalised shell; the score is 100 for the same shell, high for near matches and low across groups; the relief level scores relief, not outline; the colour levels score the kind, settings and colours, and the last level needs all three; every level starts away from its target; following the hints with slider steps always passes every level; targets are real shells or modest variants |
 | `tests/ornament.test.mjs` | Bumps (width, asymmetry), cones and growth factor; no relief when every term is off; spines only at their positions, in symmetric rows and in bands of several rows; nodules only at crossings; keel at its position; buckling: minimum load at n*, first whole mode, unstable band, threshold and amplitude; ornamented presets use complete shapes inside the morphospace |
 | `tests/imagefile.test.mjs` | TIFF round trip (decoded with zlib, predictor undone) for several sizes and strips; compression of a flat background; reframing at wider and taller aspect ratios; layout of the plate in landscape, portrait and strip formats; file names from free text; fixed sizes within the limit |
 | `tests/cdn.test.mjs` | Every library loaded from jsDelivr (in `index.html` and `js/`) is loaded at a single version, equal to its exact version in the `devDependencies` of `package.json` |
 | `tests/browser.test.mjs` | Drives the whole interface in headless Chrome over the DevTools protocol (see its header). With `node_modules` installed, requests to jsDelivr are answered from the local copies (CDP `Fetch` domain) and web fonts are answered empty, and the test checks that nothing went to the network | With `axe-core` installed it audits the accessibility of the guide, the tabs, the shell creator and the dialogs and fails on any serious or critical problem. Every command to Chrome has a time limit, the tour reports its stages (`console.info('stage …')`), and a watchdog ends the process after nine minutes, so a hang fails with the stage where it happened instead of blocking CI
+| `tests/properties.test.mjs` | Properties checked on random inputs with fast-check (fixed seed, `FC_SEED` to change it): every shell is a finite mesh of the requested size with valid indices; a sinistral shell is the mirror image of the dextral one; the faces point out of the tube for either coiling direction and both valves; the unrolled surface has the length of the spiral of centres over the perimeter of the aperture; regions and contact curve; ornament profiles within their height, and the relief drawn with about six segments across each rib, cord and spine; buckling (critical waves, first mode, unstable band); the seeded generator and the stable time step; patterns finite and normalised for any constants; eigenvectors, linear solves, quantiles and Nelder–Mead; the half-plane of the inverse problem; axial sections; printable solids closed, outward and of the requested size; image framing, plate layout and safe file names |
+| `tests/visual/app.spec.mjs` | Playwright, in Chromium (with scroll bars that take room), Firefox and WebKit (`npm run test:visual`, `config/playwright.config.mjs`): the morphospace chart, the *Oliva* record, the Theory window and the whole window compared with reference images (`tests/visual/screenshots/<platform>/`, made on macOS); and, on a computer, a large screen and a phone, the title and the tab buttons stay in place when the tab changes, in both languages. CI runs only the tests without reference images |
 | `tests/i18n.test.mjs` | Translation helpers (language, fallbacks, function strings) and `applyStatic`; English and Spanish have the same keys; every key and element id used in the HTML, `main.js` and the modules of `js/ui/` exists; no control characters in the strings |
 
-The tests run on every push and pull request through GitHub Actions (`.github/workflows/tests.yml`): one job runs the linter, the type check and the coverage thresholds, and another runs the tests on Node 20, 22 and 24 after `npm ci --ignore-scripts`; the browser test runs as a separate step, outside `node --test`, so that its error lines reach the run as annotations.
+The tests run on every push and pull request through GitHub Actions (`.github/workflows/tests.yml`): one job runs the linter, the type check and the coverage thresholds, another runs the tests on Node 20, 22 and 24 after `npm ci --ignore-scripts`, with the browser test as a separate step, outside `node --test`, so that its error lines reach the run as annotations; a third runs the Playwright tests without reference images in Chromium, Firefox and WebKit.
+
+**Lighthouse.** On the published site (2026-12-03, Lighthouse 13.6, first visit): accessibility, best practices and SEO 100 on a computer and on a simulated phone; performance 96 on a computer and 65 on the phone (largest contentful paint 5.5 s, total blocking time 520 ms). Most of the start-up time on the phone (2.1 of 3.0 s of JavaScript) is the welcome guide, which builds its own ornamented shell on the first visit; the rest is Three.js and MathJax, loaded whole from the CDN. Run with `npx lighthouse@13.6.0 <address>`; it is not in CI, as its performance score varies from run to run and accessibility is already audited by the browser test.
+
+**Mutation testing.** `npm run mutation` (Stryker, `config/stryker.config.mjs`) changes the pure modules in small ways and checks that some test fails for each change; the report goes to `other/mutation/`. Every test file runs again for each change with the code instrumented, so it uses only the fast tests (and `PROPERTIES_QUICK=1` leaves out the two slow properties) and mutates the modules they test: `raup.js`, `ornament.js`, `mechanics.js`, `morphospace.js`, `numeric.js` and `imagefile.js`. It is not in CI. On 2026-12-03 it killed 71 % of the mutants (`mechanics.js` 92 %, `numeric.js` 76 %, `imagefile.js` 75 %, `morphospace.js` 73 %, `ornament.js` 70 %, `raup.js` 66 %). Most survivors change what no test measures on purpose: the shading and colour of the growth bands, the drawing of the lines, the colours and label positions of the chart, TIFF tags the app does not read, and the inner steps of Nelder–Mead, which converges either way.
 
 **Code style.** ESLint (`config/eslint.config.js`, passed with `-c`: the recommended rules, browser, worker and Node globals) and Prettier (the `prettier` field of `package.json`: single quotes, lines of 140 characters) cover the JavaScript; the `lint` and `format` scripts give Prettier only the `.js` and `.mjs` files, so the other files are left alone. Editors find the Prettier settings on their own, but the ESLint and TypeScript settings only if pointed to `config/`. **Types.** `config/jsconfig.json` makes TypeScript check the JavaScript as it is (`checkJs`, no build): JSDoc types describe the data (`ShellShape`, `ShellParams` and `Shell` in raup.js; `OrnamentParams`, `ApertureGeometry`, `Crests` and `Ornament` in ornament.js; `PatternParams` in pigment.js; the `state` object in state.js), Three.js is checked against `@types/three` at the same version, and `js/globals.d.ts` declares the libraries loaded with `<script>` (MathJax, jsPDF). Strict mode is off, and `$`/`qsa` (util.js) return loosely typed elements, so the check is about the data rather than about each DOM control.
 

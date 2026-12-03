@@ -94,7 +94,7 @@ so the first wave to appear, and the number of cords, is set by the ratio betwee
 
 ### Morphospace
 
-The W–D panel shows Raup's morphospace with the contact curve D = 1/W, where successive whorls of a planispiral shell (T = 0) just touch (below it they overlap, above it they separate), and the approximate regions occupied by gastropods, ammonoids and nautiloids, and bivalves and brachiopods.
+The W–D panel shows Raup's morphospace with the contact curve D = 1/W, where successive whorls of a planispiral shell (T = 0) just touch (below it they overlap, above it they separate), and the regions occupied by gastropods and ammonoids, drawn from published measurements of 359 and 177 species, and the approximate region of bivalves and brachiopods.
 
 The plane is a **section of Raup's W–D–T cube at the current T**. The groups differ mainly in T, so the regions of groups that do not exist at that T are faded. Clicking a group's name loads a typical shell of that group. Clicking anywhere else moves the shell to that point, changing only W and D. The W axis can span 1–10, to see snails and cephalopods in detail, or 1–10⁴, to include the bivalves. The morphospace can also be shown on top of the 3D view.
 
@@ -177,6 +177,8 @@ npm test          # Node.js ≥ 20
 npm run test:fast # without the browser test
 npm run lint      # ESLint, Prettier and the type check
 npm run coverage  # tests of the modules that run in Node, with coverage
+npm run test:visual # Chromium, Firefox and WebKit (Playwright; npx playwright install first)
+npm run mutation    # mutation testing of the pure modules (Stryker, about 20 minutes)
 ```
 
 The tests themselves need no dependencies. `npm ci` installs ESLint and Prettier, and copies of Three.js, MathJax and jsPDF at the same versions the app loads from the CDN; with them, the browser test runs without depending on the CDN.
@@ -184,7 +186,11 @@ The tests themselves need no dependencies. `npm ci` installs ESLint and Prettier
 The tests check, among other things, that:
 
 - W, D, T and S measured on the generated mesh, as on a shell sectioned along its axis, equal the values it was built with, so the sliders are Raup's parameters;
-- twelve fossil shells measured on photographs by Contreras-Figueroa & Aragón (2023), converted to Raup's parameters, fall in the morphospace region of their group, and Raup's elliptical aperture reproduces the axial section of the cephalopods to within 2.3 % ([VALIDATION.md](docs/VALIDATION.md) gives the method, the table and the limits);
+- twelve fossil shells measured on photographs by Contreras-Figueroa & Aragón (2023), converted to Raup's parameters, fall in the morphospace region of their group (but for the *Nautilus* and two Cretaceous ammonites), and Raup's elliptical aperture reproduces the axial section of the cephalopods to within 2.3 % ([VALIDATION.md](docs/VALIDATION.md) gives the method, the table and the limits);
+- the method that measures W, D, T and S on 3D scans of real shells gives back the parameters of shells built by the model, also with noise, a broken apex and ribs; on 21 scans from museum collections it measures W within ±7 % (two halves of each shell) and Raup's shell built from the measurements lies within 0.8–4.1 % (RMS) of the scan ([VALIDATION.md](docs/VALIDATION.md), Section 3);
+- the same method, on the outlines of an axial section (a cut shell, a CT slice, a drawing), gives back the parameters of sections drawn by the model, also with tracing noise or a cut beside the axis; its expected error, and when it fails, are measured ([VALIDATION.md](docs/VALIDATION.md), Section 4);
+- the regions of the morphospace are drawn from published measurements of 359 gastropods and 177 ammonoids ([VALIDATION.md](docs/VALIDATION.md), Section 5);
+- every value of every preset has a source: measured, published, a trait of the real shell, or chosen by eye ([PRESETS.md](docs/PRESETS.md) lists them all);
 - planispiral whorls touch exactly at D = 1/W for any aperture shape;
 - pattern cells are evenly spaced along elliptical apertures;
 - every pigmentation preset forms a pattern, and the same seed always gives the same pattern;

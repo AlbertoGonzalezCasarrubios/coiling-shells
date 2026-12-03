@@ -96,7 +96,7 @@ así que la primera onda que aparece, y el número de cordones, los fija la raz�
 
 ### Morfoespacio
 
-El panel W–D muestra el morfoespacio de Raup con la curva de contacto D = 1/W, donde las vueltas sucesivas de una concha planispiral (T = 0) justo se tocan (por debajo se solapan y por encima se separan), y las regiones aproximadas que ocupan los gasterópodos, los ammonoideos y nautiloideos, y los bivalvos y braquiópodos.
+El panel W–D muestra el morfoespacio de Raup con la curva de contacto D = 1/W, donde las vueltas sucesivas de una concha planispiral (T = 0) justo se tocan (por debajo se solapan y por encima se separan), y las regiones que ocupan los gasterópodos y los ammonoideos, trazadas a partir de medidas publicadas de 359 y 177 especies, y la región aproximada de los bivalvos y braquiópodos.
 
 El plano es un **corte del cubo W–D–T de Raup con el T actual**. Los grupos se distinguen sobre todo por T, así que las regiones de los grupos que no existen con ese T aparecen atenuadas. Al pinchar en el nombre de un grupo se carga una concha típica de ese grupo. Al pinchar en cualquier otro punto, la concha se mueve a ese punto y solo cambian W y D. El eje W puede abarcar de 1 a 10, para ver caracoles y cefalópodos en detalle, o de 1 a 10⁴, para incluir los bivalvos. El morfoespacio también puede mostrarse sobre la vista 3D.
 
@@ -186,7 +186,11 @@ Los tests en sí no necesitan dependencias. `npm ci` instala ESLint y Prettier, 
 Los tests comprueban, entre otras cosas, que:
 
 - W, D, T y S medidos sobre la malla generada, como en una concha cortada a lo largo de su eje, coinciden con los valores con que se construyó, así que los deslizadores son los parámetros de Raup;
-- doce conchas fósiles medidas en fotografías por Contreras-Figueroa y Aragón (2023), convertidas a los parámetros de Raup, caen en la región de su grupo del morfoespacio, y la apertura elíptica de Raup reproduce la sección axial de los cefalópodos con un error de menos del 2,3 % ([VALIDATION.md](VALIDATION.md), en inglés, explica el método, la tabla y los límites);
+- doce conchas fósiles medidas en fotografías por Contreras-Figueroa y Aragón (2023), convertidas a los parámetros de Raup, caen en la región de su grupo del morfoespacio (salvo el *Nautilus* y dos ammonites cretácicos), y la apertura elíptica de Raup reproduce la sección axial de los cefalópodos con un error de menos del 2,3 % ([VALIDATION.md](VALIDATION.md), en inglés, explica el método, la tabla y los límites);
+- el método que mide W, D, T y S en escaneos 3D de conchas reales recupera los parámetros de conchas generadas por el modelo, también con ruido, ápice roto y costillas; en 21 escaneos de colecciones de museo mide W con un margen de ±7 % (dos mitades de cada concha) y la concha de Raup construida con esas medidas queda a un 0,8–4,1 % (RMS) del escaneo ([VALIDATION.md](VALIDATION.md), sección 3);
+- el mismo método, sobre los contornos de una sección axial (una concha cortada, un corte de TAC, un dibujo), recupera los parámetros de secciones dibujadas por el modelo, también con ruido de trazado o con un corte desviado del eje; su error esperado, y cuándo falla, están medidos ([VALIDATION.md](VALIDATION.md), sección 4);
+- las regiones del morfoespacio se trazan a partir de medidas publicadas de 359 gasterópodos y 177 ammonoideos ([VALIDATION.md](VALIDATION.md), sección 5);
+- cada valor de cada preset tiene una fuente: medido, publicado, un rasgo de la concha real o elegido a ojo ([PRESETS.md](PRESETS.md), en inglés, los recoge todos);
 - las vueltas planispirales se tocan exactamente en D = 1/W para cualquier forma de la apertura;
 - las células del patrón quedan igual de espaciadas a lo largo de las aperturas elípticas;
 - cada preset de pigmentación forma un patrón, y la misma semilla da siempre el mismo patrón;

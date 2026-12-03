@@ -1,0 +1,1810 @@
+{
+  "about": "Written by tools/validation/measure.mjs. Distances are relative to the diagonal of the bounding box of each shell.",
+  "specimens": [
+    {
+      "mesh": "nautilus-pri70573",
+      "taxon": "Nautilus pompilius",
+      "specimen": "PRI 70573",
+      "group": "nautiloids",
+      "preset": "nautilus",
+      "licence": "CC0 Public Domain",
+      "url": "https://sketchfab.com/3d-models/ff2344351c384ee4be2adb73c22250e7",
+      "sha256": "56f7c8167f32dceeecbc7eeb75d423a84e82f68607eee0d1c301e962d131aeb0",
+      "piece": null,
+      "droppedPieces": 34,
+      "size": 4.9818,
+      "W": 3.0452,
+      "D": -0.17255,
+      "T": 0.016113,
+      "S": 0.70523,
+      "hand": -1,
+      "inliers": 0.9055,
+      "angularResidual": 0.050921,
+      "ci95": {
+        "W": [
+          2.7134,
+          3.2054
+        ],
+        "D": [
+          -0.21872,
+          -0.11587
+        ],
+        "T": [
+          0.0016904,
+          0.036965
+        ],
+        "S": [
+          0.67567,
+          0.74346
+        ]
+      },
+      "bootstrapRuns": 40,
+      "determined": true,
+      "halves": [
+        {
+          "W": 3.0589,
+          "D": -0.1737,
+          "S": 0.70635,
+          "T": 0.021066
+        },
+        {
+          "W": 3.0409,
+          "D": -0.16849,
+          "S": 0.70546,
+          "T": 0.012485
+        }
+      ],
+      "venterW": {
+        "W": 2.9871,
+        "residual": 0.0044104,
+        "points": 1712
+      },
+      "turns": 1.3859,
+      "distances": {
+        "scanToModel": {
+          "mean": 0.016341,
+          "rms": 0.025952,
+          "p95": 0.050537,
+          "max": 0.15378
+        },
+        "modelToScan": {
+          "mean": 0.019202,
+          "rms": 0.029779,
+          "p95": 0.067404,
+          "max": 0.18459
+        },
+        "hausdorff": 0.18459
+      }
+    },
+    {
+      "mesh": "nautilus-risd",
+      "taxon": "Nautilus pompilius",
+      "specimen": "RISD Nature Lab",
+      "group": "nautiloids",
+      "preset": "nautilus",
+      "licence": "CC Attribution",
+      "url": "https://sketchfab.com/3d-models/ad379c7c5ca345ac801bd249d864c94f",
+      "sha256": "9e3b1f6a821a34a42e8eaa4dfd78cc488c3895946371fe2b80331900c9bacb95",
+      "piece": null,
+      "droppedPieces": 0,
+      "size": 187.08,
+      "W": 3.2513,
+      "D": 0.053313,
+      "T": 0.48802,
+      "S": 0.54662,
+      "hand": 1,
+      "inliers": 0.9675,
+      "angularResidual": 0.1348,
+      "ci95": {
+        "W": [
+          2.945,
+          5.357
+        ],
+        "D": [
+          -0.057711,
+          0.1219
+        ],
+        "T": [
+          0.20173,
+          0.49937
+        ],
+        "S": [
+          0.36949,
+          0.55539
+        ]
+      },
+      "bootstrapRuns": 40,
+      "determined": false,
+      "halves": [
+        {
+          "W": 3.1835,
+          "D": 0.077025,
+          "S": 0.45757,
+          "T": 0.36711
+        },
+        {
+          "W": 3.1448,
+          "D": 0.021318,
+          "S": 0.4567,
+          "T": 0.46597
+        }
+      ],
+      "venterW": {
+        "W": 1.1335,
+        "residual": 0.047393,
+        "points": 4276
+      },
+      "onlyW": true,
+      "turns": 2.0448,
+      "distances": {
+        "scanToModel": {
+          "mean": 0.017345,
+          "rms": 0.022626,
+          "p95": 0.04827,
+          "max": 0.074864
+        },
+        "modelToScan": {
+          "mean": 0.044125,
+          "rms": 0.072878,
+          "p95": 0.17356,
+          "max": 0.2948
+        },
+        "hausdorff": 0.2948
+      }
+    },
+    {
+      "mesh": "nautilus-sedgwick",
+      "taxon": "Nautilus",
+      "specimen": "Sedgwick Museum EduF466b",
+      "group": "nautiloids",
+      "preset": "nautilus",
+      "licence": "CC Attribution",
+      "url": "https://sketchfab.com/3d-models/9c228487c3f941d1b8f99ae6c26da217",
+      "sha256": "d183ed29fbf31f9271368d185863c076c8581f346e182f1c220cf89d62e8998b",
+      "piece": null,
+      "droppedPieces": 0,
+      "size": 0.94644,
+      "cutFace": {
+        "share": 0.24075
+      },
+      "W": 2.5344,
+      "D": -0.23139,
+      "T": 0.010718,
+      "S": 1.0645,
+      "hand": -1,
+      "inliers": 0.7905,
+      "angularResidual": 0.19704,
+      "ci95": {
+        "W": [
+          2.5196,
+          3.6061
+        ],
+        "D": [
+          -0.5,
+          0.29751
+        ],
+        "T": [
+          0.021305,
+          1.2962
+        ],
+        "S": [
+          0.39519,
+          3.3622
+        ]
+      },
+      "bootstrapRuns": 40,
+      "determined": true,
+      "halves": [
+        {
+          "W": 2.7399,
+          "D": -0.33968,
+          "S": 0.68022,
+          "T": 0.47116
+        },
+        {
+          "W": 2.8809,
+          "D": -0.27546,
+          "S": 0.91979,
+          "T": 0.1589
+        }
+      ],
+      "onlyW": true,
+      "turns": 1.5235,
+      "distances": {
+        "scanToModel": {
+          "mean": 0.022536,
+          "rms": 0.034468,
+          "p95": 0.07902,
+          "max": 0.14239
+        },
+        "modelToScan": {
+          "mean": 0.083798,
+          "rms": 0.11867,
+          "p95": 0.25459,
+          "max": 0.30312
+        },
+        "hausdorff": 0.30312
+      }
+    },
+    {
+      "mesh": "nautilus-dundee-section",
+      "taxon": "Nautilus",
+      "specimen": "D'Arcy Thompson Zoology Museum, Dundee (half section)",
+      "group": "nautiloids",
+      "preset": "nautilus",
+      "licence": "CC Attribution-NonCommercial-ShareAlike",
+      "url": "https://sketchfab.com/3d-models/7c9e391fbd5043e6bc1a044b9fb76905",
+      "sha256": "ed05da74a5d75ffc57ba3cf0d94bd9d5e2cb309f046ad209f6f0b4bc1f694a83",
+      "piece": null,
+      "droppedPieces": 169,
+      "size": 177.12,
+      "W": 1.0913,
+      "D": -0.41322,
+      "T": 2.7843,
+      "S": 2.4014,
+      "hand": -1,
+      "inliers": 1,
+      "angularResidual": 0.38152,
+      "ci95": {
+        "W": [
+          1.0092,
+          1.637
+        ],
+        "D": [
+          -0.49993,
+          0.60727
+        ],
+        "T": [
+          0.79335,
+          3.8447
+        ],
+        "S": [
+          2.128,
+          10
+        ]
+      },
+      "bootstrapRuns": 40,
+      "determined": false,
+      "halves": [
+        {
+          "W": 1.0918,
+          "D": -0.467,
+          "S": 2.6792,
+          "T": 3.5211
+        },
+        {
+          "W": 1.1152,
+          "D": -0.3787,
+          "S": 2.838,
+          "T": 2.9695
+        }
+      ],
+      "venterW": {
+        "W": 1.7227,
+        "residual": 0.009975,
+        "points": 1456
+      },
+      "onlyW": true,
+      "turns": 12,
+      "distances": {
+        "scanToModel": {
+          "mean": 0.015281,
+          "rms": 0.020522,
+          "p95": 0.049003,
+          "max": 0.070629
+        },
+        "modelToScan": {
+          "mean": 0.26327,
+          "rms": 0.34505,
+          "p95": 0.68816,
+          "max": 0.89902
+        },
+        "hausdorff": 0.89902
+      }
+    },
+    {
+      "mesh": "dactylioceras-pri76785",
+      "taxon": "Dactylioceras commune",
+      "specimen": "PRI 76785",
+      "group": "ammonoids",
+      "preset": "ammonite",
+      "licence": "CC0 Public Domain",
+      "url": "https://sketchfab.com/3d-models/74b057cedf9a4650bbf36c58ef85c04a",
+      "sha256": "01a49916d1631c92f3cfc3c9b24717de578c6dcf7fe4a8754152b85cb807f748",
+      "piece": null,
+      "droppedPieces": 1,
+      "size": 2.0731,
+      "W": 1.5544,
+      "D": 0.30978,
+      "T": 0.062585,
+      "S": 0.72218,
+      "hand": -1,
+      "inliers": 0.97317,
+      "angularResidual": 0.12,
+      "ci95": {
+        "W": [
+          1.4159,
+          1.6302
+        ],
+        "D": [
+          0.28333,
+          0.40337
+        ],
+        "T": [
+          0.041332,
+          0.094763
+        ],
+        "S": [
+          0.69325,
+          0.83391
+        ]
+      },
+      "bootstrapRuns": 40,
+      "determined": true,
+      "halves": [
+        {
+          "W": 1.5221,
+          "D": 0.30676,
+          "S": 0.71868,
+          "T": 0.048394
+        },
+        {
+          "W": 1.5863,
+          "D": 0.31559,
+          "S": 0.72618,
+          "T": 0.065778
+        }
+      ],
+      "venterW": {
+        "W": 1.5006,
+        "residual": 0.0053848,
+        "points": 1980
+      },
+      "turns": 4.9144,
+      "distances": {
+        "scanToModel": {
+          "mean": 0.0059497,
+          "rms": 0.0083987,
+          "p95": 0.015139,
+          "max": 0.072291
+        },
+        "modelToScan": {
+          "mean": 0.015966,
+          "rms": 0.021598,
+          "p95": 0.049349,
+          "max": 0.081911
+        },
+        "hausdorff": 0.081911
+      }
+    },
+    {
+      "mesh": "asteroceras-pri43873",
+      "taxon": "Asteroceras obtusum",
+      "specimen": "PRI 43873",
+      "group": "ammonoids",
+      "preset": "ammonite",
+      "licence": "CC0 Public Domain",
+      "url": "https://sketchfab.com/3d-models/a0bd5eaae0544f2fb8d421bfd1c4f6a7",
+      "sha256": "e9a4a674628be36217dbfea48e40782032ec5c4e585626898fdd3be5c1c90129",
+      "piece": null,
+      "droppedPieces": 19,
+      "size": 3.7145,
+      "W": 1.9003,
+      "D": 0.30343,
+      "T": 0.022777,
+      "S": 0.76571,
+      "hand": -1,
+      "inliers": 0.895,
+      "angularResidual": 0.24243,
+      "ci95": {
+        "W": [
+          1.4523,
+          2.1596
+        ],
+        "D": [
+          -0.014196,
+          0.31877
+        ],
+        "T": [
+          0.001416,
+          0.16179
+        ],
+        "S": [
+          0.60055,
+          0.80166
+        ]
+      },
+      "bootstrapRuns": 40,
+      "determined": true,
+      "halves": [
+        {
+          "W": 1.7895,
+          "D": 0.28965,
+          "S": 0.74219,
+          "T": 0.044652
+        },
+        {
+          "W": 1.9673,
+          "D": 0.30229,
+          "S": 0.76435,
+          "T": 0.014783
+        }
+      ],
+      "venterW": {
+        "W": 1.7377,
+        "residual": 0.013612,
+        "points": 2168
+      },
+      "turns": 3.5069,
+      "distances": {
+        "scanToModel": {
+          "mean": 0.010156,
+          "rms": 0.016952,
+          "p95": 0.046882,
+          "max": 0.085786
+        },
+        "modelToScan": {
+          "mean": 0.021232,
+          "rms": 0.035191,
+          "p95": 0.085436,
+          "max": 0.19053
+        },
+        "hausdorff": 0.19053
+      }
+    },
+    {
+      "mesh": "biomphalaria-nhm",
+      "taxon": "Biomphalaria pfeifferi",
+      "specimen": "NHM London",
+      "group": "gastropods",
+      "preset": "planorbis",
+      "licence": "CC Attribution",
+      "url": "https://sketchfab.com/3d-models/c85437e3938c415684014bf3d8392c23",
+      "sha256": "8a0ccf47fd5d6a3bece90f6b54dd16780648e7bdddfa5ad1856db1db5a3e28ff",
+      "piece": null,
+      "droppedPieces": 0,
+      "size": 17.624,
+      "W": 2.034,
+      "D": 0.18613,
+      "T": 0.000085613,
+      "S": 0.95396,
+      "hand": -1,
+      "inliers": 0.92583,
+      "angularResidual": 0.10674,
+      "ci95": {
+        "W": [
+          1.9184,
+          2.2245
+        ],
+        "D": [
+          0.166,
+          0.21783
+        ],
+        "T": [
+          0.0020357,
+          0.23747
+        ],
+        "S": [
+          0.88497,
+          1.1466
+        ]
+      },
+      "bootstrapRuns": 40,
+      "determined": true,
+      "halves": [
+        {
+          "W": 2.069,
+          "D": 0.19075,
+          "S": 0.95964,
+          "T": 0.023986
+        },
+        {
+          "W": 2.0013,
+          "D": 0.18663,
+          "S": 0.94419,
+          "T": 0.003711
+        }
+      ],
+      "venterW": {
+        "W": 2.4003,
+        "residual": 0.0066164,
+        "points": 1716
+      },
+      "turns": 2.6975,
+      "distances": {
+        "scanToModel": {
+          "mean": 0.014923,
+          "rms": 0.020483,
+          "p95": 0.048045,
+          "max": 0.086201
+        },
+        "modelToScan": {
+          "mean": 0.025985,
+          "rms": 0.038893,
+          "p95": 0.080136,
+          "max": 0.23226
+        },
+        "hausdorff": 0.23226
+      }
+    },
+    {
+      "mesh": "architectonica-risd",
+      "taxon": "Architectonica",
+      "specimen": "RISD Nature Lab",
+      "group": "gastropods",
+      "preset": null,
+      "licence": "CC Attribution",
+      "url": "https://sketchfab.com/3d-models/7381136cd9964b468cca28ccedb0c422",
+      "sha256": "390cf356679f0b32a0da0ac20525dff31f056db3a644b87524b7cd5db5edeaf2",
+      "piece": null,
+      "droppedPieces": 0,
+      "size": 66.565,
+      "W": 1.4204,
+      "D": 0.16943,
+      "T": 1.3626,
+      "S": 0.71352,
+      "hand": 1,
+      "inliers": 0.98983,
+      "angularResidual": 0.10807,
+      "ci95": {
+        "W": [
+          1.3403,
+          1.4552
+        ],
+        "D": [
+          0.13344,
+          0.26486
+        ],
+        "T": [
+          1.2908,
+          1.6319
+        ],
+        "S": [
+          0.6645,
+          0.80347
+        ]
+      },
+      "bootstrapRuns": 40,
+      "determined": true,
+      "halves": [
+        {
+          "W": 1.4037,
+          "D": 0.23505,
+          "S": 0.79495,
+          "T": 1.3297
+        },
+        {
+          "W": 1.4235,
+          "D": 0.1576,
+          "S": 0.68868,
+          "T": 1.3469
+        }
+      ],
+      "turns": 5.8456,
+      "distances": {
+        "scanToModel": {
+          "mean": 0.013962,
+          "rms": 0.01898,
+          "p95": 0.042779,
+          "max": 0.073584
+        },
+        "modelToScan": {
+          "mean": 0.02619,
+          "rms": 0.034682,
+          "p95": 0.062781,
+          "max": 0.14622
+        },
+        "hausdorff": 0.14622
+      }
+    },
+    {
+      "mesh": "bulinus-nhm",
+      "taxon": "Bulinus globosus",
+      "specimen": "NHM London",
+      "group": "gastropods",
+      "preset": "physa",
+      "licence": "CC Attribution",
+      "url": "https://sketchfab.com/3d-models/8395f1f780bb46c1ba446df56dfd88f9",
+      "sha256": "8d97af078a88024718d60b9fe3fffe8be526debfbdcbbd39c2602f51be4a6ef3",
+      "piece": null,
+      "droppedPieces": 0,
+      "size": 24.646,
+      "W": 1.7125,
+      "D": 0.076298,
+      "T": 4.1874,
+      "S": 2.1097,
+      "hand": -1,
+      "inliers": 0.87717,
+      "angularResidual": 0.092932,
+      "ci95": {
+        "W": [
+          1.649,
+          1.7558
+        ],
+        "D": [
+          0.027562,
+          0.11698
+        ],
+        "T": [
+          3.6993,
+          4.459
+        ],
+        "S": [
+          2.0253,
+          2.2433
+        ]
+      },
+      "bootstrapRuns": 40,
+      "determined": true,
+      "halves": [
+        {
+          "W": 1.6782,
+          "D": 0.073454,
+          "S": 2.1175,
+          "T": 4.2898
+        },
+        {
+          "W": 1.731,
+          "D": 0.075644,
+          "S": 2.121,
+          "T": 4.1478
+        }
+      ],
+      "turns": 2.8591,
+      "distances": {
+        "scanToModel": {
+          "mean": 0.010358,
+          "rms": 0.015787,
+          "p95": 0.03613,
+          "max": 0.095697
+        },
+        "modelToScan": {
+          "mean": 0.020829,
+          "rms": 0.033719,
+          "p95": 0.072672,
+          "max": 0.20202
+        },
+        "hausdorff": 0.20202
+      }
+    },
+    {
+      "mesh": "helix-nox",
+      "taxon": "Helix pomatia",
+      "specimen": "private collection (Peter Nox)",
+      "group": "gastropods",
+      "preset": "caracol",
+      "licence": "CC Attribution",
+      "url": "https://sketchfab.com/3d-models/9a1c360b463e4bedbf6a963a14f4c4f3",
+      "sha256": "40bc6b59f1c858130d64995e7f0cd1baeaac19b282cb661278bd8ec44132e773",
+      "piece": null,
+      "droppedPieces": 7,
+      "size": 67.462,
+      "W": 1.822,
+      "D": -0.48503,
+      "T": 4.4915,
+      "S": 0.94703,
+      "hand": 1,
+      "inliers": 0.97967,
+      "angularResidual": 0.069867,
+      "ci95": {
+        "W": [
+          1.7556,
+          1.8799
+        ],
+        "D": [
+          -0.5,
+          -0.41325
+        ],
+        "T": [
+          3.9659,
+          4.7254
+        ],
+        "S": [
+          0.93668,
+          0.98201
+        ]
+      },
+      "bootstrapRuns": 40,
+      "determined": true,
+      "halves": [
+        {
+          "W": 1.8115,
+          "D": -0.49982,
+          "S": 0.94139,
+          "T": 4.6395
+        },
+        {
+          "W": 1.8255,
+          "D": -0.39273,
+          "S": 0.98739,
+          "T": 3.8463
+        }
+      ],
+      "turns": 3.3563,
+      "distances": {
+        "scanToModel": {
+          "mean": 0.029964,
+          "rms": 0.039571,
+          "p95": 0.083656,
+          "max": 0.14306
+        },
+        "modelToScan": {
+          "mean": 0.054783,
+          "rms": 0.078695,
+          "p95": 0.17397,
+          "max": 0.29002
+        },
+        "hausdorff": 0.29002
+      }
+    },
+    {
+      "mesh": "turritella-ep25401",
+      "taxon": "Turritella saemanni",
+      "specimen": "MNHN Luxembourg EP25401",
+      "group": "gastropods",
+      "preset": "turritella",
+      "licence": "CC Attribution",
+      "url": "https://sketchfab.com/3d-models/e24ed3558af6468d9a562840ad08382a",
+      "sha256": "ed39c4bac05486ad60abd9f0963d9c00ca0acbae40776aba30ddd7e375257d15",
+      "excluded": "the fossil is embedded in a block of rock: its surface cannot be separated"
+    },
+    {
+      "mesh": "turritella-ensg-section",
+      "taxon": "Turritella",
+      "specimen": "ENSG Nancy (longitudinal section)",
+      "group": "gastropods",
+      "preset": "turritella",
+      "licence": "CC Attribution",
+      "url": "https://sketchfab.com/3d-models/a73785d897f84e0f93086aa4f975faed",
+      "sha256": "9337b74e7314a76e6132bd90a3708bb4f8c5f239da44fce97dc858494295d144",
+      "piece": null,
+      "droppedPieces": 11,
+      "size": 2.477,
+      "cutFace": {
+        "share": 0.082711
+      },
+      "W": 1.1121,
+      "D": 0.17976,
+      "T": 12.282,
+      "S": 2.1676,
+      "hand": 1,
+      "inliers": 0.8525,
+      "angularResidual": 0.10779,
+      "ci95": {
+        "W": [
+          1.09,
+          1.1503
+        ],
+        "D": [
+          0.061264,
+          0.25452
+        ],
+        "T": [
+          10.82,
+          12.445
+        ],
+        "S": [
+          2.0301,
+          2.4452
+        ]
+      },
+      "bootstrapRuns": 40,
+      "determined": true,
+      "halves": [
+        {
+          "W": 1.128,
+          "D": 0.12785,
+          "S": 2.388,
+          "T": 12.185
+        },
+        {
+          "W": 1.0962,
+          "D": 0.26698,
+          "S": 2.2711,
+          "T": 11.913
+        }
+      ],
+      "turns": 12,
+      "distances": {
+        "scanToModel": {
+          "mean": 0.0081873,
+          "rms": 0.011636,
+          "p95": 0.019403,
+          "max": 0.089413
+        },
+        "modelToScan": {
+          "mean": 0.033424,
+          "rms": 0.047087,
+          "p95": 0.10365,
+          "max": 0.13698
+        },
+        "hausdorff": 0.13698
+      }
+    },
+    {
+      "mesh": "terebra-risd",
+      "taxon": "Terebra",
+      "specimen": "RISD Nature Lab 220.12",
+      "group": "gastropods",
+      "preset": "turritella",
+      "licence": "CC Attribution",
+      "url": "https://sketchfab.com/3d-models/b23dab375c294e958124bf82318050f5",
+      "sha256": "061c02243804b5db0e800f8e6170edf32f7310e32cc4c2e25d62f99206777ebb",
+      "piece": null,
+      "droppedPieces": 0,
+      "size": 88.516,
+      "W": 1.2537,
+      "D": 0.07041,
+      "T": 9.5589,
+      "S": 2.8216,
+      "hand": 1,
+      "inliers": 0.91967,
+      "angularResidual": 0.047197,
+      "ci95": {
+        "W": [
+          1.2298,
+          1.2769
+        ],
+        "D": [
+          0.012799,
+          0.16609
+        ],
+        "T": [
+          9.3309,
+          10.017
+        ],
+        "S": [
+          2.6121,
+          3.0363
+        ]
+      },
+      "bootstrapRuns": 40,
+      "determined": true,
+      "halves": [
+        {
+          "W": 1.2493,
+          "D": 0.081289,
+          "S": 2.8627,
+          "T": 9.5343
+        },
+        {
+          "W": 1.2584,
+          "D": 0.064905,
+          "S": 2.7855,
+          "T": 9.5219
+        }
+      ],
+      "turns": 10.059,
+      "distances": {
+        "scanToModel": {
+          "mean": 0.0066587,
+          "rms": 0.011384,
+          "p95": 0.028771,
+          "max": 0.062221
+        },
+        "modelToScan": {
+          "mean": 0.020555,
+          "rms": 0.031962,
+          "p95": 0.079075,
+          "max": 0.12153
+        },
+        "hausdorff": 0.12153
+      }
+    },
+    {
+      "mesh": "rhinoclavis-nox",
+      "taxon": "Rhinoclavis vertagus",
+      "specimen": "private collection (Peter Nox)",
+      "group": "gastropods",
+      "preset": "turritella",
+      "licence": "CC Attribution",
+      "url": "https://sketchfab.com/3d-models/7e0b4a54d0da44f1ac014ac23abff281",
+      "sha256": "58b22a05a0217e29a1d704a2b0da124df5baf0e1896aca972a158e454ab6d4c4",
+      "piece": null,
+      "droppedPieces": 0,
+      "size": 61.709,
+      "W": 1.1099,
+      "D": 0.38268,
+      "T": 6.2357,
+      "S": 8.1656,
+      "hand": 1,
+      "inliers": 0.81683,
+      "angularResidual": 0.1304,
+      "ci95": {
+        "W": [
+          1.0495,
+          1.2592
+        ],
+        "D": [
+          -0.35572,
+          0.6712
+        ],
+        "T": [
+          5.239,
+          9.0272
+        ],
+        "S": [
+          7.4407,
+          10
+        ]
+      },
+      "bootstrapRuns": 40,
+      "determined": true,
+      "halves": [
+        {
+          "W": 1.1166,
+          "D": 0.48171,
+          "S": 9.5509,
+          "T": 6.9069
+        },
+        {
+          "W": 1.1053,
+          "D": 0.39585,
+          "S": 8.3721,
+          "T": 6.3273
+        }
+      ],
+      "turns": 12,
+      "distances": {
+        "scanToModel": {
+          "mean": 0.0095641,
+          "rms": 0.014173,
+          "p95": 0.031706,
+          "max": 0.079989
+        },
+        "modelToScan": {
+          "mean": 0.036783,
+          "rms": 0.044874,
+          "p95": 0.089697,
+          "max": 0.10939
+        },
+        "hausdorff": 0.10939
+      }
+    },
+    {
+      "mesh": "batillaria-ffish",
+      "taxon": "Batillaria zonalis",
+      "specimen": "ffish.asia",
+      "group": "gastropods",
+      "preset": "turritella",
+      "licence": "CC0 Public Domain",
+      "url": "https://sketchfab.com/3d-models/b46bd1766a4641fda93c92e0fec0a925",
+      "sha256": "a0b3b00053b9d9e5708d71e9212848dde61ec28b3f40acfe33037000d934db52",
+      "piece": null,
+      "droppedPieces": 4,
+      "size": 3.2862,
+      "W": 1.1984,
+      "D": 0.2325,
+      "T": 10.213,
+      "S": 4.8957,
+      "hand": 1,
+      "inliers": 0.88317,
+      "angularResidual": 0.17942,
+      "ci95": {
+        "W": [
+          1.0917,
+          1.2499
+        ],
+        "D": [
+          -0.36498,
+          0.60457
+        ],
+        "T": [
+          8.294,
+          12.992
+        ],
+        "S": [
+          4.0056,
+          8.791
+        ]
+      },
+      "bootstrapRuns": 40,
+      "determined": true,
+      "halves": [
+        {
+          "W": 1.21,
+          "D": 0.33218,
+          "S": 5.1934,
+          "T": 10.331
+        },
+        {
+          "W": 1.174,
+          "D": 0.024597,
+          "S": 5.2953,
+          "T": 9.8415
+        }
+      ],
+      "turns": 9.425,
+      "distances": {
+        "scanToModel": {
+          "mean": 0.0089901,
+          "rms": 0.012599,
+          "p95": 0.029313,
+          "max": 0.048961
+        },
+        "modelToScan": {
+          "mean": 0.024566,
+          "rms": 0.034026,
+          "p95": 0.078998,
+          "max": 0.10347
+        },
+        "hausdorff": 0.10347
+      }
+    },
+    {
+      "mesh": "trochus-ffish",
+      "taxon": "Trochus niloticus",
+      "specimen": "ffish.asia",
+      "group": "gastropods",
+      "preset": "trochus",
+      "licence": "CC0 Public Domain",
+      "url": "https://sketchfab.com/3d-models/42d0b7ec74d640e7a18f3924c599bd1a",
+      "sha256": "afa0f4bb28be630d0bc768e9fac72e1fac6ccea3943a40fbe9b107844c379d02",
+      "piece": null,
+      "droppedPieces": 155,
+      "size": 0.15063,
+      "W": 1.4226,
+      "D": 0.058461,
+      "T": 3.169,
+      "S": 0.54296,
+      "hand": 1,
+      "inliers": 0.81817,
+      "angularResidual": 0.09987,
+      "ci95": {
+        "W": [
+          1.3458,
+          1.4829
+        ],
+        "D": [
+          -0.056706,
+          0.17441
+        ],
+        "T": [
+          2.5046,
+          3.4874
+        ],
+        "S": [
+          0.50806,
+          0.69522
+        ]
+      },
+      "bootstrapRuns": 40,
+      "determined": true,
+      "halves": [
+        {
+          "W": 1.4445,
+          "D": 0.080226,
+          "S": 0.56068,
+          "T": 3.0318
+        },
+        {
+          "W": 1.3789,
+          "D": 0.074543,
+          "S": 0.55194,
+          "T": 3.2502
+        }
+      ],
+      "turns": 5.6413,
+      "distances": {
+        "scanToModel": {
+          "mean": 0.013042,
+          "rms": 0.018518,
+          "p95": 0.040791,
+          "max": 0.10269
+        },
+        "modelToScan": {
+          "mean": 0.021931,
+          "rms": 0.031458,
+          "p95": 0.076367,
+          "max": 0.13142
+        },
+        "hausdorff": 0.13142
+      }
+    },
+    {
+      "mesh": "umbonium-ffish",
+      "taxon": "Umbonium giganteum",
+      "specimen": "ffish.asia",
+      "group": "gastropods",
+      "preset": null,
+      "licence": "CC0 Public Domain",
+      "url": "https://sketchfab.com/3d-models/192b214f18db43f28f7d45718f4f7c31",
+      "sha256": "0a5111838988fcec7635e50afabca3a394c3c6d792b86d89a0896337c15fd805",
+      "piece": "shell 1",
+      "droppedPieces": 388,
+      "size": 0.04549,
+      "W": 1.6073,
+      "D": -0.39791,
+      "T": 2.9641,
+      "S": 0.54854,
+      "hand": 1,
+      "inliers": 0.9165,
+      "angularResidual": 0.079604,
+      "ci95": {
+        "W": [
+          1.5371,
+          1.6941
+        ],
+        "D": [
+          -0.49932,
+          -0.0036386
+        ],
+        "T": [
+          1.7627,
+          3.2772
+        ],
+        "S": [
+          0.5317,
+          0.71492
+        ]
+      },
+      "bootstrapRuns": 40,
+      "determined": true,
+      "halves": [
+        {
+          "W": 1.6197,
+          "D": -0.30366,
+          "S": 0.57521,
+          "T": 2.5449
+        },
+        {
+          "W": 1.5892,
+          "D": -0.28501,
+          "S": 0.58068,
+          "T": 2.521
+        }
+      ],
+      "turns": 3.5407,
+      "distances": {
+        "scanToModel": {
+          "mean": 0.020347,
+          "rms": 0.027637,
+          "p95": 0.059026,
+          "max": 0.1008
+        },
+        "modelToScan": {
+          "mean": 0.037495,
+          "rms": 0.05188,
+          "p95": 0.11681,
+          "max": 0.17591
+        },
+        "hausdorff": 0.17591
+      }
+    },
+    {
+      "mesh": "umbonium-ffish",
+      "taxon": "Umbonium giganteum",
+      "specimen": "ffish.asia",
+      "group": "gastropods",
+      "preset": null,
+      "licence": "CC0 Public Domain",
+      "url": "https://sketchfab.com/3d-models/192b214f18db43f28f7d45718f4f7c31",
+      "sha256": "0a5111838988fcec7635e50afabca3a394c3c6d792b86d89a0896337c15fd805",
+      "piece": "shell 2",
+      "droppedPieces": 388,
+      "size": 0.042518,
+      "W": 1.6097,
+      "D": -0.5,
+      "T": 3.836,
+      "S": 0.52271,
+      "hand": 1,
+      "inliers": 0.89817,
+      "angularResidual": 0.070002,
+      "ci95": {
+        "W": [
+          1.5356,
+          1.6851
+        ],
+        "D": [
+          -0.5,
+          -0.42004
+        ],
+        "T": [
+          3.3412,
+          3.9154
+        ],
+        "S": [
+          0.50526,
+          0.54841
+        ]
+      },
+      "bootstrapRuns": 40,
+      "determined": true,
+      "halves": [
+        {
+          "W": 1.6216,
+          "D": -0.5,
+          "S": 0.54486,
+          "T": 3.4165
+        },
+        {
+          "W": 1.6006,
+          "D": -0.49998,
+          "S": 0.52134,
+          "T": 3.9229
+        }
+      ],
+      "turns": 3.6179,
+      "distances": {
+        "scanToModel": {
+          "mean": 0.031953,
+          "rms": 0.041173,
+          "p95": 0.085792,
+          "max": 0.12845
+        },
+        "modelToScan": {
+          "mean": 0.05894,
+          "rms": 0.078083,
+          "p95": 0.16078,
+          "max": 0.23874
+        },
+        "hausdorff": 0.23874
+      }
+    },
+    {
+      "mesh": "umbonium-ffish",
+      "taxon": "Umbonium giganteum",
+      "specimen": "ffish.asia",
+      "group": "gastropods",
+      "preset": null,
+      "licence": "CC0 Public Domain",
+      "url": "https://sketchfab.com/3d-models/192b214f18db43f28f7d45718f4f7c31",
+      "sha256": "0a5111838988fcec7635e50afabca3a394c3c6d792b86d89a0896337c15fd805",
+      "piece": "shell 3",
+      "droppedPieces": 388,
+      "size": 0.038078,
+      "W": 1.7007,
+      "D": -0.46636,
+      "T": 3.0724,
+      "S": 0.54853,
+      "hand": 1,
+      "inliers": 0.912,
+      "angularResidual": 0.072869,
+      "ci95": {
+        "W": [
+          1.6197,
+          1.7772
+        ],
+        "D": [
+          -0.5,
+          -0.38548
+        ],
+        "T": [
+          2.5213,
+          3.2789
+        ],
+        "S": [
+          0.51356,
+          0.58031
+        ]
+      },
+      "bootstrapRuns": 40,
+      "determined": true,
+      "halves": [
+        {
+          "W": 1.6766,
+          "D": -0.5,
+          "S": 0.53876,
+          "T": 3.1671
+        },
+        {
+          "W": 1.7213,
+          "D": -0.5,
+          "S": 0.54429,
+          "T": 3.1853
+        }
+      ],
+      "turns": 3.5074,
+      "distances": {
+        "scanToModel": {
+          "mean": 0.028859,
+          "rms": 0.03729,
+          "p95": 0.079928,
+          "max": 0.11045
+        },
+        "modelToScan": {
+          "mean": 0.042285,
+          "rms": 0.056409,
+          "p95": 0.12245,
+          "max": 0.19324
+        },
+        "hausdorff": 0.19324
+      }
+    },
+    {
+      "mesh": "glycymeris-pri76898",
+      "taxon": "Glycymeris americana",
+      "specimen": "PRI 76898",
+      "group": "bivalves",
+      "preset": "almeja",
+      "licence": "CC0 Public Domain",
+      "url": "https://sketchfab.com/3d-models/c864fc85100c4dc9a493f527df7510bf",
+      "sha256": "ae56fc31c3b2f02fb1131fbe8adc115c208bb78a3c6e726f7fcc166800f9b194",
+      "piece": null,
+      "droppedPieces": 0,
+      "size": 1.122,
+      "W": 1.1354,
+      "D": -0.05648,
+      "T": 0.80121,
+      "S": 0.1008,
+      "hand": -1,
+      "inliers": 0.99833,
+      "angularResidual": 0.1216,
+      "ci95": {
+        "W": [
+          1.0253,
+          2.1001
+        ],
+        "D": [
+          -0.5,
+          0.32219
+        ],
+        "T": [
+          0.07475,
+          1.565
+        ],
+        "S": [
+          0.1,
+          0.18973
+        ]
+      },
+      "bootstrapRuns": 40,
+      "determined": false,
+      "halves": [
+        {
+          "W": 1.0145,
+          "D": 0.12371,
+          "S": 0.10275,
+          "T": 2.6188
+        },
+        {
+          "W": 1.2387,
+          "D": -0.0985,
+          "S": 0.11318,
+          "T": 0.52134
+        }
+      ],
+      "turns": 12,
+      "distances": {
+        "scanToModel": {
+          "mean": 0.0078733,
+          "rms": 0.0097024,
+          "p95": 0.020568,
+          "max": 0.036556
+        },
+        "modelToScan": {
+          "mean": 0.034214,
+          "rms": 0.049376,
+          "p95": 0.10881,
+          "max": 0.2225
+        },
+        "hausdorff": 0.2225
+      }
+    },
+    {
+      "mesh": "mercenaria-ffish",
+      "taxon": "Mercenaria mercenaria",
+      "specimen": "ffish.asia",
+      "group": "bivalves",
+      "preset": "almeja",
+      "licence": "CC0 Public Domain",
+      "url": "https://sketchfab.com/3d-models/cf7da692266942b2a63be9e954af7284",
+      "sha256": "953c6f6ef3ea7689f2286205d7569d999c240e4adc612c8a109118d17c9a5604",
+      "piece": "valve 1",
+      "droppedPieces": 1,
+      "size": 5.4884,
+      "W": 1.206,
+      "D": -0.11319,
+      "T": 0.50417,
+      "S": 0.10073,
+      "hand": -1,
+      "inliers": 0.99983,
+      "angularResidual": 0.14309,
+      "ci95": {
+        "W": [
+          1.0481,
+          6.6749
+        ],
+        "D": [
+          -0.43559,
+          0.26338
+        ],
+        "T": [
+          0.2177,
+          0.72257
+        ],
+        "S": [
+          0.1,
+          0.167
+        ]
+      },
+      "bootstrapRuns": 40,
+      "determined": false,
+      "halves": [
+        {
+          "W": 1.6879,
+          "D": -0.28037,
+          "S": 0.10817,
+          "T": 0.47123
+        },
+        {
+          "W": 1.0115,
+          "D": -0.49994,
+          "S": 0.1,
+          "T": 0.2967
+        }
+      ],
+      "turns": 12,
+      "distances": {
+        "scanToModel": {
+          "mean": 0.014736,
+          "rms": 0.022595,
+          "p95": 0.056725,
+          "max": 0.091509
+        },
+        "modelToScan": {
+          "mean": 0.070275,
+          "rms": 0.095759,
+          "p95": 0.21153,
+          "max": 0.3204
+        },
+        "hausdorff": 0.3204
+      }
+    },
+    {
+      "mesh": "mercenaria-ffish",
+      "taxon": "Mercenaria mercenaria",
+      "specimen": "ffish.asia",
+      "group": "bivalves",
+      "preset": "almeja",
+      "licence": "CC0 Public Domain",
+      "url": "https://sketchfab.com/3d-models/cf7da692266942b2a63be9e954af7284",
+      "sha256": "953c6f6ef3ea7689f2286205d7569d999c240e4adc612c8a109118d17c9a5604",
+      "piece": "valve 2",
+      "droppedPieces": 1,
+      "size": 5.4985,
+      "W": 1.0336,
+      "D": -0.083818,
+      "T": 1.7939,
+      "S": 3.0911,
+      "hand": 1,
+      "inliers": 1,
+      "angularResidual": 0.13958,
+      "ci95": {
+        "W": [
+          1.0113,
+          4.8537
+        ],
+        "D": [
+          -0.35116,
+          0.731
+        ],
+        "T": [
+          0.020682,
+          3.5042
+        ],
+        "S": [
+          1.152,
+          9.9137
+        ]
+      },
+      "bootstrapRuns": 40,
+      "determined": false,
+      "halves": [
+        {
+          "W": 1.0135,
+          "D": -0.10524,
+          "S": 2.7542,
+          "T": 1.7398
+        },
+        {
+          "W": 1.0464,
+          "D": -0.084818,
+          "S": 3.1632,
+          "T": 1.7989
+        }
+      ],
+      "turns": 12,
+      "distances": {
+        "scanToModel": {
+          "mean": 0.026098,
+          "rms": 0.034682,
+          "p95": 0.076378,
+          "max": 0.10043
+        },
+        "modelToScan": {
+          "mean": 0.5458,
+          "rms": 0.65058,
+          "p95": 1.1204,
+          "max": 1.2922
+        },
+        "hausdorff": 1.2922
+      }
+    },
+    {
+      "mesh": "cockle-risd",
+      "taxon": "cockle (Cardiidae)",
+      "specimen": "RISD Nature Lab",
+      "group": "bivalves",
+      "preset": "almeja",
+      "licence": "CC Attribution",
+      "url": "https://sketchfab.com/3d-models/53d046ea69e64d00a48f160136251fde",
+      "sha256": "39d2698bbb62036a8937c4efa19969409a91e4e31832831597801c8941c16baf",
+      "piece": "valve 1",
+      "droppedPieces": 0,
+      "size": 86.493,
+      "W": 1.7318,
+      "D": 0.22723,
+      "T": 0.33025,
+      "S": 0.25792,
+      "hand": 1,
+      "inliers": 0.98517,
+      "angularResidual": 0.11564,
+      "ci95": {
+        "W": [
+          1.0975,
+          2.9539
+        ],
+        "D": [
+          -0.13082,
+          0.4788
+        ],
+        "T": [
+          0.10902,
+          0.85444
+        ],
+        "S": [
+          0.1062,
+          0.60756
+        ]
+      },
+      "bootstrapRuns": 40,
+      "determined": false,
+      "halves": [
+        {
+          "W": 1.5241,
+          "D": -0.077568,
+          "S": 0.13183,
+          "T": 0.48071
+        },
+        {
+          "W": 1.8191,
+          "D": 0.22347,
+          "S": 0.27479,
+          "T": 0.30421
+        }
+      ],
+      "turns": 4.241,
+      "distances": {
+        "scanToModel": {
+          "mean": 0.024891,
+          "rms": 0.034895,
+          "p95": 0.081324,
+          "max": 0.12892
+        },
+        "modelToScan": {
+          "mean": 0.07851,
+          "rms": 0.10046,
+          "p95": 0.1998,
+          "max": 0.26825
+        },
+        "hausdorff": 0.26825
+      }
+    },
+    {
+      "mesh": "cockle-risd",
+      "taxon": "cockle (Cardiidae)",
+      "specimen": "RISD Nature Lab",
+      "group": "bivalves",
+      "preset": "almeja",
+      "licence": "CC Attribution",
+      "url": "https://sketchfab.com/3d-models/53d046ea69e64d00a48f160136251fde",
+      "sha256": "39d2698bbb62036a8937c4efa19969409a91e4e31832831597801c8941c16baf",
+      "piece": "valve 2",
+      "droppedPieces": 0,
+      "size": 69.507,
+      "W": 1.2565,
+      "D": 0.6844,
+      "T": 0.26416,
+      "S": 2.1392,
+      "hand": -1,
+      "inliers": 1,
+      "angularResidual": 0.074458,
+      "ci95": {
+        "W": [
+          1.0382,
+          6.546
+        ],
+        "D": [
+          0.090263,
+          0.888
+        ],
+        "T": [
+          0.018249,
+          1.1969
+        ],
+        "S": [
+          0.1,
+          9.9584
+        ]
+      },
+      "bootstrapRuns": 40,
+      "determined": false,
+      "halves": [
+        {
+          "W": 1.1397,
+          "D": 0.70115,
+          "S": 2.2448,
+          "T": 0.13603
+        },
+        {
+          "W": 1.5773,
+          "D": 0.32494,
+          "S": 0.10248,
+          "T": 0.44071
+        }
+      ],
+      "venterW": {
+        "W": 1.0548,
+        "residual": 0.094428,
+        "points": 1697
+      },
+      "turns": 11.054,
+      "distances": {
+        "scanToModel": {
+          "mean": 0.0095257,
+          "rms": 0.011172,
+          "p95": 0.02211,
+          "max": 0.043724
+        },
+        "modelToScan": {
+          "mean": 0.10175,
+          "rms": 0.12765,
+          "p95": 0.24505,
+          "max": 0.27746
+        },
+        "hausdorff": 0.27746
+      }
+    },
+    {
+      "mesh": "clinocardium-rosario",
+      "taxon": "Clinocardium nuttallii",
+      "specimen": "Rosario Beach Marine Laboratory",
+      "group": "bivalves",
+      "preset": "almeja",
+      "licence": "CC Attribution",
+      "url": "https://sketchfab.com/3d-models/7ed1903c2f4d417e8f8a8a3922c2bfda",
+      "sha256": "9234dfe7c0f72c0fcbff29bdba65301eb3753499535837a698920ce7af7c0553",
+      "piece": "valve 1",
+      "droppedPieces": 0,
+      "size": 97.888,
+      "W": 63.502,
+      "D": -0.09724,
+      "T": 0.90646,
+      "S": 1.2268,
+      "hand": 1,
+      "inliers": 0.91233,
+      "angularResidual": 0.11094,
+      "ci95": {
+        "W": [
+          25.487,
+          120.61
+        ],
+        "D": [
+          -0.26588,
+          0.074241
+        ],
+        "T": [
+          0.084423,
+          2.0626
+        ],
+        "S": [
+          1.1303,
+          1.3611
+        ]
+      },
+      "bootstrapRuns": 40,
+      "determined": false,
+      "halves": [
+        {
+          "W": 81.372,
+          "D": -0.061847,
+          "S": 1.1908,
+          "T": 0.69073
+        },
+        {
+          "W": 86.701,
+          "D": -0.04732,
+          "S": 1.1903,
+          "T": 0.67081
+        }
+      ],
+      "turns": 1,
+      "distances": {
+        "scanToModel": {
+          "mean": 0.0158,
+          "rms": 0.021593,
+          "p95": 0.05014,
+          "max": 0.09458
+        },
+        "modelToScan": {
+          "mean": 0.091124,
+          "rms": 0.1446,
+          "p95": 0.33817,
+          "max": 0.42464
+        },
+        "hausdorff": 0.42464
+      }
+    },
+    {
+      "mesh": "clinocardium-rosario",
+      "taxon": "Clinocardium nuttallii",
+      "specimen": "Rosario Beach Marine Laboratory",
+      "group": "bivalves",
+      "preset": "almeja",
+      "licence": "CC Attribution",
+      "url": "https://sketchfab.com/3d-models/7ed1903c2f4d417e8f8a8a3922c2bfda",
+      "sha256": "9234dfe7c0f72c0fcbff29bdba65301eb3753499535837a698920ce7af7c0553",
+      "piece": "valve 2",
+      "droppedPieces": 0,
+      "size": 99.057,
+      "W": 63.825,
+      "D": 0.016513,
+      "T": 0.36284,
+      "S": 1.228,
+      "hand": 1,
+      "inliers": 0.90883,
+      "angularResidual": 0.1287,
+      "ci95": {
+        "W": [
+          1.831,
+          178.34
+        ],
+        "D": [
+          -0.38731,
+          0.61326
+        ],
+        "T": [
+          0.080933,
+          5.302
+        ],
+        "S": [
+          1.0918,
+          10
+        ]
+      },
+      "bootstrapRuns": 40,
+      "determined": false,
+      "halves": [
+        {
+          "W": 126.47,
+          "D": 0.74841,
+          "S": 9.5595,
+          "T": 0.64786
+        },
+        {
+          "W": 92.739,
+          "D": 0.017127,
+          "S": 1.1827,
+          "T": 0.074272
+        }
+      ],
+      "turns": 1,
+      "distances": {
+        "scanToModel": {
+          "mean": 0.013736,
+          "rms": 0.017595,
+          "p95": 0.033735,
+          "max": 0.086931
+        },
+        "modelToScan": {
+          "mean": 0.020349,
+          "rms": 0.033363,
+          "p95": 0.087787,
+          "max": 0.14893
+        },
+        "hausdorff": 0.14893
+      }
+    }
+  ]
+}

@@ -101,7 +101,10 @@ function flyTo(name) {
   controls.enableDamping = true;
 
   const offset = camera.position.clone().sub(controls.target);
-  const dist = name === 'iso' ? CAMERA_HOME.length() : THREE.MathUtils.clamp(offset.length(), 7, 16);
+  // Every standard view frames the shell the same way, whatever the zoom before it: the
+  // 3/4 view at the starting distance, the others (where the shell shows its whole length
+  // across the screen) a little farther
+  const dist = CAMERA_HOME.length() * (name === 'iso' ? 1 : 1.15);
   const from = new THREE.Spherical().setFromVector3(offset);
   // Standard views are defined on the shell: they follow its display orientation.
   // In free rotation the shell is first set upright again.
