@@ -4,7 +4,7 @@ import js from '@eslint/js';
 import globals from 'globals';
 
 export default [
-  { ignores: ['node_modules/', 'other/'] },
+  { ignores: ['node_modules/', 'other/', 'tests/visual/screenshots/'] },
   js.configs.recommended,
   {
     files: ['js/**/*.js'],
@@ -15,8 +15,13 @@ export default [
     languageOptions: { globals: globals.worker },
   },
   {
-    files: ['tests/**/*.mjs', 'config/*.js', 'docs/*.mjs', 'docs/manual/*.mjs', 'tools/**/*.mjs'],
+    files: ['tests/**/*.mjs', 'config/*.js', 'config/*.mjs', 'docs/*.mjs', 'docs/manual/*.mjs', 'tools/**/*.mjs'],
     languageOptions: { globals: globals.node },
+  },
+  {
+    // Playwright tests: Node, with functions that run in the page
+    files: ['tests/visual/*.spec.mjs'],
+    languageOptions: { globals: { ...globals.node, ...globals.browser } },
   },
   {
     rules: {

@@ -41,3 +41,18 @@ jobs:
       # Run directly (not through node --test) so its error lines reach the run as annotations
       - name: Browser test
         run: node tests/browser.test.mjs
+
+  browsers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npx playwright install --with-deps chromium firefox webkit
+      # Chromium, Firefox and WebKit; the comparisons with reference images are left out,
+      # as those images are made on macOS (tests/visual/app.spec.mjs)
+      - run: npx playwright test -c config/playwright.config.mjs --grep-invert @screenshot
