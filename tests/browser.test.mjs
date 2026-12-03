@@ -95,41 +95,71 @@ function localCopy(url) {
 }
 const LOCAL_LIBS = existsSync(join(ROOT, 'node_modules', 'three', 'package.json'));
 
+/**
+ * Starts Chrome and connects to its page. Chrome chooses a free port for the DevTools
+ * protocol and writes it into the profile (DevToolsActivePort), and every wait has a
+ * limit: a browser that starts but does not answer is killed and started again.
+ */
+async function startChrome() {
+  for (let attempt = 1; ; attempt++) {
+    const profile = mkdtempSync(join(tmpdir(), 'shells-'));
+    const proc = spawn(
+      CHROME,
+      [
+        '--headless=new',
+        '--no-first-run',
+        '--no-default-browser-check',
+        '--use-angle=swiftshader',
+        '--enable-unsafe-swiftshader',
+        '--remote-debugging-port=0',
+        `--user-data-dir=${profile}`,
+        '--window-size=1400,900',
+        ...(process.env.CI ? ['--no-sandbox'] : []),
+        'about:blank',
+      ],
+      { stdio: 'ignore' },
+    );
+    try {
+      let port;
+      for (let i = 0; i < 200 && !port; i++) {
+        try {
+          port = Number(readFileSync(join(profile, 'DevToolsActivePort'), 'utf8').split('\n')[0]) || undefined;
+        } catch {
+          /* not written yet */
+        }
+        if (!port) await sleep(150);
+      }
+      if (!port) throw new Error('Chrome did not open its DevTools port');
+      let page;
+      for (let i = 0; i < 100 && !page; i++) {
+        try {
+          const list = await (await fetch(`http://127.0.0.1:${port}/json`, { signal: AbortSignal.timeout(3000) })).json();
+          page = list.find((t) => t.type === 'page');
+        } catch {
+          /* not ready */
+        }
+        if (!page) await sleep(150);
+      }
+      if (!page) throw new Error('Chrome did not list its page');
+      const ws = new WebSocket(page.webSocketDebuggerUrl);
+      await new Promise((r, j) => {
+        const timer = setTimeout(() => j(new Error('the DevTools connection did not open')), 15_000);
+        ws.addEventListener('open', () => (clearTimeout(timer), r()));
+        ws.addEventListener('error', () => (clearTimeout(timer), j(new Error('the DevTools connection failed'))));
+      });
+      return { proc, profile, ws };
+    } catch (err) {
+      proc.kill('SIGKILL');
+      rmSync(profile, { recursive: true, force: true });
+      console.error(`Browser test: Chrome start ${attempt} failed (${err.message})`);
+      if (attempt === 3) throw err;
+    }
+  }
+}
+
 /** Minimal Chrome DevTools Protocol client. */
 async function launch() {
-  const profile = mkdtempSync(join(tmpdir(), 'shells-'));
-  const port = 9300 + Math.floor(Math.random() * 500);
-  const proc = spawn(
-    CHROME,
-    [
-      '--headless=new',
-      '--no-first-run',
-      '--no-default-browser-check',
-      '--use-angle=swiftshader',
-      '--enable-unsafe-swiftshader',
-      `--remote-debugging-port=${port}`,
-      `--user-data-dir=${profile}`,
-      '--window-size=1400,900',
-      ...(process.env.CI ? ['--no-sandbox'] : []),
-      'about:blank',
-    ],
-    { stdio: 'ignore' },
-  );
-  let page;
-  for (let i = 0; i < 100 && !page; i++) {
-    try {
-      page = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find((t) => t.type === 'page');
-    } catch {
-      /* not ready */
-    }
-    if (!page) await sleep(150);
-  }
-  if (!page) throw new Error('Chrome did not start');
-  const ws = new WebSocket(page.webSocketDebuggerUrl);
-  await new Promise((r, j) => {
-    ws.addEventListener('open', r);
-    ws.addEventListener('error', j);
-  });
+  const { proc, profile, ws } = await startChrome();
   let id = 0;
   const pending = new Map();
   const errors = [];
@@ -495,7 +525,14 @@ const TOUR = String.raw`(async () => {
 test('the whole interface works in a real browser', { skip, timeout: 400_000 }, async () => {
   const server = await serve();
   const { port } = server.address();
-  const b = await launch();
+  let b;
+  try {
+    b = await launch();
+  } catch (err) {
+    annotate(`Chrome could not be started: ${err.message}`);
+    server.close();
+    throw err;
+  }
   let progress = '';
   try {
     await b.send('Page.navigate', { url: `http://127.0.0.1:${port}/?guide` });
