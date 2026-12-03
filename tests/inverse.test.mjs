@@ -92,6 +92,10 @@ function close(m, p, tol, label) {
   if (p.T > 0.5) assert.equal(m.hand, p.hand, `${label}: coiling direction`);
 }
 
+// The coverage run (npm run coverage) leaves these fits out: instrumented, they take
+// about ten minutes; they run in every other test run
+const SKIP = process.env.SKIP_INVERSE ? 'left out of the coverage run (SKIP_INVERSE)' : false;
+
 const SHELLS = {
   nautilus: { W: 3.13, D: 0.08, T: 0, S: 1.14, turns: 4, hand: 1 },
   snail: { W: 2.4, D: 0.08, T: 1.6, S: 1, turns: 4.5, hand: 1 },
@@ -101,11 +105,11 @@ const SHELLS = {
   tower: { W: 1.15, D: 0.1, T: 8, S: 1, turns: 18, hand: 1 },
 };
 
-test('the surface seen from outside gives back W, D, T and S and the coiling direction', () => {
+test('the surface seen from outside gives back W, D, T and S and the coiling direction', { skip: SKIP }, () => {
   for (const [label, p] of Object.entries(SHELLS)) close(measure(p), p, { W: 0.01, D: 0.01, T: 0.01, S: 0.01 }, label);
 });
 
-test('with scanner noise (1 % of the size) and a broken apex the parameters stay close', () => {
+test('with scanner noise (1 % of the size) and a broken apex the parameters stay close', { skip: SKIP }, () => {
   for (const [label, p] of Object.entries(SHELLS))
     // On a tall spire each whorl shows only a narrow band between its sutures, so S is
     // poorly determined (docs/VALIDATION.md, Section 3): it is not checked there
@@ -117,12 +121,12 @@ test('with scanner noise (1 % of the size) and a broken apex the parameters stay
     );
 });
 
-test('ribs and cords on the surface do not shift the parameters much', () => {
+test('ribs and cords on the surface do not shift the parameters much', { skip: SKIP }, () => {
   const p = { ...SHELLS.snail, ribN: 20, ribH: 0.08, ribW: 0.3, cordN: 8, cordH: 0.05, cordW: 0.4 };
   close(measure(p, { seed: 5 }), p, { W: 0.03, D: 0.05, T: 0.05, S: 0.1 }, 'ornamented snail');
 });
 
-test('resampling from a given motion and ellipse gives back the same shell', () => {
+test('resampling from a given motion and ellipse gives back the same shell', { skip: SKIP }, () => {
   const p = SHELLS.snail;
   const { points, normals } = scan(p, { seed: 7 });
   const full = fitPointCloud(points, normals, { maxEval: 2500 });
@@ -157,7 +161,7 @@ function closeSection(m, p, tol, label) {
   assert.ok(Math.abs(m.T - p.T) < tol * Math.max(1, p.T), `${label}: T ${m.T} for ${p.T}`);
 }
 
-test('the outlines of an axial section give back W, D, T and S', () => {
+test('the outlines of an axial section give back W, D, T and S', { skip: SKIP }, () => {
   for (const label of ['nautilus', 'snail', 'spire']) {
     const p = SHELLS[label];
     const m = fitAxialSection(traced(p, { seed: label.length }));
@@ -166,14 +170,14 @@ test('the outlines of an axial section give back W, D, T and S', () => {
   }
 });
 
-test('a section with tracing noise, cut beside the axis or without its first whorls stays close', () => {
+test('a section with tracing noise, cut beside the axis or without its first whorls stays close', { skip: SKIP }, () => {
   // Noise of 0.5 % of the size and a cut 3 % of the shell away from the axis
   closeSection(fitAxialSection(traced(SHELLS.snail, { noise: 0.005, offset: 0.03, seed: 2 })), SHELLS.snail, 0.03, 'snail');
   // Only the last two whorls
   closeSection(fitAxialSection(traced(SHELLS.snail, { whorls: 2, seed: 3 })), SHELLS.snail, 0.02, 'snail, two whorls');
 });
 
-test('on a section the whorl overlapped by the next one loses the part inside it', () => {
+test('on a section the whorl overlapped by the next one loses the part inside it', { skip: SKIP }, () => {
   // Below the contact curve (D < 1/W) each whorl rests on the one before; above it they are whole
   const overlapping = axialSection({ W: 2, D: 0.2, T: 0, S: 1, turns: 4 }, { samples: 100 });
   const apart = axialSection({ W: 2, D: 0.6, T: 0, S: 1, turns: 4 }, { samples: 100 });

@@ -360,7 +360,8 @@ npm ci          # optional: lint tools and local copies of the CDN libraries
 npm test        # node --test, Node.js ≥ 20
 npm run lint      # ESLint, Prettier and tsc (type check)
 npm run typecheck # only the type check
-npm run coverage  # node tests with coverage (at least 98 % of lines and 90 % of branches)
+npm run coverage  # node tests with coverage (at least 98 % of lines and 90 % of branches; without
+                  # the fits of tests/inverse.test.mjs, about ten minutes when instrumented, and inverse.js)
 npm run format    # Prettier rewrites the JavaScript in place
 npm run test:visual # Playwright: Chromium, Firefox and WebKit (npx playwright install first)
 npm run mutation    # Stryker on the pure modules (about 20 minutes)
