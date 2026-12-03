@@ -209,7 +209,7 @@ Los tests comprueban, entre otras cosas, que:
 - las librerías que se cargan del CDN tienen las mismas versiones que las copias locales;
 - la interfaz no tiene problemas de accesibilidad graves (auditada con axe-core en los dos temas) y cumple el contraste WCAG AA.
 
-Además, se comprueban los tipos del código (TypeScript sobre el JSDoc del JavaScript) y las pruebas cubren todas las líneas de los módulos que se ejecutan en Node.
+Además, se comprueban los tipos del código (TypeScript sobre el JSDoc del JavaScript) y las pruebas cubren casi todas las líneas de los módulos que se ejecutan en Node (todas salvo el problema inverso, cuyos ajustes son demasiado lentos para medir su cobertura y se prueban aparte).
 
 Se ejecutan en cada subida mediante GitHub Actions. [ARCHITECTURE.md](ARCHITECTURE.md), en inglés, describe cómo está organizado el programa y qué cubre cada test.
 

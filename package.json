@@ -20,7 +20,7 @@
     "test:fast": "SKIP_BROWSER=1 node --test",
     "test:visual": "playwright test -c config/playwright.config.mjs",
     "mutation": "PROPERTIES_QUICK=1 stryker run config/stryker.config.mjs",
-    "coverage": "SKIP_BROWSER=1 node --test --experimental-test-coverage --test-coverage-include='js/**' --test-coverage-lines=98 --test-coverage-branches=90",
+    "coverage": "SKIP_BROWSER=1 SKIP_INVERSE=1 node --test --experimental-test-coverage --test-coverage-include='js/**' --test-coverage-exclude='js/model/inverse.js' --test-coverage-lines=98 --test-coverage-branches=90",
     "lint": "eslint -c config/eslint.config.js . && prettier --check \"**/*.{js,mjs}\" && tsc -p config/jsconfig.json",
     "typecheck": "tsc -p config/jsconfig.json",
     "format": "prettier --write \"**/*.{js,mjs}\"",
