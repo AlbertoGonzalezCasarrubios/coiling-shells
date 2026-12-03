@@ -19,6 +19,10 @@ export const DEFS_TEX = String.raw`\[
 
 export const MIRROR_TEX = String.raw`\[ \mathbf{P}'(\theta,\varphi) = \operatorname{diag}(1,\,-1,\,1)\;\mathbf{P}(\theta,\varphi) \]`;
 
+// The aperture turned in its plane by α, and its rim tilted (ψ) and sloped (λ): each point
+// of the margin taken a little further along its own growth spiral (raup.js)
+export const APERTURE_TEX = String.raw`\[ \begin{pmatrix} r \\ z \end{pmatrix} = \begin{pmatrix} r_c \\ -T r_c \end{pmatrix} + \begin{pmatrix} \cos\alpha & -\sin\alpha \\ \sin\alpha & \cos\alpha \end{pmatrix} \begin{pmatrix} a\cos\varphi \\ b\sin\varphi \end{pmatrix}, \qquad \theta \;\to\; \theta + \frac{\pi}{2}\left(\psi\,\frac{r - r_c + a}{2a} - \frac{\lambda}{2}\,\frac{z + T r_c}{b}\right) \]`;
+
 export const ORN_REFS = `
   <ul class="refs-list">
     <li>Fowler, D. R., Meinhardt, H. &amp; Prusinkiewicz, P. (1992). Modeling seashells. <i>Computer Graphics</i> (SIGGRAPH ’92) 26, 379–387.</li>

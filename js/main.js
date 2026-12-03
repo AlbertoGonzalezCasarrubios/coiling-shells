@@ -7,6 +7,7 @@ import {
   LANG_KEY,
   QUALITY,
   SHAPE_KEYS,
+  APERTURE_KEYS,
   SHELL_SIZE,
   WELCOME_KEY,
   fromHash,
@@ -270,8 +271,11 @@ function setMirror(on) {
 setMirror(state.mirror);
 
 /** Loads Raup's parameters of a shell (from a shape or an ornament preset). */
-function applyShape(shape) {
+function applyShape(given) {
+  // Shapes without an aperture orientation (the presets) have Raup's aperture
+  const shape = pickShape(given);
   for (const k of ['W', 'D', 'T', 'S', 'turns']) controlsByKey[k].set(shape[k], { fitScale: true });
+  for (const k of APERTURE_KEYS) controlsByKey[k].set(shape[k]);
   state.hand = shape.hand;
   $('hand').value = String(shape.hand);
   setMirror(shape.mirror);

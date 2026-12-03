@@ -7,6 +7,7 @@
  */
 import { PRESETS, DEFAULT_PRESET } from '../model/presets.js';
 import { hasOrnament, ORNAMENT_DEFAULTS } from '../model/ornament.js';
+import { APERTURE_DEFAULTS } from '../model/raup.js';
 import { formatW } from './util.js';
 
 // ---------------------------------------------------------------------------
@@ -22,6 +23,14 @@ export const RAUP_PARAMS = [
 ];
 
 export const GEO_PARAMS = [{ key: 'turns', sym: 'N', min: 0.25, max: 20, step: 0.25, digits: 2 }];
+
+// Orientation of the aperture (raup.js): optional, all 0 in Raup's model
+export const APERTURE_PARAMS = [
+  { key: 'apertureTwist', sym: 'α', min: -0.8, max: 0.8, step: 0.01, digits: 2 },
+  { key: 'apertureTilt', sym: 'ψ', min: 0, max: 1, step: 0.01, digits: 2 },
+  { key: 'apertureSlope', sym: 'λ', min: -1, max: 1, step: 0.01, digits: 2 },
+];
+export const APERTURE_KEYS = APERTURE_PARAMS.map((d) => d.key);
 
 export const VIS_PARAMS = [
   { key: 'spiralLines', min: 0, max: 48, step: 1, digits: 0 },
@@ -61,7 +70,7 @@ export const QUALITY = {
   high: { segPerTurn: 160, segPhi: 72 },
 };
 
-export const SHAPE_KEYS = ['W', 'D', 'T', 'S', 'turns', 'hand', 'mirror'];
+export const SHAPE_KEYS = ['W', 'D', 'T', 'S', 'turns', 'hand', 'mirror', ...APERTURE_KEYS];
 export const SHELL_SIZE = 4;
 export const MODES = ['lines', 'solid', 'both'];
 
@@ -92,7 +101,10 @@ export const state = {
  * @returns {import('../model/raup.js').ShellShape}
  */
 export function pickShape(p) {
-  return /** @type {import('../model/raup.js').ShellShape} */ (Object.fromEntries(SHAPE_KEYS.map((k) => [k, p[k]])));
+  // Shapes without an aperture orientation (the presets) have Raup's
+  return /** @type {import('../model/raup.js').ShellShape} */ (
+    Object.fromEntries(SHAPE_KEYS.map((k) => [k, p[k] ?? APERTURE_DEFAULTS[k]]))
+  );
 }
 
 // ---------------------------------------------------------------------------
@@ -108,6 +120,11 @@ for (const [short, key] of Object.entries(HASH_KEYS)) {
   if (Number.isFinite(v)) state[key] = key === 'hand' ? Math.sign(v) || 1 : v;
 }
 if (fromHash.has('v')) state.mirror = fromHash.get('v') === '1';
+export const APERTURE_HASH = { aw: 'apertureTwist', at: 'apertureTilt', as: 'apertureSlope' };
+for (const [short, key] of Object.entries(APERTURE_HASH)) {
+  const v = parseFloat(fromHash.get(short));
+  if (Number.isFinite(v)) state[key] = v;
+}
 if (MODES.includes(fromHash.get('m'))) state.mode = /** @type {'lines' | 'solid' | 'both'} */ (fromHash.get('m'));
 export const ORN_HASH = {
   rn: 'ribN',
@@ -195,6 +212,7 @@ export function writeHashNow() {
   const q = new URLSearchParams();
   for (const [short, key] of Object.entries(HASH_KEYS)) q.set(short, String(+Number(state[key]).toFixed(3)));
   q.set('v', state.mirror ? '1' : '0');
+  for (const [short, key] of Object.entries(APERTURE_HASH)) if (state[key]) q.set(short, String(+Number(state[key]).toFixed(3)));
   q.set('m', state.mode);
   if (hasOrnament(state)) {
     for (const [short, key] of Object.entries(ORN_HASH)) {
