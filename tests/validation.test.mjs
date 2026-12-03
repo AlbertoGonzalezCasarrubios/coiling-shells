@@ -151,6 +151,46 @@ test("Raup's elliptical aperture reproduces the axial section of the measured ce
   }
 });
 
+/**
+ * How far a section is from the best ellipse turned in its plane by an angle (the
+ * aperture twist of raup.js), with the extents of the section along the turned axes,
+ * and that angle: searched every half degree.
+ */
+function turnedEllipse(pts) {
+  let best = { dev: Infinity, angle: 0 };
+  for (let k = -180; k <= 180; k++) {
+    const angle = (k * Math.PI) / 360,
+      c = Math.cos(angle),
+      s = Math.sin(angle);
+    const uv = pts.map(([r, z]) => [r * c + z * s, -r * s + z * c]);
+    const us = uv.map((p) => p[0]),
+      vs = uv.map((p) => p[1]);
+    const [u0, u1, v0, v1] = [Math.min(...us), Math.max(...us), Math.min(...vs), Math.max(...vs)];
+    const [uc, ua, vc, va] = [(u0 + u1) / 2, (u1 - u0) / 2, (v0 + v1) / 2, (v1 - v0) / 2];
+    let dev = 0;
+    for (const [u, v] of uv) dev = Math.max(dev, Math.abs(Math.hypot((u - uc) / ua, (v - vc) / va) - 1));
+    if (dev < best.dev) best = { dev, angle };
+  }
+  return best;
+}
+
+test("an aperture turned in its plane reproduces the sections of the gastropods and bivalves better than Raup's", () => {
+  const raup = [],
+    turned = [];
+  for (const sp of SPECIMENS.filter((x) => x[6] !== 'ammonoids')) {
+    const { dev } = toRaup(sp);
+    const t = turnedEllipse(axialSection(sp));
+    assert.ok(t.dev <= dev + 1e-12, sp[0]);
+    // Gastropods: within 21 % (from 4–32 % with Raup's ellipse); bivalves: within 3.5 % (from 2–12 %)
+    assert.ok(t.dev < (sp[6] === 'gastropods' ? 0.21 : 0.035), `${sp[0]}: ${(100 * t.dev).toFixed(1)} %`);
+    raup.push(dev);
+    turned.push(t.dev);
+  }
+  // About half the distance, on average
+  const mean = (v) => v.reduce((x, y) => x + y, 0) / v.length;
+  assert.ok(mean(turned) < 0.6 * mean(raup), `${mean(turned)} against ${mean(raup)}`);
+});
+
 test('the Nautilus preset has the parameters measured on a 3D scan of Nautilus pompilius', () => {
   // tools/validation/results.json, written by tools/validation/measure.mjs (docs/VALIDATION.md, Section 3)
   const { specimens } = JSON.parse(readFileSync(new URL('../tools/validation/results.json', import.meta.url), 'utf8'));
