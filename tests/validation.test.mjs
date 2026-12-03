@@ -8,6 +8,7 @@
 //    fall in the morphospace region of their group, and Raup's elliptical aperture
 //    reproduces the axial section of the cephalopods and bivalves.
 import { test } from 'node:test';
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { buildShell } from '../js/model/raup.js';
 import { MORPHO_REGIONS, inRegion } from '../js/model/morphospace.js';
@@ -145,8 +146,16 @@ test("Raup's elliptical aperture reproduces the axial section of the measured ce
   }
 });
 
-test('the Nautilus preset has the expansion rate measured on a real Nautilus', () => {
-  const nautilus = toRaup(SPECIMENS.find((s) => s[0].startsWith('Nautilus')));
-  assert.ok(Math.abs(PRESETS.nautilus.W / nautilus.W - 1) < 0.05);
-  assert.equal(PRESETS.nautilus.T, nautilus.T);
+test('the Nautilus preset has the parameters measured on a 3D scan of Nautilus pompilius', () => {
+  // tools/validation/results.json, written by tools/validation/measure.mjs (docs/VALIDATION.md, Section 3)
+  const { specimens } = JSON.parse(readFileSync(new URL('../tools/validation/results.json', import.meta.url), 'utf8'));
+  const scan = specimens.find((s) => s.mesh === 'nautilus-pri70573');
+  assert.ok(scan.determined);
+  // To the two decimals of the preset; a section that reaches the axis is drawn as D = 0
+  for (const key of ['W', 'S']) assert.ok(Math.abs(PRESETS.nautilus[key] - scan[key]) < 0.005, `${key} ${scan[key]}`);
+  assert.ok(scan.D <= 0 && PRESETS.nautilus.D === 0);
+  assert.ok(scan.T < 0.05 && PRESETS.nautilus.T === 0);
+  // and W agrees with the Nautilus measured on photographs by Contreras-Figueroa & Aragón
+  const photo = toRaup(SPECIMENS.find((s) => s[0].startsWith('Nautilus')));
+  assert.ok(Math.abs(PRESETS.nautilus.W / photo.W - 1) < 0.05);
 });

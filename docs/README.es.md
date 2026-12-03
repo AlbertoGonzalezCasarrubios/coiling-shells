@@ -187,6 +187,8 @@ Los tests comprueban, entre otras cosas, que:
 
 - W, D, T y S medidos sobre la malla generada, como en una concha cortada a lo largo de su eje, coinciden con los valores con que se construyó, así que los deslizadores son los parámetros de Raup;
 - doce conchas fósiles medidas en fotografías por Contreras-Figueroa y Aragón (2023), convertidas a los parámetros de Raup, caen en la región de su grupo del morfoespacio, y la apertura elíptica de Raup reproduce la sección axial de los cefalópodos con un error de menos del 2,3 % ([VALIDATION.md](VALIDATION.md), en inglés, explica el método, la tabla y los límites);
+- el método que mide W, D, T y S en escaneos 3D de conchas reales recupera los parámetros de conchas generadas por el modelo, también con ruido, ápice roto y costillas; en 21 escaneos de colecciones de museo mide W con un margen de ±7 % (dos mitades de cada concha) y la concha de Raup construida con esas medidas queda a un 0,8–4,1 % (RMS) del escaneo ([VALIDATION.md](VALIDATION.md), sección 3);
+- cada valor de cada preset tiene una fuente: medido, publicado, un rasgo de la concha real o elegido a ojo ([PRESETS.md](PRESETS.md), en inglés, los recoge todos);
 - las vueltas planispirales se tocan exactamente en D = 1/W para cualquier forma de la apertura;
 - las células del patrón quedan igual de espaciadas a lo largo de las aperturas elípticas;
 - cada preset de pigmentación forma un patrón, y la misma semilla da siempre el mismo patrón;

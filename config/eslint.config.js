@@ -15,7 +15,7 @@ export default [
     languageOptions: { globals: globals.worker },
   },
   {
-    files: ['tests/**/*.mjs', 'config/*.js', 'docs/manual/*.mjs'],
+    files: ['tests/**/*.mjs', 'config/*.js', 'docs/*.mjs', 'docs/manual/*.mjs', 'tools/**/*.mjs'],
     languageOptions: { globals: globals.node },
   },
   {

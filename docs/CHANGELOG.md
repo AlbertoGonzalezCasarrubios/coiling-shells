@@ -4,6 +4,14 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+### Added
+- Validation on 3D scans of real shells ([VALIDATION.md](VALIDATION.md), Section 3, and `tools/validation/`): 21 scans from museum and teaching collections, W, D, T and S measured from the spiral motion of the surface and its axial section, with bootstrap intervals, two independent halves, a second method for W and the distance between Raup's shell and the scan; the method is tested on shells built by the model (`tests/measure-mesh.test.mjs`).
+- [PRESETS.md](PRESETS.md): where every value of every preset comes from (measured, published, a trait of the real shell, or chosen by eye), written from `js/model/provenance.js` by `npm run presets`; a test fails if a preset sets a value without a source.
+
+### Changed
+- The *Nautilus* shape preset takes W, D, T and S from a 3D scan of *Nautilus pompilius* PRI 70573 (W 3.2 → 3.05, D 0.02 → 0, S 0.85 → 0.71): a closed umbilicus and a slightly narrower whorl.
+- The lower edge of the ammonoid region of the morphospace reaches D = 0 at the W of *Nautilus*, where the scanned *Nautilus* lies.
+
 ## [1.4.0] - 2026-12-02
 
 ### Added

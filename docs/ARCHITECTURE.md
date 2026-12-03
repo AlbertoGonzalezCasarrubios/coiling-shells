@@ -32,6 +32,7 @@ js/model/             The science, pure modules without DOM or Three.js (tested 
   meinhardt.js        Pigmentation: Meinhardt's reaction–diffusion models
   morphospace.js      W–D morphospace: contact curve and occupied regions
   presets.js          Shape, ornament and pigmentation presets
+  provenance.js       Source of every value of the presets (read by the tests and docs/presets.mjs)
 js/export/            File formats, pure
   export3d.js         3D printing: closed solid with a real wall, binary STL and 3MF
   imagefile.js        Image export: fixed sizes, reframing, plate layout, file names, TIFF encoder
@@ -64,11 +65,17 @@ docs/ARCHITECTURE.md  This file
 docs/CHANGELOG.md     Changes in each version
 docs/LICENSE-CONTENT.md  CC BY 4.0 licence of the texts and images
 docs/README.es.md     Spanish translation of the README
+docs/PRESETS.md       Source of every value of the presets, written by presets.mjs (npm run presets)
+docs/VALIDATION.md    Validation of the shape model against Raup's definitions and measured shells
 docs/introduccion-divulgativa.md  Non-technical introduction in Spanish
 docs/images/          Images used by the documentation
 docs/manual/          User manual in English: en.html, manual.css, the PDF, and build.mjs, which takes
                       the screenshots (images/, not versioned) and prints the PDF (npm run manual)
 package.json          Scripts (test, lint, format), Prettier settings and development dependencies (npm ci)
+tools/validation/     Validation on 3D scans of real shells (docs/VALIDATION.md): meshes.json lists them,
+                      download.mjs fetches them into other/mallas/, measure.mjs measures them, report.mjs
+                      writes the table and figures; lib/ holds the GLB reader, the spiral-motion and
+                      section fits and the comparison with the model (no dependencies)
 config/eslint.config.js  Linter settings
 config/jsconfig.json  Type check settings
 .git-blame-ignore-revs  Formatting-only commits that git blame skips
@@ -352,7 +359,9 @@ npm run format    # Prettier rewrites the JavaScript in place
 |---|---|
 | `tests/raup.test.mjs` | Grid sizes and index ranges; normalisation to the requested size; mirror valve; dextral/sinistral symmetry; dextral shells coil clockwise seen from the apex; with T = 0 every whorl is centred on one plane; arc-length u coordinate; **whorls touch exactly at D = 1/W for any S** (measured on the mesh), overlap below and separate above, and with T > 0 are apart at D = 1/W; growth animation |
 | `tests/presets.test.mjs` | Shape presets: valid parameters and finite shells; *Nautilus* and the ammonite are planispiral (T = 0) with overlapping whorls, the ammonite close to the contact curve; real coiling directions (*Physa* sinistral) and a mirrored bivalve; W of *Nautilus* and of the clam within the values measured by Contreras-Figueroa and Aragón (2023) |
-| `tests/validation.test.mjs` | Validation of the shape model ([VALIDATION.md](VALIDATION.md)): W, D, T and S measured on the axial section of the mesh equal the input; the twelve coiled specimens of Contreras-Figueroa & Aragón (2023, Table 1), converted to Raup's parameters (W = e^{2πb}, T = z/d, D and S from the axial section of their surface, computed numerically), fall in the region of their group at their T; Raup's ellipse reproduces the axial section of their cephalopods (< 3 %) and bivalves (< 12 %); the *Nautilus* preset matches the measured *Nautilus* |
+| `tests/provenance.test.mjs` | Every value of every preset (shape, ornament, pattern and model defaults) has a source in `provenance.js`, measured and published values with a reference and what was taken from it; [PRESETS.md](PRESETS.md), written from them by `npm run presets`, is up to date |
+| `tests/measure-mesh.test.mjs` | The measurement of 3D scans (`tools/validation/`) on shells of known parameters built by `raup.js` and reduced to the surface a scanner sees: W, D, T, S and the coiling direction within 1 %; with 1 % noise and a broken apex within 3–5 %; with ribs and cords within 3–10 % |
+| `tests/validation.test.mjs` | Validation of the shape model ([VALIDATION.md](VALIDATION.md)): W, D, T and S measured on the axial section of the mesh equal the input; the twelve coiled specimens of Contreras-Figueroa & Aragón (2023, Table 1), converted to Raup's parameters (W = e^{2πb}, T = z/d, D and S from the axial section of their surface, computed numerically), fall in the region of their group at their T; Raup's ellipse reproduces the axial section of their cephalopods (< 3 %) and bivalves (< 12 %); the *Nautilus* preset has the W, D, T and S measured on a 3D scan of *Nautilus pompilius* (`tools/validation/results.json`) and the W of the *Nautilus* measured by Contreras-Figueroa & Aragón |
 | `tests/meinhardt.test.mjs` | Seeded generator; every pattern preset forms a pattern with values in [0, 1]; same seed, same pattern; `extinct` and `uniform` diagnoses; bands are stable in time while flames oscillate; the default constants of each model form a pattern, and those of the activator–substrate model draw travelling waves; in the *Oliva* preset the wave fronts never die out and new ones keep appearing, and without the hormone the same constants form no pattern; in the *Conus* preset most of the margin is pigmented with white gaps that open and close, and without the hormone it forms no such pattern; with the gradient the *Nautilus* preset draws 1.5–2.2 times as many stripes on the outer side of the last whorl as on the inner side, about the same number without it, and G = 0 gives exactly the result without the parameter; the time step keeps diffusion and the linear decays stable, and halving it keeps the pigmented fraction, the lines per row and per column of every preset within 10 % |
 | `tests/morphospace.test.mjs` | Contact curve; each shape preset lies in the region of its group; freely coiled forms lie outside; regions point to existing presets and state their range of T |
 | `tests/export3d.test.mjs` | Every preset and extreme parameters (W 1.01 and 10⁴, D 0.9, T 10, S 0.5 and 2, N 0.25 and 20, mirror valve; walls 0.4 and 6 mm; sizes 30 and 250 mm), every kind of ornament and every ornamented preset give closed, consistently oriented, outward-facing solids of the exact size with the base at z = 0; STL structure; 3MF package (ZIP entries, units, vertex and triangle counts) |

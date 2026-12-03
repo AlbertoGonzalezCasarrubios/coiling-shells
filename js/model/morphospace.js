@@ -50,7 +50,9 @@ export const MORPHO_REGIONS = [
     poly: (() => {
       const pts = [];
       for (let lw = 0.146; lw <= 0.6021; lw += 0.01) pts.push([lw, Math.min(1, 10 ** -lw + 0.02)]);
-      for (let lw = 0.6021; lw >= 0.146; lw -= 0.01) pts.push([lw, Math.max(0, 10 ** -lw - 0.3)]);
+      // The lower edge reaches D = 0 at the W of Nautilus, which a 3D scan measures with
+      // its section reaching the axis (docs/VALIDATION.md, Section 3)
+      for (let lw = 0.6021; lw >= 0.146; lw -= 0.01) pts.push([lw, Math.max(0, 10 ** -lw - 0.35)]);
       return pts;
     })(),
     label: [0.36, 0.66, 'left'],

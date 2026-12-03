@@ -1,6 +1,7 @@
 /**
  * Approximate values of Raup's parameters for real forms. They are estimates
- * within Raup's (1966) morphospace, not measurements of particular specimens.
+ * within Raup's (1966) morphospace, not measurements of particular specimens;
+ * the source of every value is in provenance.js and docs/PRESETS.md.
  * `mirror` adds the mirror valve (bivalves). `name` and `group` are the
  * original Spanish labels; the displayed names come from i18n.js.
  */
@@ -71,13 +72,15 @@ export const PRESETS = {
     hand: 1,
     mirror: false,
   },
+  // W, D, T and S measured on a 3D scan of Nautilus pompilius PRI 70573
+  // (docs/VALIDATION.md, Section 3): W 3.05, D ≤ 0 (drawn as 0), T 0, S 0.71
   nautilus: {
     group: 'Cefalópodos',
     name: 'Nautilus (Nautilus pompilius)',
-    W: 3.2,
-    D: 0.02,
+    W: 3.05,
+    D: 0.0,
     T: 0.0,
-    S: 0.85,
+    S: 0.71,
     turns: 4,
     hand: 1,
     mirror: false,

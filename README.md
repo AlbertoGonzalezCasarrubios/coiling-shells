@@ -185,6 +185,8 @@ The tests check, among other things, that:
 
 - W, D, T and S measured on the generated mesh, as on a shell sectioned along its axis, equal the values it was built with, so the sliders are Raup's parameters;
 - twelve fossil shells measured on photographs by Contreras-Figueroa & Aragón (2023), converted to Raup's parameters, fall in the morphospace region of their group, and Raup's elliptical aperture reproduces the axial section of the cephalopods to within 2.3 % ([VALIDATION.md](docs/VALIDATION.md) gives the method, the table and the limits);
+- the method that measures W, D, T and S on 3D scans of real shells gives back the parameters of shells built by the model, also with noise, a broken apex and ribs; on 21 scans from museum collections it measures W within ±7 % (two halves of each shell) and Raup's shell built from the measurements lies within 0.8–4.1 % (RMS) of the scan ([VALIDATION.md](docs/VALIDATION.md), Section 3);
+- every value of every preset has a source: measured, published, a trait of the real shell, or chosen by eye ([PRESETS.md](docs/PRESETS.md) lists them all);
 - planispiral whorls touch exactly at D = 1/W for any aperture shape;
 - pattern cells are evenly spaced along elliptical apertures;
 - every pigmentation preset forms a pattern, and the same seed always gives the same pattern;
