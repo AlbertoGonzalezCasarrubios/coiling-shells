@@ -9,7 +9,7 @@ export default {
   'geo.title': 'Geometry',
   'ap.title': 'Aperture orientation',
   'ap.note':
-    'Real apertures are turned and inclined, with angles measured on 390 shells by Noshita, Asami & Ubukata (2012); the gastropod presets use theirs. With the three values at 0 the shell is Raup’s.',
+    'Real apertures are turned and inclined, with angles measured on 390 shells by Noshita, Asami & Ubukata (2012); the gastropod presets use theirs. With the three values at 0 the shell is Raup’s. The sliders stop where the surface would fold over itself or whorls that touch would come apart.',
   'geo.hand': 'Coiling',
   'geo.dextral': 'Dextral',
   'geo.sinistral': 'Sinistral',

@@ -55,18 +55,14 @@ export const APERTURE_DEFAULTS = { apertureTwist: 0, apertureGamma: 0, apertureD
 export const FOLD_MARGIN = 0.1;
 
 /**
- * Whether an inclined aperture makes the surface fold over itself where it can be
- * seen. Swept along the spiral, an aperture inclined far enough lies almost along
- * the direction of growth, and the surface turns inside out: its normal,
- * ∂P/∂θ × ∂P/∂φ, points into the tube instead of out of it. The shell is similar to
- * itself, so the aperture (θ = 0) tells for the whole of it. A point counts when the
- * normal has turned more than a right angle (by more than FOLD_MARGIN, so that
- * grazing points do not) and the point is in view: not across the axis, nor inside
- * the previous whorl or between it and the axis, where the whorls cover it.
- * Raup's aperture never folds.
+ * The aperture of `p` at θ = 0, sampled at `n` points: its section in the half-plane
+ * through the axis and its centre (each point taken back along its spiral, as
+ * [distance from the axis, height]), and the points where the swept surface turns
+ * inside out (see apertureFolds).
  * @param {ShellShape} p
+ * @param {number} n
  */
-export function apertureFolds(p, n = 360) {
+function apertureSection(p, n) {
   const { W, D, T, S } = p;
   const rc = (1 + D) / 2,
     a = (1 - D) / 2,
@@ -75,12 +71,13 @@ export function apertureFolds(p, n = 360) {
   const tw = p.apertureTwist ?? 0,
     G = p.apertureGamma ?? 0,
     De = p.apertureDelta ?? 0;
-  if (!G && !De) return false;
   const [cw, sw, cg, sg, cd, sd] = [Math.cos(tw), Math.sin(tw), Math.cos(G), Math.sin(G), Math.cos(De), Math.sin(De)];
   // A point (e_r, e_z) of the plane of the aperture in the frame (ρ, η, ζ) of the header
   const frame = (er, ez) => [er * cg - ez * sg * sd, er * sg + ez * cg * sd, ez * cd];
-  const section = [],
-    folded = [];
+  /** @type {number[][]} */
+  const section = [];
+  /** @type {number[]} */
+  const folded = [];
   for (let i = 0; i < n; i++) {
     const f = (2 * Math.PI * i) / n,
       c = Math.cos(f),
@@ -99,9 +96,45 @@ export function apertureFolds(p, n = 360) {
     section.push([g * Math.hypot(R, h), g * H]);
     if (R > 0 && cos < -FOLD_MARGIN) folded.push(i);
   }
+  return { section, folded };
+}
+
+/**
+ * Whether the point `q` = [x, y] is inside the closed polygon `poly`.
+ * @param {number[][]} poly
+ * @param {number[]} q
+ */
+function inside(poly, q) {
+  const [x, y] = q;
+  let odd = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [xi, yi] = poly[i],
+      [xj, yj] = poly[j];
+    if (yi > y !== yj > y && x < xi + ((xj - xi) * (y - yi)) / (yj - yi)) odd = !odd;
+  }
+  return odd;
+}
+
+/**
+ * Whether an inclined aperture makes the surface fold over itself where it can be
+ * seen. Swept along the spiral, an aperture inclined far enough lies almost along
+ * the direction of growth, and the surface turns inside out: its normal,
+ * ∂P/∂θ × ∂P/∂φ, points into the tube instead of out of it. The shell is similar to
+ * itself, so the aperture (θ = 0) tells for the whole of it. A point counts when the
+ * normal has turned more than a right angle (by more than FOLD_MARGIN, so that
+ * grazing points do not) and the point is in view: not across the axis, nor inside
+ * the previous whorl or between it and the axis, where the whorls cover it.
+ * Raup's aperture never folds.
+ * @param {ShellShape} p
+ */
+export function apertureFolds(p, n = 360) {
+  if (!p.apertureGamma && !p.apertureDelta) return false;
+  const { section, folded } = apertureSection(p, n);
   // Hidden by the previous whorl: inside it, or between it and the axis at the same height
-  const prev = section.map(([x, y]) => [x / W, y / W]);
-  const covered = ([x, y]) => {
+  const prev = section.map(([x, y]) => [x / p.W, y / p.W]);
+  /** @param {number[]} q */
+  const covered = (q) => {
+    const [x, y] = q;
     let far = -Infinity;
     for (let i = 0, j = prev.length - 1; i < prev.length; j = i++) {
       const [xi, yi] = prev[i],
@@ -113,23 +146,60 @@ export function apertureFolds(p, n = 360) {
   return folded.some((i) => !covered(section[i]));
 }
 
+/** How far apart whorls may come, beyond the gap of Raup's shell, before they count as parted (share of the size of the whorl before). */
+export const PART_MARGIN = 0.2;
+
+/**
+ * The gap between a whorl and the one before it, in the half-plane through the axis
+ * and the centre of the aperture, as a share of the size (the larger of the width
+ * and the height) of the whorl before: 0 when they touch or overlap. The shell is
+ * similar to itself about the apex, so the whorl before is the section of the
+ * aperture shrunk by W.
+ * @param {ShellShape} p
+ */
+export function whorlGap(p, n = 120) {
+  const { section } = apertureSection(p, n);
+  const prev = section.map(([x, y]) => [x / p.W, y / p.W]);
+  if (section.some((q) => inside(prev, q)) || prev.some((q) => inside(section, q))) return 0;
+  let gap = Infinity;
+  for (const [x, y] of section) for (const [u, v] of prev) gap = Math.min(gap, Math.hypot(x - u, y - v));
+  const span = (d) => Math.max(...prev.map((q) => q[d])) - Math.min(...prev.map((q) => q[d]));
+  return gap / Math.max(span(0), span(1));
+}
+
+/**
+ * Whether an inclined aperture breaks the shell: it folds the surface
+ * (apertureFolds), or it parts whorls that touch with Raup's aperture (by more than
+ * PART_MARGIN beyond Raup's gap). Inclined, the aperture is shorter along the axis
+ * (by cos Δ) and narrower across it, so on the same spiral the whorls can come apart,
+ * and the shell becomes a loose tube. Whorls already apart with Raup's aperture (an
+ * open coil, or a bivalve, whose whorl before is tiny) may part further.
+ * @param {ShellShape} p
+ */
+export function apertureBreaks(p) {
+  if (!p.apertureGamma && !p.apertureDelta) return false;
+  if (apertureFolds(p)) return true;
+  const raup = whorlGap({ ...p, apertureGamma: 0, apertureDelta: 0 });
+  return raup < PART_MARGIN && whorlGap(p) > raup + PART_MARGIN;
+}
+
 /**
  * The value of one angle of the aperture closest to `v`, on the way to it from its
- * current value in `p` (from 0 if `p` already folds), that does not fold the surface
- * (apertureFolds), with the other parameters of `p`.
+ * current value in `p` (from 0 if `p` already breaks), that does not break the shell
+ * (apertureBreaks), with the other parameters of `p`.
  * @param {ShellShape} p
  * @param {'apertureTwist' | 'apertureGamma' | 'apertureDelta'} key
  * @param {number} v
  */
 export function apertureLimit(p, key, v) {
-  if (!apertureFolds({ ...p, [key]: v })) return v;
-  const from = apertureFolds(p) ? 0 : (p[key] ?? 0);
-  if (apertureFolds({ ...p, [key]: from })) return from;
+  if (!apertureBreaks({ ...p, [key]: v })) return v;
+  const from = apertureBreaks(p) ? 0 : (p[key] ?? 0);
+  if (apertureBreaks({ ...p, [key]: from })) return from;
   let lo = 0,
     hi = 1;
-  for (let i = 0; i < 30; i++) {
+  for (let i = 0; i < 20; i++) {
     const mid = (lo + hi) / 2;
-    if (apertureFolds({ ...p, [key]: from + mid * (v - from) })) hi = mid;
+    if (apertureBreaks({ ...p, [key]: from + mid * (v - from) })) hi = mid;
     else lo = mid;
   }
   return from + lo * (v - from);
@@ -137,8 +207,8 @@ export function apertureLimit(p, key, v) {
 
 /**
  * The orientation of the aperture of `p`, scaled down towards Raup's just enough
- * not to fold the surface: after W, D, T or S change, an inclination that fitted
- * may no longer.
+ * not to break the shell (apertureBreaks): after W, D, T or S change, an
+ * inclination that fitted may no longer.
  * @param {ShellShape} p
  * @returns {{ apertureTwist: number, apertureGamma: number, apertureDelta: number }}
  */
@@ -148,12 +218,12 @@ export function unfoldedAperture(p) {
     apertureGamma: s * (p.apertureGamma ?? 0),
     apertureDelta: s * (p.apertureDelta ?? 0),
   });
-  if (!apertureFolds(p)) return at(1);
+  if (!apertureBreaks(p)) return at(1);
   let lo = 0,
     hi = 1;
-  for (let i = 0; i < 30; i++) {
+  for (let i = 0; i < 20; i++) {
     const mid = (lo + hi) / 2;
-    if (apertureFolds({ ...p, ...at(mid) })) hi = mid;
+    if (apertureBreaks({ ...p, ...at(mid) })) hi = mid;
     else lo = mid;
   }
   return at(lo);

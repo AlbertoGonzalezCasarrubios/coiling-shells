@@ -9,7 +9,7 @@ export default {
   'geo.title': 'Geometría',
   'ap.title': 'Orientación de la apertura',
   'ap.note':
-    'Las aperturas reales están giradas e inclinadas, con ángulos medidos en 390 conchas por Noshita, Asami y Ubukata (2012); los presets de gasterópodos usan los suyos. Con los tres valores a 0 la concha es la de Raup.',
+    'Las aperturas reales están giradas e inclinadas, con ángulos medidos en 390 conchas por Noshita, Asami y Ubukata (2012); los presets de gasterópodos usan los suyos. Con los tres valores a 0 la concha es la de Raup. Los deslizadores se detienen donde la superficie se plegaría sobre sí misma o se separarían vueltas que se tocan.',
   'geo.hand': 'Sentido',
   'geo.dextral': 'Dextral',
   'geo.sinistral': 'Sinistral',

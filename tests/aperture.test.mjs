@@ -5,7 +5,16 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { APERTURE_DEFAULTS, apertureFolds, apertureLimit, buildShell, unfoldedAperture } from '../js/model/raup.js';
+import {
+  APERTURE_DEFAULTS,
+  PART_MARGIN,
+  apertureBreaks,
+  apertureFolds,
+  apertureLimit,
+  buildShell,
+  unfoldedAperture,
+  whorlGap,
+} from '../js/model/raup.js';
 import { ORNAMENT_PRESETS, PRESETS } from '../js/model/presets.js';
 import { buildPrintMesh, checkClosed, signedVolume } from '../js/export/export3d.js';
 
@@ -135,15 +144,32 @@ test('the inclinations of the presets are those measured by Noshita, Asami & Ubu
   }
 });
 
-test("Raup's aperture never folds the surface, and no preset does", () => {
+test("Raup's aperture never folds the surface, and no preset breaks the shell", () => {
   for (const W of [1.1, 1.5, 2.4, 5, 100])
     for (const D of [0, 0.1, 0.4, 0.8])
       for (const T of [0, 1, 4, 10]) for (const S of [0.5, 1, 2]) assert.equal(apertureFolds({ W, D, T, S, apertureTwist: 0.5 }), false);
   for (const p of [...Object.values(PRESETS), ...Object.values(ORNAMENT_PRESETS).flatMap((o) => (o.shape ? [o.shape] : []))])
-    assert.equal(apertureFolds(p), false, JSON.stringify(p));
+    assert.equal(apertureBreaks(p), false, JSON.stringify(p));
 });
 
-test('an aperture inclined too far folds the surface, and the limits stop just before', () => {
+test('an inclined aperture may not part whorls that touch, but whorls already apart may part further', () => {
+  const snail = { W: 2.4, D: 0.08, T: 1.6, S: 1 };
+  // With Raup's aperture the whorls of the garden snail overlap; leaned towards the
+  // base, the aperture is shorter along the axis and they come apart
+  assert.equal(whorlGap(snail), 0);
+  const gaps = [0.524, 0.8, 1.1].map((d) => whorlGap({ ...snail, apertureGamma: -0.492, apertureDelta: d }));
+  assert.ok(gaps[0] < gaps[1] && gaps[1] < gaps[2], gaps.join(' '));
+  assert.ok(!apertureFolds({ ...snail, apertureDelta: 1.1 }) && apertureBreaks({ ...snail, apertureDelta: 1.1 }));
+  const d = apertureLimit(snail, 'apertureDelta', 1.35);
+  assert.ok(d > 0 && d < 1.35, `Δ ${d}`);
+  assert.ok(Math.abs(whorlGap({ ...snail, apertureDelta: d }) - PART_MARGIN) < 1e-3, `gap at Δ ${d}`);
+  // A clam: its whorls are already apart (the whorl before is tiny), so only folds count
+  const clam = { W: 100, D: 0, T: 0.35, S: 1.1 };
+  assert.ok(whorlGap(clam) > PART_MARGIN);
+  assert.equal(apertureLimit(clam, 'apertureDelta', 1.35), 1.35);
+});
+
+test('an aperture inclined too far folds the surface, and the limits stop just before the shell breaks', () => {
   const snail = { W: 2.4, D: 0.08, T: 1.6, S: 1 };
   // Turned almost along the growth, the garden snail turns inside out
   assert.ok(apertureFolds({ ...snail, apertureGamma: -1.2 }));
@@ -156,19 +182,20 @@ test('an aperture inclined too far folds the surface, and the limits stop just b
   ]) {
     const lim = apertureLimit(snail, key, v);
     assert.ok(Math.abs(lim) < Math.abs(v) && Math.sign(lim) === Math.sign(v), `${key} ${v}: ${lim}`);
-    assert.ok(!apertureFolds({ ...snail, [key]: lim }), `${key} ${lim} folds`);
-    assert.ok(apertureFolds({ ...snail, [key]: lim + 0.01 * Math.sign(v) }), `${key} could go beyond ${lim}`);
+    assert.ok(!apertureBreaks({ ...snail, [key]: lim }), `${key} ${lim} breaks`);
+    assert.ok(apertureBreaks({ ...snail, [key]: lim + 0.01 * Math.sign(v) }), `${key} could go beyond ${lim}`);
   }
-  // A value that does not fold is left as it is
+  // A value that does not break the shell is left as it is
   assert.equal(apertureLimit(snail, 'apertureGamma', -0.3), -0.3);
   // From an inclined aperture, the way goes from its current value
-  const inclined = { ...snail, apertureGamma: -1, apertureDelta: 0.5 };
-  assert.ok(!apertureFolds(inclined));
-  const d = apertureLimit(inclined, 'apertureDelta', -0.5);
-  assert.ok(d > 0 && d < 0.5 && !apertureFolds({ ...inclined, apertureDelta: d }), `Δ ${d}`);
+  const inclined = { ...snail, apertureGamma: -0.5, apertureDelta: 0.3 };
+  assert.ok(!apertureBreaks(inclined));
+  const g = apertureLimit(inclined, 'apertureGamma', -1.5);
+  assert.ok(g < -0.5 && g > -1.5 && !apertureBreaks({ ...inclined, apertureGamma: g }), `Γ ${g}`);
+  assert.ok(apertureBreaks({ ...inclined, apertureGamma: g - 0.01 }), `Γ could go beyond ${g}`);
   // After a change of shape, the inclinations are scaled down just enough
   const fit = unfoldedAperture({ ...snail, apertureGamma: -1.2, apertureDelta: -0.3 });
-  assert.ok(!apertureFolds({ ...snail, ...fit }));
+  assert.ok(!apertureBreaks({ ...snail, ...fit }));
   assert.ok(Math.abs(fit.apertureDelta / fit.apertureGamma - -0.3 / -1.2) < 1e-9);
-  assert.ok(apertureFolds({ ...snail, apertureGamma: fit.apertureGamma * 1.02, apertureDelta: fit.apertureDelta * 1.02 }));
+  assert.ok(apertureBreaks({ ...snail, apertureGamma: fit.apertureGamma * 1.02, apertureDelta: fit.apertureDelta * 1.02 }));
 });

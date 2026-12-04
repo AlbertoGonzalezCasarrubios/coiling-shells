@@ -25,6 +25,8 @@ export const RAUP_PARAMS = [
 export const GEO_PARAMS = [{ key: 'turns', sym: 'N', min: 0.25, max: 20, step: 0.25, digits: 2 }];
 
 // Orientation of the aperture (raup.js): optional, all 0 in Raup's model
+// The turn α reaches ±0.8 rad (46°): with S from 0.5 to 2, a turn past 45° is a smaller
+// turn of the ellipse with its axes swapped (S → 1/S, at another size).
 export const APERTURE_PARAMS = [
   {
     key: 'apertureTwist',
@@ -34,10 +36,13 @@ export const APERTURE_PARAMS = [
     step: 0.01,
     digits: 2,
     i18n: () => (roundAperture() ? 'apertureTwistRound' : 'apertureTwist'),
+    // With the inclinations, the turn too can break the shell (raup.js apertureBreaks)
+    limit: (v) => apertureLimit(state, 'apertureTwist', v),
   },
   // The inclinations of Noshita, Asami & Ubukata (2012), in their units and signs, over
   // the range of their 390 shells (Γ from −1.46 to 0.60, Δ from −0.49 to 1.33); within
-  // it, each stops where the surface would fold over itself (raup.js apertureLimit)
+  // it, each stops where the surface would fold over itself or whorls that touch would
+  // come apart (raup.js apertureLimit)
   {
     key: 'apertureGamma',
     sym: 'Γ',

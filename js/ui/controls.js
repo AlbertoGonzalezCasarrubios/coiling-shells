@@ -8,7 +8,7 @@ import { ornPresetKey, ornPresetSel } from './ornament-tab.js';
 import { ORNAMENT_NEEDS } from '../model/ornament.js';
 import { lineMat } from './scene.js';
 import { APERTURE_KEYS, APERTURE_PARAMS, GEO_PARAMS, RAUP_PARAMS, VIS_PARAMS, roundAperture, state } from './state.js';
-import { apertureFolds, unfoldedAperture } from '../model/raup.js';
+import { apertureBreaks, unfoldedAperture } from '../model/raup.js';
 import { $, f, qsa } from './util.js';
 
 // Provided by main.js through init()
@@ -37,9 +37,9 @@ export function syncPresence() {
   $('spineBoth')
     .closest('.toggle')
     .classList.toggle('absent', !(state.spineN > 0));
-  // An inclination that fitted may fold the surface after W, D, T or S change: it is
+  // An inclination that fitted may break the shell after W, D, T or S change: it is
   // brought back towards Raup's aperture just enough
-  if (controlsByKey.apertureGamma && apertureFolds(state)) {
+  if (controlsByKey.apertureGamma && apertureBreaks(state)) {
     const fit = unfoldedAperture(state);
     for (const k of APERTURE_KEYS) controlsByKey[k].set(fit[k]);
   }
