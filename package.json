@@ -28,6 +28,7 @@
     "manual": "node docs/manual/build.mjs",
     "presets": "node docs/presets.mjs",
     "validation": "node tools/validation/download.mjs && node tools/validation/measure.mjs && node tools/validation/report.mjs",
+    "patterns": "node tools/patterns/measure.mjs",
     "regions": "node tools/morphospace/extract.mjs && node tools/morphospace/regions.mjs && prettier --write js/model/morphospace-data.js"
   },
   "keywords": [

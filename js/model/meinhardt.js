@@ -106,8 +106,10 @@ export function rng32(seed) {
  * @param {number} g.rows       rows of the result
  * @param {number} g.width      columns of the result (the margin is resampled)
  * @param {number} g.nMax       cells at the aperture
- * @returns {{ values: Float32Array, second: Float32Array, state: 'pattern'|'uniform'|'extinct' }}
- *   values: normalised activator 0–1 (rows × width); second: inhibitor or
+ * @returns {{ values: Float32Array, second: Float32Array, state: 'pattern'|'uniform'|'extinct', activator: Float32Array }}
+ *   values: normalised activator 0–1 (rows × width); activator: the activator itself,
+ *   interpolated linearly between cells (rows × width; with width equal to the number
+ *   of cells, the cells themselves), for measuring the pattern; second: inhibitor or
  *   substrate relative to its maximum (rows × PROFILE_WIDTH), for the profile
  *   viewer; state tells whether a pattern formed, the margin stayed uniform or
  *   the activator died out
@@ -271,7 +273,7 @@ export function simulatePattern(p, g) {
   // unsmoothed record, so that smoothing the edges does not move the threshold.
   const state = normalize(out, Math.floor(rows / 4) * width, raw);
   scaleToMax(second, Math.floor(rows / 4) * PROFILE_WIDTH);
-  return { values: out, second, state };
+  return { values: out, second, state, activator: raw };
 }
 
 /** Smoothing of the margin when it is resampled: σ in cells, and how many cells on each side it reaches. */

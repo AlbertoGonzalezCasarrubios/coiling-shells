@@ -32,6 +32,7 @@ js/model/             The science, pure modules without DOM or Three.js (tested 
   meinhardt.js        Pigmentation: Meinhardt's reaction–diffusion models
   morphospace.js      W–D morphospace: contact curve and occupied regions
   morphospace-data.js Regions drawn from published measurements (written by tools/morphospace/regions.mjs)
+  pattern-metrics.js  Measures of a pigmentation pattern (share, lines, spectrum, speed of the fronts)
   inverse.js          The inverse problem: W, D, T and S measured on a point cloud or an axial section
   numeric.js          Small numerical tools: seeded random numbers, eigenvectors, Nelder–Mead
   presets.js          Shape, ornament and pigmentation presets
@@ -69,7 +70,8 @@ docs/CHANGELOG.md     Changes in each version
 docs/LICENSE-CONTENT.md  CC BY 4.0 licence of the texts and images
 docs/README.es.md     Spanish translation of the README
 docs/PRESETS.md       Source of every value of the presets, written by presets.mjs (npm run presets)
-docs/VALIDATION.md    Validation of the shape model against Raup's definitions and measured shells
+docs/VALIDATION.md    Validation: the shape model against Raup's definitions, measured and scanned shells;
+                      sections, morphospace regions from data, and the pigmentation patterns
 docs/introduccion-divulgativa.md  Non-technical introduction in Spanish
 docs/images/          Images used by the documentation
 docs/manual/          User manual in English: en.html, manual.css, the PDF, and build.mjs, which takes
@@ -80,6 +82,9 @@ tools/validation/     Validation on 3D scans of real shells (docs/VALIDATION.md)
                       js/model/inverse.js), report.mjs writes the table and figures; lib/ holds the GLB
                       reader, the preparation of the meshes and the comparison with the model;
                       section-error.mjs measures the expected error of the fit to an axial section
+tools/patterns/       Pigmentation patterns measured (docs/VALIDATION.md, Section 6): oliva-bas.mjs is
+                      Meinhardt's OLIVA.BAS written again, measure.mjs compares it with the engine and
+                      checks the convergence of the presets (npm run patterns)
 tools/morphospace/    Regions of the morphospace from published measurements: extract.mjs downloads two
                       CC0 datasets and writes data/*.csv, regions.mjs computes the regions
                       (npm run regions)
@@ -383,6 +388,7 @@ npm run mutation    # Stryker on the pure modules (about 20 minutes)
 | `tests/cdn.test.mjs` | Every library loaded from jsDelivr (in `index.html` and `js/`) is loaded at a single version, equal to its exact version in the `devDependencies` of `package.json` |
 | `tests/browser.test.mjs` | Drives the whole interface in headless Chrome over the DevTools protocol (see its header). With `node_modules` installed, requests to jsDelivr are answered from the local copies (CDP `Fetch` domain) and web fonts are answered empty, and the test checks that nothing went to the network | With `axe-core` installed it audits the accessibility of the guide, the tabs, the shell creator and the dialogs and fails on any serious or critical problem. Every command to Chrome has a time limit, the tour reports its stages (`console.info('stage …')`), and a watchdog ends the process after nine minutes, so a hang fails with the stage where it happened instead of blocking CI
 | `tests/aperture.test.mjs` | The orientation of the aperture: with its three values at 0 the shell is Raup's, vertex for vertex; the turn turns the last ring by the given angle, in one plane through the axis; the tilt puts the outer lip ahead of the inner one, and the slope the base ahead of the top, by the given angles; the tilted rim lies on the surface of the plain shell; turned and tilted apertures give closed, outward printable solids |
+| `tests/patterns.test.mjs` | Measures of a pattern (`pattern-metrics.js`) on records of known shape: bands (width, wavelength, no motion), a travelling wave (speed, switch-ons), a grid of white squares, a margin pigmented all along and a blank one; the engine with the constants, cells and time step of Meinhardt's `OLIVA.BAS` gives the measures of his program (written again in `tools/patterns/oliva-bas.mjs`) within 5–8 % over four seeds |
 | `tests/properties.test.mjs` | Properties checked on random inputs with fast-check (fixed seed, `FC_SEED` to change it): every shell is a finite mesh of the requested size with valid indices; a sinistral shell is the mirror image of the dextral one; the faces point out of the tube for either coiling direction and both valves; the unrolled surface has the length of the spiral of centres over the perimeter of the aperture; regions and contact curve; ornament profiles within their height, and the relief drawn with about six segments across each rib, cord and spine; buckling (critical waves, first mode, unstable band); the seeded generator and the stable time step; patterns finite and normalised for any constants; eigenvectors, linear solves, quantiles and Nelder–Mead; the half-plane of the inverse problem; axial sections; printable solids closed, outward and of the requested size; image framing, plate layout and safe file names |
 | `tests/visual/app.spec.mjs` | Playwright, in Chromium (with scroll bars that take room), Firefox and WebKit (`npm run test:visual`, `config/playwright.config.mjs`): the morphospace chart, the *Oliva* record, the Theory window and the whole window compared with reference images (`tests/visual/screenshots/<platform>/`, made on macOS); and, on a computer, a large screen and a phone, the title and the tab buttons stay in place when the tab changes, in both languages. CI runs only the tests without reference images |
 | `tests/i18n.test.mjs` | Translation helpers (language, fallbacks, function strings) and `applyStatic`; English and Spanish have the same keys; every key and element id used in the HTML, `main.js` and the modules of `js/ui/` exists; no control characters in the strings |

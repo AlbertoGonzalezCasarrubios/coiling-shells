@@ -191,6 +191,7 @@ Los tests comprueban, entre otras cosas, que:
 - el mismo método, sobre los contornos de una sección axial (una concha cortada, un corte de TAC, un dibujo), recupera los parámetros de secciones dibujadas por el modelo, también con ruido de trazado o con un corte desviado del eje; su error esperado, y cuándo falla, están medidos ([VALIDATION.md](VALIDATION.md), sección 4);
 - una apertura girada en su propio plano acerca la elipse de Raup a la mitad de distancia de las secciones publicadas de gasterópodos y bivalvos ([VALIDATION.md](VALIDATION.md), sección 2);
 - las regiones del morfoespacio se trazan a partir de medidas publicadas de 359 gasterópodos y 177 ammonoideos ([VALIDATION.md](VALIDATION.md), sección 5);
+- los patrones de pigmentación se miden (fracción pigmentada, líneas, espectro, velocidad de los frentes): el motor da las medidas del propio programa de Meinhardt para *Oliva porphyria* dentro de la variación entre semillas, y no dependen del paso de tiempo ([VALIDATION.md](VALIDATION.md), sección 6);
 - cada valor de cada preset tiene una fuente: medido, publicado, un rasgo de la concha real o elegido a ojo ([PRESETS.md](PRESETS.md), en inglés, los recoge todos);
 - las vueltas planispirales se tocan exactamente en D = 1/W para cualquier forma de la apertura;
 - las células del patrón quedan igual de espaciadas a lo largo de las aperturas elípticas;

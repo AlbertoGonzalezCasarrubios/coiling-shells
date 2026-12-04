@@ -1,6 +1,6 @@
-# Validation of the shape model
+# Validation
 
-How well the app's shells correspond to Raup's model and to measured shells. The checks of Sections 1 and 2 are automated tests in [`tests/validation.test.mjs`](../tests/validation.test.mjs), run on every push; Section 3 is run with `npm run validation` on scans that are downloaded separately, and its method is tested on every push in [`tests/inverse.test.mjs`](../tests/inverse.test.mjs). Section 4 gives the expected error of measuring a shell on an axial section, and Section 5 draws the regions of the morphospace from published measurements. Section 6 lists what all this does not show.
+How well the app's shells correspond to Raup's model and to measured shells. The checks of Sections 1 and 2 are automated tests in [`tests/validation.test.mjs`](../tests/validation.test.mjs), run on every push; Section 3 is run with `npm run validation` on scans that are downloaded separately, and its method is tested on every push in [`tests/inverse.test.mjs`](../tests/inverse.test.mjs). Section 4 gives the expected error of measuring a shell on an axial section, Section 5 draws the regions of the morphospace from published measurements, and Section 6 measures the pigmentation patterns and compares the app's engine with Meinhardt's own program. Section 7 lists what all this does not show.
 
 ## 1. The parameters are Raup's
 
@@ -116,7 +116,7 @@ Twenty-one 3D models from museum and teaching collections, published on Sketchfa
 
 **What could not be measured, and why.** *Turritella saemanni* EP25401 is embedded in a block of rock. Two of the three nautiloids cut through their median plane (RISD, Dundee) show their chambers and septa, which outweigh the outer surface: their W is not determined; the third (Sedgwick, a fossil) gives W 2.53, at the lower end of its own interval (2.52–3.61). None of the seven valves of bivalves is determined either: a valve covers a small part of a whorl, too little to fix the motion (the two valves of *Clinocardium* give W ≈ 64, in the range of bivalves, but with intervals of 25–121 and 2–178).
 
-Its limits are listed in Section 6.
+Its limits are listed in Section 7.
 
 ## 4. Measuring a shell on an axial section
 
@@ -181,7 +181,94 @@ One point per species, the mean of its specimens, in (log₁₀ W, D); a Gaussia
 - **The scans of Section 3.** Both ammonoids (*Dactylioceras*, *Asteroceras*) and seven of the twelve gastropods lie in their regions (the column *In its region* of the table in Section 3). Of the five gastropods outside, *Turritella* and *Rhinoclavis* (W 1.11) lie below the W of almost all the gastropods of Noshita et al. (5 % have W below 1.21), and *Helix* and two *Umbonium* have a D of −0.47 to −0.50, at or next to the lower bound of the fit (−0.5), below the region. The *Nautilus* has no region.
 - **The presets.** Three shape presets lie outside the region of their group, which `tests/morphospace.test.mjs` checks: *Nautilus* (a nautiloid, W 3.05), the ammonite (W 1.9, D 0.45, an evolute shell chosen by eye) and *Planorbis* (W 2.1, D 0.3, chosen by eye, just above the gastropod region). So do two ornament presets, the spiny ammonite (W 2.3) and *Dactylioceras*, which uses the shape of the ammonite preset (`tests/ornament.test.mjs`). The *Dactylioceras commune* scanned in Section 3 (W 1.55, D 0.31) lies inside the region.
 
-## 6. Limitations
+## 6. Pigmentation patterns
+
+The patterns were so far compared with real shells by eye, as Meinhardt did. Here they are described by numbers, which allow three checks: that the app's engine computes Meinhardt's model as his own program does, that the patterns do not depend on the time step, and how much they depend on the size of the cells.
+
+### Measures
+
+[`js/model/pattern-metrics.js`](../js/model/pattern-metrics.js) measures a space–time record of the margin (one row per moment, one column per cell), from a quarter of the way in, so that the start does not count:
+
+- **pigmented share**: the part of the record above the pigment threshold;
+- **lines per row**: pigmented stretches crossing the margin at one moment, and their mean **width** in cells;
+- **switch-ons**: how often a cell becomes pigmented, per cell and per 100 rows;
+- **spectral wavelength**: the wavelength at the centre of mass of the power spectrum along the margin (Fourier transform of each row, averaged over the rows); the wavelength of the highest peak is also given, but on irregular patterns it jumps between seeds;
+- **front speed**: how fast the edges of the pigment move along the margin, in cells per row: for a front a(x, t) = g(x − ct), |∂a/∂t| / |∂a/∂x| = |c|, whose median is taken where the record is steep;
+- **white regions**: the median area of the unpigmented regions that pigment encloses (the white triangles of *Oliva*); it varies much between seeds.
+
+[`tests/patterns.test.mjs`](../tests/patterns.test.mjs) checks them on records of known shape (bands, a travelling wave, a grid).
+
+### The app's engine and Meinhardt's program
+
+Meinhardt published a short program for *Oliva porphyria*, `OLIVA.BAS`, with his book and on his web page (archived; the source is shown on the page). [`tools/patterns/oliva-bas.mjs`](../tools/patterns/oliva-bas.mjs) writes its algorithm again, step by step: 630 cells with closed ends, time steps of 1, 12 steps per row, the hormone that controls the life time of the inhibitor, and Meinhardt's initial state, with a seeded random generator instead of `RANDOMIZE TIMER`. (The program declares a basal production `BA = 0.1` but does not use it; the app's preset has none either.) The app's engine was run with the same constants and cells, no cell insertion, and the time step doubled to Meinhardt's 1; it differs only in a periodic margin instead of closed ends and in the first active cells. Pigment is where a > 0.5, as in the program. Mean ± SD over 8 seeds:
+
+| Measure | OLIVA.BAS | App engine, step 1 | App engine, step 0.5 |
+|---|---|---|---|
+| Pigmented share | 0.15 ± 0.00 | 0.15 ± 0.00 | 0.16 ± 0.00 |
+| Lines per row | 37.46 ± 2.29 | 37.54 ± 1.27 | 38.82 ± 2.26 |
+| Line width (cells) | 2.60 ± 0.16 | 2.57 ± 0.08 | 2.58 ± 0.15 |
+| Switch-ons (per cell, per 100 rows) | 4.78 ± 0.09 | 4.76 ± 0.10 | 4.93 ± 0.09 |
+| Spectral wavelength (cells) | 7.97 ± 0.21 | 7.99 ± 0.13 | 8.32 ± 0.24 |
+| Front speed (cells per row) | 0.86 ± 0.03 | 0.86 ± 0.02 | 0.86 ± 0.03 |
+| White regions (median area, cells × rows) | 314.38 ± 224.16 | 309.13 ± 167.02 | 287.00 ± 131.74 |
+
+![The record of OLIVA.BAS and of the app's engine with the same constants (seed 1)](images/oliva-bas-comparison.png)
+
+*Left: Meinhardt's program; right: the app's engine with the same constants, cells and time step (seed 1). The start is at the top.*
+
+With the same time step every measure agrees within the spread between seeds; with the app's step (0.5, as the app runs it), within 1–4 %. `tests/patterns.test.mjs` checks the agreement on every push.
+
+### Convergence
+
+Each pattern preset was run as the app draws it (cells inserted as the shell grows, the preset's own pigment threshold, W 2.4, 4.5 whorls, 1024 rows), with 8 seeds, and measured on the last quarter of the record, where the margin has its full number of cells. Then again with half and a quarter of the time step, and with twice as many cells, each half as wide (diffusion constants × 4, so that the diffusion lengths stay the same; lengths are compared in the original cells). The table gives the value, and the change of the mean; \* marks changes larger than 5 % and than twice their standard error.
+
+| Preset | Measure | Value (mean ± SD over seeds) | dt / 2 | dt / 4 | Cells × 2 |
+|---|---|---|---|---|---|
+| nautilus | Pigmented share | 0.40 ± 0.00 | +0 % | +0 % | +3 % |
+| nautilus | Lines per row | 10.65 ± 0.61 | −3 % | −4 % | +40 % * |
+| nautilus | Line width (cells) | 9.60 ± 0.48 | +4 % | +4 % | −27 % * |
+| nautilus | Switch-ons (per cell, per 100 rows) | 5.52 ± 0.08 | −0 % | −0 % | +9 % * |
+| nautilus | Spectral wavelength (cells) | 19.70 ± 1.04 | +3 % | +3 % | −32 % * |
+| nautilus | Front speed (cells per row) | 1.43 ± 0.08 | +3 % | +4 % | −24 % * |
+| nautilus | White regions (median area, cells × rows) | 2908.63 ± 5584.74 | −87 % | −74 % | −36 % |
+| cepaea | Pigmented share | 0.51 ± 0.02 | +0 % | +0 % | +1 % |
+| cepaea | Lines per row | 8.24 ± 0.90 | +0 % | +0 % | −6 % |
+| cepaea | Line width (cells) | 16.11 ± 1.55 | +0 % | +0 % | +7 % |
+| cepaea | Switch-ons (per cell, per 100 rows) | 0.00 ± 0.00 | +0 % | +0 % | −60 % * |
+| cepaea | Spectral wavelength (cells) | 29.34 ± 2.60 | +0 % | +0 % | +5 % |
+| cepaea | Front speed (cells per row) | 0.00 ± 0.00 | +0 % | −0 % | −17 % |
+| cepaea | White regions (median area, cells × rows) | 0.00 ± 0.00 | +0 % | +0 % | +0 % |
+| naticarius | Pigmented share | 0.05 ± 0.00 | −1 % | −1 % | −9 % |
+| naticarius | Lines per row | 2.47 ± 0.25 | −1 % | +0 % | +6 % |
+| naticarius | Line width (cells) | 3.10 ± 0.28 | +0 % | −1 % | −15 % * |
+| naticarius | Switch-ons (per cell, per 100 rows) | 1.72 ± 0.52 | −4 % | −7 % | −15 % |
+| naticarius | Spectral wavelength (cells) | 10.26 ± 1.41 | +2 % | +1 % | −12 % |
+| naticarius | Front speed (cells per row) | 1.43 ± 0.53 | −5 % | −8 % | −4 % |
+| naticarius | White regions (median area, cells × rows) | 0.00 ± 0.00 | +0 % | +0 % | +0 % |
+| oliva | Pigmented share | 0.27 ± 0.00 | +5 % | +8 % * | −27 % * |
+| oliva | Lines per row | 30.67 ± 0.65 | +2 % | +6 % * | −30 % * |
+| oliva | Line width (cells) | 7.38 ± 0.14 | +2 % | +2 % | −9 % |
+| oliva | Switch-ons (per cell, per 100 rows) | 18.06 ± 0.31 | +3 % | +2 % | −14 % |
+| oliva | Spectral wavelength (cells) | 18.97 ± 0.30 | −1 % | −0 % | −23 % * |
+| oliva | Front speed (cells per row) | 4.49 ± 0.33 | +3 % | −12 % * | +194 % * |
+| oliva | White regions (median area, cells × rows) | 4.13 ± 0.64 | +18 % * | +12 % | −5 % |
+| conus | Pigmented share | 0.49 ± 0.03 | +3 % | +2 % | −15 % * |
+| conus | Lines per row | 10.31 ± 1.28 | +5 % | +6 % | −20 % |
+| conus | Line width (cells) | 15.66 ± 2.99 | −4 % | −6 % | +112 % |
+| conus | Switch-ons (per cell, per 100 rows) | 11.44 ± 0.52 | +3 % | +4 % | +43 % * |
+| conus | Spectral wavelength (cells) | 19.66 ± 1.41 | −0 % | −3 % | −37 % * |
+| conus | Front speed (cells per row) | 3.34 ± 0.38 | −0 % | −4 % | +3147 % * |
+| conus | White regions (median area, cells × rows) | 72.50 ± 15.89 | −18 % | −15 % | +452 % |
+
+**What the results show.**
+
+- **The time step.** With half and a quarter of the step, most measures change by less than 5 %, and none by more than 12 % (but the white regions, which vary much between seeds): the integration in time has converged, as the stability bound of the step ([ARCHITECTURE.md](ARCHITECTURE.md), Integration) intends.
+- **The size of the cells.** With cells half as wide, many measures change by 10–40 %, and some change completely: the front speed of *Oliva* and of *Conus*, the line width of *Conus*. Only the bands of *Cepaea*, whose inhibitor diffuses fast, keep their lines, widths and wavelength within 7 %. This is expected: in Meinhardt's models the cells are cells, not the points of a discretised continuum, and fronts jump from one cell to the next with the weak coupling of most presets (the engine says so, [`meinhardt.js`](../js/model/meinhardt.js)). So the *pattern size* control, which sets the number of cells, is a parameter of the model and not a numerical setting, and the patterns of these presets are not solutions of a continuous reaction–diffusion equation.
+- **Seeds.** The spread between seeds is small for the shares, the line counts and the spectral wavelength (a few per cent), larger for the front speed of *Naticarius* (spots) and for the white regions.
+
+`npm run patterns` runs all this (`tools/patterns/measure.mjs`) and writes [`tools/patterns/measures.json`](../tools/patterns/measures.json) and the figure.
+
+## 7. Limitations
 
 What these checks do not show, to be stated wherever the validation is cited.
 
@@ -214,9 +301,11 @@ What these checks do not show, to be stated wherever the validation is cited.
 
 **The presets.** Most values are chosen by eye ([PRESETS.md](PRESETS.md)); only the nautilus preset and the W of the clam preset are measured. Several presets differ from measured shells of the same kind (Section 3).
 
+**The pigmentation patterns (Section 6).** They depend on the size of the cells, which is part of the model: doubling the cells changes most measures by 10–40 %. The program compared is Meinhardt's short version for *Oliva*; the app's engine differs from it in the margin (periodic instead of closed ends) and in the first active cells.
+
 **Not validated at all.**
 
-- **Pigmentation.** The patterns are compared with real shells by eye, as in Meinhardt's work; there is no quantitative measure of their likeness.
+- **Pigmentation against real shells.** The patterns are measured (Section 6), and the engine computes the model as Meinhardt's program does, but they are compared with real shells only by eye, as in Meinhardt's work: no measure of a real shell's pattern was made. The comparison with Meinhardt's program covers one preset, *Oliva*; the others use his models with constants of their own.
 - **Ornament.** The relief is descriptive; its parameters (number, height and width of ribs, cords and spines) are not measured on real shells.
 
 ## References
@@ -227,6 +316,9 @@ What these checks do not show, to be stated wherever the validation is cited.
 - Hofer, M., Odehnal, B., Pottmann, H., Steiner, T., & Wallner, J. (2005). 3D shape recognition and reconstruction based on line element geometry. In *Proceedings of the Tenth IEEE International Conference on Computer Vision (ICCV 2005)*, vol. 2. https://www.geometrie.tuwien.ac.at/ig/publications/oldpub/2005/hopsw_line_05/hopsw_line_05.html
 - Horn, B. K. P. (1987). Closed-form solution of absolute orientation using unit quaternions. *Journal of the Optical Society of America A*, 4, 629–642. https://doi.org/10.1364/JOSAA.4.000629
 - Hyndman, R. J. (1996). Computing and graphing highest density regions. *The American Statistician*, 50, 120–126. https://doi.org/10.1080/00031305.1996.10474359
+- Meinhardt, H. (2009). *The Algorithmic Beauty of Sea Shells* (4th ed.). Springer. https://doi.org/10.1007/978-3-540-92142-4
+- Meinhardt, H. OLIVA.BAS, a short program for the pattern of *Oliva porphyria*; archived copy of his program page: https://web.archive.org/web/20220818110544/https://www.eb.tuebingen.mpg.de/emeriti/hans-meinhardt/shell-program/
+- Meinhardt, H., & Klingler, M. (1987). A model for pattern formation on the shells of molluscs. *Journal of Theoretical Biology*, 126, 63–89. https://doi.org/10.1016/S0022-5193(87)80101-7
 - Noshita, K., Asami, T., & Ubukata, T. (2012). Functional constraints on coiling geometry and aperture inclination in gastropods. *Paleobiology*, 38, 322–334. https://doi.org/10.1666/10060.1. Data: https://doi.org/10.5061/dryad.6mk023c0
 - Pottmann, H., & Randrup, T. (1998). Rotational and helical surface approximation for reverse engineering. *Computing*, 60, 307–322. https://doi.org/10.1007/BF02684378
 - Raup, D. M. (1966). Geometric analysis of shell coiling: general problems. *Journal of Paleontology*, 40, 1178–1190.

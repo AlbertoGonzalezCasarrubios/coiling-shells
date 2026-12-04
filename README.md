@@ -191,6 +191,7 @@ The tests check, among other things, that:
 - the same method, on the outlines of an axial section (a cut shell, a CT slice, a drawing), gives back the parameters of sections drawn by the model, also with tracing noise or a cut beside the axis; its expected error, and when it fails, are measured ([VALIDATION.md](docs/VALIDATION.md), Section 4);
 - an aperture turned in its own plane brings Raup's ellipse about twice as close to the published sections of gastropods and bivalves ([VALIDATION.md](docs/VALIDATION.md), Section 2);
 - the regions of the morphospace are drawn from published measurements of 359 gastropods and 177 ammonoids ([VALIDATION.md](docs/VALIDATION.md), Section 5);
+- the pigmentation patterns are measured (share, lines, spectrum, speed of the fronts): the engine gives the measures of Meinhardt's own program for *Oliva porphyria* within the spread between seeds, and they do not depend on the time step ([VALIDATION.md](docs/VALIDATION.md), Section 6);
 - every value of every preset has a source: measured, published, a trait of the real shell, or chosen by eye ([PRESETS.md](docs/PRESETS.md) lists them all);
 - planispiral whorls touch exactly at D = 1/W for any aperture shape;
 - pattern cells are evenly spaced along elliptical apertures;
