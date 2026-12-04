@@ -15,7 +15,7 @@ All notable changes to this project are documented in this file. The format is b
 - Tests in Chromium, Firefox and WebKit with Playwright (`npm run test:visual`): comparisons of parts of the interface with reference images (macOS only), and checks that the title and the tab buttons stay in place when the tab changes, which also run in CI.
 
 ### Changed
-- The knob of the sliders stands out from the filled part of the track, now a lighter shade of the same colour.
+- The knob of the sliders is light (white, or light grey in the dark theme) with a fine edge, so it stands out from the filled part of the track.
 - The *Nautilus* shape preset takes W, D, T and S from a 3D scan of *Nautilus pompilius* PRI 70573 (W 3.2 → 3.05, D 0.02 → 0, S 0.85 → 0.71): a closed umbilicus and a slightly narrower whorl.
 - The gastropod and ammonoid regions of the morphospace are drawn from published measurements: the region holding 95 % of 359 living gastropods (Noshita et al. 2012) and of 177 Devonian to Jurassic ammonoids (Walton & Korn 2017), from a kernel density estimate (`tools/morphospace/`, `npm run regions`; [VALIDATION.md](VALIDATION.md), Section 5). The ammonoid region no longer claims to include nautiloids. The bivalve region remains approximate.
 

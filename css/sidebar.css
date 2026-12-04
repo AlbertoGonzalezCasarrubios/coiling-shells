@@ -194,44 +194,44 @@ input[type='range'] {
   background: transparent;
   cursor: pointer;
   --pct: 50%;
-  /* The filled part a lighter shade of the accent, so the knob stands out from it */
-  --range-fill: color-mix(in srgb, var(--accent) 55%, var(--track));
+  /* The edge of the knob and its shadow, kept under the halos below */
+  --knob-edge: inset 0 0 0 1px color-mix(in srgb, var(--text) 14%, transparent), 0 1px 3px rgba(0, 0, 0, 0.28);
 }
-/* A track filled in a shade of the accent colour, and an oval knob of the full accent
-   colour (no shine) that widens a little under the pointer and while it is dragged */
+/* A track filled in the accent colour, and a light oval knob (no shine) that
+   widens a little under the pointer and while it is dragged */
 input[type='range']::-webkit-slider-runnable-track {
   height: 4px;
   border-radius: 2px;
-  background: linear-gradient(to right, var(--range-fill) var(--pct), var(--track) var(--pct));
+  background: linear-gradient(to right, var(--accent) var(--pct), var(--track) var(--pct));
 }
 input[type='range']::-moz-range-track { height: 4px; border-radius: 2px; background: var(--track); }
-input[type='range']::-moz-range-progress { height: 4px; border-radius: 2px; background: var(--range-fill); }
+input[type='range']::-moz-range-progress { height: 4px; border-radius: 2px; background: var(--accent); }
 input[type='range']::-webkit-slider-thumb {
   -webkit-appearance: none;
   width: 20px; height: 12px;
   margin-top: -4px;
   border-radius: 6px;
-  background: var(--accent);
+  background: var(--knob);
   border: 0;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+  box-shadow: var(--knob-edge);
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 /* The halo of the keyboard focus also under the pointer (lighter) and while dragging */
-input[type='range']:hover::-webkit-slider-thumb { transform: scaleX(1.12); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2), 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent); }
-input[type='range']:active::-webkit-slider-thumb { transform: scale(1.12, 1.05); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 30%, transparent); }
-input[type='range']:hover::-moz-range-thumb { box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2), 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent); }
-input[type='range']:active::-moz-range-thumb { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 30%, transparent); }
+input[type='range']:hover::-webkit-slider-thumb { transform: scaleX(1.12); box-shadow: var(--knob-edge), 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent); }
+input[type='range']:active::-webkit-slider-thumb { transform: scale(1.12, 1.05); box-shadow: var(--knob-edge), 0 0 0 4px color-mix(in srgb, var(--accent) 30%, transparent); }
+input[type='range']:hover::-moz-range-thumb { box-shadow: var(--knob-edge), 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent); }
+input[type='range']:active::-moz-range-thumb { box-shadow: var(--knob-edge), 0 0 0 4px color-mix(in srgb, var(--accent) 30%, transparent); }
 input[type='range']::-moz-range-thumb {
   width: 20px; height: 12px;
   border-radius: 6px;
-  background: var(--accent);
+  background: var(--knob);
   border: 0;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+  box-shadow: var(--knob-edge);
 }
 /* Keyboard focus: a ring around the knob */
 input[type='range']:focus-visible { outline: none; }
-input[type='range']:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent); }
-input[type='range']:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent); }
+input[type='range']:focus-visible::-webkit-slider-thumb { box-shadow: var(--knob-edge), 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent); }
+input[type='range']:focus-visible::-moz-range-thumb { box-shadow: var(--knob-edge), 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent); }
 .range-scale { display: flex; justify-content: space-between; align-items: center; font: 10.5px var(--mono); color: var(--muted); }
 
 .scale-toggle { display: flex; border: 1px solid var(--border); border-radius: 5px; overflow: hidden; }
