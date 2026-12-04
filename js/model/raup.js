@@ -26,14 +26,21 @@
  * Mirror valve (bivalves): reflection across the plane of the aperture,
  * y → −y (Z → −Z in Three.js).
  *
- * Orientation of the aperture (optional; with the three values at 0 the shell is
- * Raup's): a twist turns the generating curve in its own plane about its centre,
- * which changes the swept surface and the axial section (D and S keep describing
- * the ellipse before it is turned); a tilt and a slope change only the rim of the
- * aperture, not the surface: each point of the margin is where its own growth
- * spiral has gone a little further, the outer lip ahead of the inner one (tilt) or
- * the lower part ahead of the upper one (slope, a prosocline lip). Real apertures
- * are turned and tilted (Contreras-Figueroa & Aragón 2023, angles φ and ψ).
+ * Orientation of the aperture (optional; with the three angles at 0 the shell is
+ * Raup's). A twist α turns the ellipse in its own plane about its centre. Then the
+ * plane of the aperture leaves the plane through the axis, as in the model of
+ * Noshita, Asami & Ubukata (2012), whose angles are measured on real shells: it is
+ * turned by Γ about the line through its centre parallel to the axis (the
+ * horizontal inclination: Γ < 0 makes the aperture face outwards, the outer lip
+ * behind the inner one) and leaned by Δ about its radial diameter (the vertical
+ * inclination: Δ > 0 makes it face the base, the part near the apex ahead).
+ * In a frame at the aperture (ρ away from the axis, η along the growth, ζ along the
+ * axis towards the apex), a point (e_r, e_z) of the turned ellipse lies at
+ *
+ *   ρ = r_c + e_r cos Γ − e_z sin Γ sin Δ,   η = e_r sin Γ + e_z cos Γ sin Δ,   ζ = e_z cos Δ
+ *
+ * and the whole curve is swept along the spiral, so the surface changes with them
+ * (W, D, T and S keep describing the motion and the ellipse before it is turned).
  *
  * Ornament (optional): a relief added along the outward normal of the
  * generating curve, which grows with the shell (see ornament.js).
@@ -41,28 +48,117 @@
 
 import { growthFactor, makeOrnament } from './ornament.js';
 
-/** The aperture of Raup's model: in a plane through the axis, neither turned nor tilted. */
-export const APERTURE_DEFAULTS = { apertureTwist: 0, apertureTilt: 0, apertureSlope: 0 };
-/** How far along its growth spiral the outer lip of the most tilted aperture is ahead of the inner one (radians of θ). */
-export const MAX_LIP_ADVANCE = Math.PI / 2;
+/** The aperture of Raup's model: in a plane through the axis, neither turned nor inclined. */
+export const APERTURE_DEFAULTS = { apertureTwist: 0, apertureGamma: 0, apertureDelta: 0 };
 
-const clamp = (x, lo, hi) => Math.min(hi, Math.max(lo, x));
+/** How far past a right angle the normal of a visible point may turn before it counts as a fold (cosine). */
+export const FOLD_MARGIN = 0.1;
 
 /**
- * How far each point of the margin has grown along its spiral beyond the aperture of
- * Raup's model (radians of θ): the tilt, in proportion to the distance from the inner
- * edge of the aperture, and the slope, in proportion to the height in it.
- * @param {number} r  distance from the axis, in the plane of the aperture (aperture of size 1)
- * @param {number} z  height in that plane, from the centre of the aperture
- * @param {{ a: number, b: number, rc: number }} e  semi-axes and centre of the ellipse
- * @param {{ apertureTilt?: number, apertureSlope?: number }} p
+ * Whether an inclined aperture makes the surface fold over itself where it can be
+ * seen. Swept along the spiral, an aperture inclined far enough lies almost along
+ * the direction of growth, and the surface turns inside out: its normal,
+ * ∂P/∂θ × ∂P/∂φ, points into the tube instead of out of it. The shell is similar to
+ * itself, so the aperture (θ = 0) tells for the whole of it. A point counts when the
+ * normal has turned more than a right angle (by more than FOLD_MARGIN, so that
+ * grazing points do not) and the point is in view: not across the axis, nor inside
+ * the previous whorl or between it and the axis, where the whorls cover it.
+ * Raup's aperture never folds.
+ * @param {ShellShape} p
  */
-export function lipAdvance(r, z, { a, b, rc }, p) {
-  const tilt = clamp(p.apertureTilt ?? 0, 0, 1),
-    slope = clamp(p.apertureSlope ?? 0, -1, 1);
-  if (!tilt && !slope) return 0;
-  return MAX_LIP_ADVANCE * (tilt * clamp((r - (rc - a)) / (2 * a), 0, 1) + 0.5 * slope * clamp(-z / b, -1, 1));
+export function apertureFolds(p, n = 360) {
+  const { W, D, T, S } = p;
+  const rc = (1 + D) / 2,
+    a = (1 - D) / 2,
+    b = S * a,
+    k = Math.log(Math.max(W, 1.0001)) / (2 * Math.PI);
+  const tw = p.apertureTwist ?? 0,
+    G = p.apertureGamma ?? 0,
+    De = p.apertureDelta ?? 0;
+  if (!G && !De) return false;
+  const [cw, sw, cg, sg, cd, sd] = [Math.cos(tw), Math.sin(tw), Math.cos(G), Math.sin(G), Math.cos(De), Math.sin(De)];
+  // A point (e_r, e_z) of the plane of the aperture in the frame (ρ, η, ζ) of the header
+  const frame = (er, ez) => [er * cg - ez * sg * sd, er * sg + ez * cg * sd, ez * cd];
+  const section = [],
+    folded = [];
+  for (let i = 0; i < n; i++) {
+    const f = (2 * Math.PI * i) / n,
+      c = Math.cos(f),
+      s = Math.sin(f);
+    const [r, h, z] = frame(a * c * cw - b * s * sw, a * c * sw + b * s * cw);
+    const R = rc + r,
+      H = -T * rc + z;
+    // ∂P/∂θ and ∂P/∂φ at θ = 0, and the outward normal of the curve in its plane
+    const Pt = [k * R - h, k * h + R, k * H];
+    const Pf = frame(-a * s * cw - b * c * sw, -a * s * sw + b * c * cw);
+    const m = frame(b * c * cw - a * s * sw, b * c * sw + a * s * cw);
+    const N = [Pt[1] * Pf[2] - Pt[2] * Pf[1], Pt[2] * Pf[0] - Pt[0] * Pf[2], Pt[0] * Pf[1] - Pt[1] * Pf[0]];
+    const cos = (N[0] * m[0] + N[1] * m[1] + N[2] * m[2]) / (Math.hypot(...N) * Math.hypot(...m) || 1);
+    // The point taken back along its spiral to the half-plane of the centre of the aperture
+    const g = Math.exp(-k * Math.atan2(h, R));
+    section.push([g * Math.hypot(R, h), g * H]);
+    if (R > 0 && cos < -FOLD_MARGIN) folded.push(i);
+  }
+  // Hidden by the previous whorl: inside it, or between it and the axis at the same height
+  const prev = section.map(([x, y]) => [x / W, y / W]);
+  const covered = ([x, y]) => {
+    let far = -Infinity;
+    for (let i = 0, j = prev.length - 1; i < prev.length; j = i++) {
+      const [xi, yi] = prev[i],
+        [xj, yj] = prev[j];
+      if (yi > y !== yj > y) far = Math.max(far, xi + ((xj - xi) * (y - yi)) / (yj - yi));
+    }
+    return x <= far;
+  };
+  return folded.some((i) => !covered(section[i]));
 }
+
+/**
+ * The value of one angle of the aperture closest to `v`, on the way to it from its
+ * current value in `p` (from 0 if `p` already folds), that does not fold the surface
+ * (apertureFolds), with the other parameters of `p`.
+ * @param {ShellShape} p
+ * @param {'apertureTwist' | 'apertureGamma' | 'apertureDelta'} key
+ * @param {number} v
+ */
+export function apertureLimit(p, key, v) {
+  if (!apertureFolds({ ...p, [key]: v })) return v;
+  const from = apertureFolds(p) ? 0 : (p[key] ?? 0);
+  if (apertureFolds({ ...p, [key]: from })) return from;
+  let lo = 0,
+    hi = 1;
+  for (let i = 0; i < 30; i++) {
+    const mid = (lo + hi) / 2;
+    if (apertureFolds({ ...p, [key]: from + mid * (v - from) })) hi = mid;
+    else lo = mid;
+  }
+  return from + lo * (v - from);
+}
+
+/**
+ * The orientation of the aperture of `p`, scaled down towards Raup's just enough
+ * not to fold the surface: after W, D, T or S change, an inclination that fitted
+ * may no longer.
+ * @param {ShellShape} p
+ * @returns {{ apertureTwist: number, apertureGamma: number, apertureDelta: number }}
+ */
+export function unfoldedAperture(p) {
+  const at = (s) => ({
+    apertureTwist: s * (p.apertureTwist ?? 0),
+    apertureGamma: s * (p.apertureGamma ?? 0),
+    apertureDelta: s * (p.apertureDelta ?? 0),
+  });
+  if (!apertureFolds(p)) return at(1);
+  let lo = 0,
+    hi = 1;
+  for (let i = 0; i < 30; i++) {
+    const mid = (lo + hi) / 2;
+    if (apertureFolds({ ...p, ...at(mid) })) hi = mid;
+    else lo = mid;
+  }
+  return at(lo);
+}
+
 export { bump, hasOrnament } from './ornament.js';
 
 /**
@@ -76,8 +172,8 @@ export { bump, hasOrnament } from './ornament.js';
  * @property {number} hand  +1 dextral, −1 sinistral
  * @property {boolean} mirror  add the mirror valve
  * @property {number} [apertureTwist]  turn of the aperture in its own plane (radians, + its top towards the axis)
- * @property {number} [apertureTilt]  how much further the outer lip has grown than the inner one, 0 to 1
- * @property {number} [apertureSlope]  slope of the lip seen in profile, −1 to 1 (+ its lower part ahead)
+ * @property {number} [apertureGamma]  horizontal inclination Γ of the aperture (radians, − facing outwards)
+ * @property {number} [apertureDelta]  vertical inclination Δ of the aperture (radians, + facing the base)
  */
 
 /**
@@ -193,26 +289,46 @@ export function buildShell(p) {
   const perimeter = Math.PI * (3 * (1 + S) - Math.sqrt((3 + S) * (1 + 3 * S)));
   const orn = makeOrnament(p, { a, b, rc, cols, cosPhi, sinPhi, arcU, perimeter });
 
-  // The aperture turned in its plane (twist; the normals of the relief turn with it),
-  // and how far each point of the rim has grown beyond Raup's aperture (tilt, slope)
+  // The aperture turned in its plane (twist; the normals of the relief turn with it)
+  // and then inclined out of the plane through the axis (Γ, Δ): each point of the
+  // curve, and its normal, in the frame (ρ, η, ζ) of the header
   const twist = p.apertureTwist ?? 0;
   const cw = Math.cos(twist),
     sw = Math.sin(twist);
+  const gamma = p.apertureGamma ?? 0,
+    deltaA = p.apertureDelta ?? 0;
+  const inclined = !!(gamma || deltaA);
+  const cg = Math.cos(gamma),
+    sg = Math.sin(gamma),
+    cd = Math.cos(deltaA),
+    sd = Math.sin(deltaA);
+  // ρ, η and ζ of a point (e_r, e_z) of the plane of the aperture
+  const rho = (er, ez) => er * cg - ez * sg * sd,
+    eta = (er, ez) => er * sg + ez * cg * sd,
+    zeta = (er, ez) => ez * cd;
   const apR = new Float64Array(cols),
     apZ = new Float64Array(cols),
-    ahead = new Float64Array(cols);
+    apH = new Float64Array(cols),
+    nH = new Float64Array(cols);
   for (let j = 0; j < cols; j++) {
-    const er = a * cosPhi[j],
-      ez = b * sinPhi[j];
-    apR[j] = rc + er * cw - ez * sw;
-    apZ[j] = er * sw + ez * cw;
-    if (twist) {
-      const nr = orn.nR[j],
-        nz = orn.nZ[j];
-      orn.nR[j] = nr * cw - nz * sw;
-      orn.nZ[j] = nr * sw + nz * cw;
+    const er = a * cosPhi[j] * cw - b * sinPhi[j] * sw,
+      ez = a * cosPhi[j] * sw + b * sinPhi[j] * cw;
+    let nr = orn.nR[j],
+      nz = orn.nZ[j];
+    if (twist) [nr, nz] = [nr * cw - nz * sw, nr * sw + nz * cw];
+    if (inclined) {
+      apR[j] = rc + rho(er, ez);
+      apH[j] = eta(er, ez);
+      apZ[j] = zeta(er, ez);
+      orn.nR[j] = rho(nr, nz);
+      nH[j] = eta(nr, nz);
+      orn.nZ[j] = zeta(nr, nz);
+    } else {
+      apR[j] = rc + er;
+      apZ[j] = ez;
+      orn.nR[j] = nr;
+      orn.nZ[j] = nz;
     }
-    ahead[j] = lipAdvance(apR[j], apZ[j], { a, b, rc }, p);
   }
 
   const logW = Math.log(W);
@@ -232,15 +348,17 @@ export function buildShell(p) {
     const growth = 0.5 + 0.5 * Math.cos(theta * 3.0);
     const sGrow = i / nTheta; // fraction of growth, 0 at the apex
     for (let j = 0; j < cols; j++) {
-      // A point of a tilted rim is where its growth spiral is a little further on
-      const adv = ahead[j];
-      const th = theta + adv;
-      const gj = adv ? Math.exp((th / (2 * Math.PI)) * logW) : g;
-      const delta = orn.active ? a * orn.delta(th, sGrow + adv / -thetaMin, j) : 0;
-      const R = gj * (apR[j] + delta * orn.nR[j]);
-      const x = R * (adv ? Math.cos(th) : ct);
-      const z = R * (adv ? Math.sin(th) * hand : st);
-      const y = gj * (-T * rc + apZ[j] + delta * orn.nZ[j]);
+      const delta = orn.active ? a * orn.delta(theta, sGrow, j) : 0;
+      const R = g * (apR[j] + delta * orn.nR[j]);
+      let x = R * ct,
+        z = R * st;
+      if (inclined) {
+        // The part of the point along the growth (η) turns with the spiral
+        const H = g * (apH[j] + delta * nH[j]);
+        x -= H * Math.sin(theta);
+        z += H * ct * hand;
+      }
+      const y = g * (-T * rc + apZ[j] + delta * orn.nZ[j]);
       const k = (i * cols + j) * 3;
       positions[k] = x;
       positions[k + 1] = y;

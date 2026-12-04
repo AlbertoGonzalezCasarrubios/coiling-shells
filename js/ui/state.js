@@ -7,7 +7,7 @@
  */
 import { PRESETS, DEFAULT_PRESET } from '../model/presets.js';
 import { hasOrnament, ORNAMENT_DEFAULTS } from '../model/ornament.js';
-import { APERTURE_DEFAULTS } from '../model/raup.js';
+import { APERTURE_DEFAULTS, apertureLimit } from '../model/raup.js';
 import { formatW } from './util.js';
 
 // ---------------------------------------------------------------------------
@@ -35,8 +35,27 @@ export const APERTURE_PARAMS = [
     digits: 2,
     i18n: () => (roundAperture() ? 'apertureTwistRound' : 'apertureTwist'),
   },
-  { key: 'apertureTilt', sym: 'ψ', min: 0, max: 1, step: 0.01, digits: 2 },
-  { key: 'apertureSlope', sym: 'λ', min: -1, max: 1, step: 0.01, digits: 2 },
+  // The inclinations of Noshita, Asami & Ubukata (2012), in their units and signs, over
+  // the range of their 390 shells (Γ from −1.46 to 0.60, Δ from −0.49 to 1.33); within
+  // it, each stops where the surface would fold over itself (raup.js apertureLimit)
+  {
+    key: 'apertureGamma',
+    sym: 'Γ',
+    min: -1.5,
+    max: 0.6,
+    step: 0.001,
+    digits: 3,
+    limit: (v) => apertureLimit(state, 'apertureGamma', v),
+  },
+  {
+    key: 'apertureDelta',
+    sym: 'Δ',
+    min: -0.5,
+    max: 1.35,
+    step: 0.001,
+    digits: 3,
+    limit: (v) => apertureLimit(state, 'apertureDelta', v),
+  },
 ];
 export const APERTURE_KEYS = APERTURE_PARAMS.map((d) => d.key);
 /** A circular aperture (S = 1), which looks the same however it is turned. */
@@ -124,14 +143,14 @@ export function pickShape(p) {
 export const HASH_KEYS = { W: 'W', D: 'D', T: 'T', S: 'S', N: 'turns', h: 'hand' };
 
 export const fromHash = new URLSearchParams(location.hash.slice(1));
-// (the orientation of the aperture too: aw, at, as of APERTURE_HASH below)
-export const hasHashShape = [...fromHash.keys()].some((k) => k in HASH_KEYS || ['aw', 'at', 'as'].includes(k));
+// (the orientation of the aperture too: aw, ag, ad of APERTURE_HASH below)
+export const hasHashShape = [...fromHash.keys()].some((k) => k in HASH_KEYS || ['aw', 'ag', 'ad'].includes(k));
 for (const [short, key] of Object.entries(HASH_KEYS)) {
   const v = parseFloat(fromHash.get(short));
   if (Number.isFinite(v)) state[key] = key === 'hand' ? Math.sign(v) || 1 : v;
 }
 if (fromHash.has('v')) state.mirror = fromHash.get('v') === '1';
-export const APERTURE_HASH = { aw: 'apertureTwist', at: 'apertureTilt', as: 'apertureSlope' };
+export const APERTURE_HASH = { aw: 'apertureTwist', ag: 'apertureGamma', ad: 'apertureDelta' };
 for (const [short, key] of Object.entries(APERTURE_HASH)) {
   const v = parseFloat(fromHash.get(short));
   if (Number.isFinite(v)) state[key] = v;

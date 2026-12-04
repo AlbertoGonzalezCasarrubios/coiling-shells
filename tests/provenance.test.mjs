@@ -7,7 +7,10 @@ import { MODEL_DEFAULTS, ORNAMENT_PRESETS, PATTERN_PRESETS, PRESETS } from '../j
 import { ORNAMENT_SOURCES, PATTERN_SOURCES, REFERENCES, SHAPE_SOURCES, sourceOf } from '../js/model/provenance.js';
 import { presetsDoc } from '../docs/presets.mjs';
 
-const SHAPE_KEYS = ['W', 'D', 'T', 'S', 'turns', 'hand', 'mirror'];
+const SHAPE_KEYS = ['W', 'D', 'T', 'S', 'turns', 'hand', 'mirror', 'apertureGamma', 'apertureDelta'];
+const INCLINATIONS = ['apertureGamma', 'apertureDelta'];
+/** A value of a shape; the inclinations are 0 (Raup's aperture) when left out. */
+const value = (p, key) => p[key] ?? (INCLINATIONS.includes(key) ? 0 : undefined);
 
 /** A source is valid: a known kind, and a reference (with what was taken from it) when it is measured or published. */
 function checkSource(s, where) {
@@ -41,9 +44,14 @@ test('every ornament preset has a source for its shape and its relief', () => {
       // It reuses a shape preset, whose values have their own sources
       const shape = PRESETS[src.shapeFrom];
       assert.ok(shape, `${k}: no shape preset ${src.shapeFrom}`);
-      for (const key of SHAPE_KEYS) assert.equal(p.shape[key], shape[key], `${k}.${key} is not that of ${src.shapeFrom}`);
-    } else if (p.shape) checkSource(src.shape, `${k}.shape`);
-    else assert.ok(!src.shape && !src.shapeFrom, `${k} sets no shape`);
+      for (const key of SHAPE_KEYS) assert.equal(value(p.shape, key), value(shape, key), `${k}.${key} is not that of ${src.shapeFrom}`);
+      assert.ok(!src.aperture, `${k}: the inclinations are those of ${src.shapeFrom}`);
+    } else if (p.shape) {
+      checkSource(src.shape, `${k}.shape`);
+      // Inclinations need their own source; one without them may say why (Raup's aperture)
+      if (INCLINATIONS.some((key) => value(p.shape, key))) checkSource(src.aperture, `${k}.aperture`);
+      else if (src.aperture) assert.equal(src.aperture.kind, 'eye', `${k}: a measured aperture but no inclinations`);
+    } else assert.ok(!src.shape && !src.shapeFrom, `${k} sets no shape`);
     if (Object.keys(p.orn).length) checkSource(src.orn, `${k}.orn`);
   }
 });

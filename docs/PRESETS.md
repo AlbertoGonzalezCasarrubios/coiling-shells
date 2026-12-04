@@ -16,48 +16,59 @@ Values chosen by eye are illustrations of the real shells, not measurements of p
 
 ## Shapes
 
-| Preset | W | D | T | S | turns | hand | mirror |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| `caracol` | 2.4 E | 0.08 E | 1.6 E | 1 E | 4.5 E | 1 T | no T |
-| `turritella` | 1.3 E | 0.1 E | 6.5 E | 1 E | 14 E | 1 T | no T |
-| `trochus` | 1.45 E | 0 E | 3 E | 0.6 E | 9 E | 1 T | no T |
-| `planorbis` | 2.1 E | 0.3 E | 0.15 E | 1 E | 5 E | -1 T | no T |
-| `physa` | 2.6 E | 0 E | 3 E | 1.5 E | 4.5 E | -1 T | no T |
-| `peringia` | 1.8 E | 0 E | 3.8 E | 1.2 E | 6.5 E | 1 T | no T |
-| `nautilus` | 3.05 M | 0 M | 0 M | 0.71 M | 4 E | 1 T | no T |
-| `ammonite` | 1.9 E | 0.45 E | 0 T | 0.9 E | 7 E | 1 T | no T |
-| `almeja` | 100 M | 0 E | 0.35 E | 1.1 E | 1 T | 1 T | yes T |
+| Preset | W | D | T | S | turns | hand | mirror | Γ | Δ |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `caracol` | 2.4 E | 0.08 E | 1.6 E | 1 E | 4.5 E | 1 T | no T | -0.492 M | 0.524 M |
+| `turritella` | 1.3 E | 0.1 E | 6.5 E | 1 E | 14 E | 1 T | no T | -0.463 M | 0.425 M |
+| `trochus` | 1.45 E | 0 E | 3 E | 0.6 E | 9 E | 1 T | no T | 0 E | 0 E |
+| `planorbis` | 2.1 E | 0.3 E | 0.15 E | 1 E | 5 E | -1 T | no T | -0.738 M | -0.493 M |
+| `physa` | 2.6 E | 0 E | 3 E | 1.5 E | 4.5 E | -1 T | no T | -0.719 M | 0.223 M |
+| `peringia` | 1.8 E | 0 E | 3.8 E | 1.2 E | 6.5 E | 1 T | no T | 0 E | 0 E |
+| `nautilus` | 3.05 M | 0 M | 0 M | 0.71 M | 4 E | 1 T | no T | 0 E | 0 E |
+| `ammonite` | 1.9 E | 0.45 E | 0 T | 0.9 E | 7 E | 1 T | no T | 0 E | 0 E |
+| `almeja` | 100 M | 0 E | 0.35 E | 1.1 E | 1 T | 1 T | yes T | 0 E | 0 E |
 
-`hand` is 1 for dextral and −1 for sinistral shells; `mirror` adds the mirror valve of bivalves.
+`hand` is 1 for dextral and −1 for sinistral shells; `mirror` adds the mirror valve of bivalves. Γ and Δ are the
+horizontal and vertical inclinations of the aperture, in radians (0 is the aperture of Raup’s model); the turn of
+the aperture in its plane, α, is 0 in every preset.
 
 Notes:
 
+- `caracol`, Γ, Δ: Γ −0.492, Δ 0.524 of Helix pomatia, the closest species they measured (Cornu aspersum was Helix aspersa) (Noshita, Asami & Ubukata, 2012).
+- `turritella`, Γ, Δ: the mean of Turritella rubescens and T. fortilirata: Γ −0.479 and −0.446, Δ 0.358 and 0.492 (Noshita, Asami & Ubukata, 2012).
+- `trochus`, Γ, Δ: Raup's aperture: Trochus erythraeus and T. maculatus have Δ 1.10 and 1.18 (Noshita et al. 2012), which with this preset's T and D parts the whorls (in their model D is −0.16 and −0.27 and the whorls touch).
 - `planorbis`, T: almost planispiral: the whorls descend only slightly.
 - `planorbis`, hand: sinistral: planorbids are sinistral snails whose shell is carried upside down.
+- `planorbis`, Γ, Δ: Γ −0.738, Δ −0.493 of Planorbarius corneus, the only planorbid they measured (Noshita, Asami & Ubukata, 2012).
 - `physa`, hand: sinistral, as the real shell.
+- `physa`, Γ, Δ: Γ −0.719, Δ 0.223 of Physa acuta (Noshita, Asami & Ubukata, 2012).
+- `peringia`, Γ, Δ: Raup's aperture: Noshita et al. (2012) measured no shell of this genus.
 - `nautilus`, W: W 3.05 (95 % interval 2.71–3.21); Contreras-Figueroa & Aragón (2023) measured 3.13 on Nautilus aff. N. cookanum (Nautilus pompilius PRI 70573, 3D scan, VALIDATION.md Section 3).
 - `nautilus`, D: D −0.17: the section reaches the axis, which Raup's model draws as D = 0 (Nautilus pompilius PRI 70573, 3D scan, VALIDATION.md Section 3).
 - `nautilus`, T: T 0.02 (0.00–0.04): planispiral (Nautilus pompilius PRI 70573, 3D scan, VALIDATION.md Section 3).
 - `nautilus`, S: S 0.71 (0.68–0.74) (Nautilus pompilius PRI 70573, 3D scan, VALIDATION.md Section 3).
 - `nautilus`, hand: a planispiral shell has no coiling direction; the default.
+- `nautilus`, Γ, Δ: Raup's aperture: Noshita et al. (2012) measured only gastropods.
 - `ammonite`, T: planispiral: the whorls do not descend along the axis.
 - `ammonite`, hand: a planispiral shell has no coiling direction; the default.
+- `ammonite`, Γ, Δ: Raup's aperture: Noshita et al. (2012) measured only gastropods.
 - `almeja`, W: within the range W = 92–155 measured on three fossil bivalves (Table 1, W = e^{2πb}) (Contreras-Figueroa & Aragón, 2023).
 - `almeja`, turns: a bivalve valve grows less than one whorl.
 - `almeja`, hand: the two valves are mirror images; the default.
 - `almeja`, mirror: two valves, mirror images of each other.
+- `almeja`, Γ, Δ: Raup's aperture: Noshita et al. (2012) measured only gastropods.
 
 ## Ornamented shells
 
 | Preset | Shape | Relief |
 | --- | --- | --- |
 | `smooth` | the current shape | none |
-| `epitonium` | W 1.4, D 0.15, T 5.2, S 1, turns 10, hand 1, mirror no E | ribN 10, ribH 0.25, ribW 0.12, ribSkew 0.3 E |
+| `epitonium` | W 1.4, D 0.15, T 5.2, S 1, turns 10, hand 1, mirror no E; Γ -0.379, Δ 0.228 M | ribN 10, ribH 0.25, ribW 0.12, ribSkew 0.3 E |
 | `turritella` | the `turritella` shape preset | cordN 5, cordH 0.1, cordW 0.5 E |
 | `calliostoma` | the `trochus` shape preset | cordN 7, cordH 0.04, cordW 0.4, keelH 0.14, keelW 0.08, keelPos 0 E |
-| `cancellaria` | W 2.1, D 0.05, T 2.6, S 1.3, turns 6, hand 1, mirror no E | ribN 18, ribH 0.07, ribW 0.3, cordN 10, cordH 0.06, cordW 0.3 E |
-| `cerithium` | W 1.55, D 0.05, T 5, S 1.15, turns 11, hand 1, mirror no E | ribN 12, ribH 0.16, ribW 0.45, cordN 6, cordH 0.12, cordW 0.5, nodules yes E |
-| `astraea` | W 2.2, D 0.02, T 1.6, S 0.7, turns 4.5, hand 1, mirror no E | ribN 16, ribH 0.04, ribW 0.3, spineN 10, spineH 0.9, spineW 0.35, spinePos 0 E |
+| `cancellaria` | W 2.1, D 0.05, T 2.6, S 1.3, turns 6, hand 1, mirror no E; Γ -0.56, Δ 0.414 M | ribN 18, ribH 0.07, ribW 0.3, cordN 10, cordH 0.06, cordW 0.3 E |
+| `cerithium` | W 1.55, D 0.05, T 5, S 1.15, turns 11, hand 1, mirror no E; Γ 0, Δ 0 E | ribN 12, ribH 0.16, ribW 0.45, cordN 6, cordH 0.12, cordW 0.5, nodules yes E |
+| `astraea` | W 2.2, D 0.02, T 1.6, S 0.7, turns 4.5, hand 1, mirror no E; Γ 0, Δ 0 E | ribN 16, ribH 0.04, ribW 0.3, spineN 10, spineH 0.9, spineW 0.35, spinePos 0 E |
 | `dactylioceras` | the `ammonite` shape preset | ribN 34, ribH 0.12, ribW 0.4 E |
 | `spinyAmmonite` | W 2.3, D 0.3, T 0, S 1.15, turns 5, hand 1, mirror no E | ribN 12, ribH 0.1, ribW 0.4, spineN 12, spineH 0.55, spineW 0.35, spinePos 0.12, spineBoth yes E |
 | `cerastoderma` | the `almeja` shape preset | cordN 24, cordH 0.07, cordW 0.7 E |
@@ -65,7 +76,11 @@ Notes:
 
 Notes:
 
+- `epitonium`, Γ, Δ: Γ −0.379, Δ 0.228 of Epitonium scalare, the only species of the genus they measured (Noshita, Asami & Ubukata, 2012).
 - `epitonium`, relief: lamellar ribs that line up from whorl to whorl, as on Epitonium clathrus.
+- `cancellaria`, Γ, Δ: the mean of Cancellaria nodulifera and C. spengleriana: Γ −0.432 and −0.687, Δ 0.462 and 0.365 (Noshita, Asami & Ubukata, 2012).
+- `cerithium`, Γ, Δ: Raup's aperture: Cerithium nodulosus has Γ −0.369 and Δ −0.333 (Noshita et al. 2012), which with this shape fold the surface over itself.
+- `astraea`, Γ, Δ: Raup's aperture: Astraea undosa has Δ 1.04 (Noshita et al. 2012), which with this shape parts the whorls.
 - `astraea`, relief: peripheral triangular spines, as on Astraea heliotropium.
 - `pitar`, relief: spines along the posterior margin, as on Pitar lupanaria.
 
@@ -120,4 +135,5 @@ Notes:
 - Meinhardt, H., & Klingler, M. (1987). A model for pattern formation on the shells of molluscs. *Journal of Theoretical Biology*, 126, 63–89. https://doi.org/10.1016/S0022-5193(87)80101-7
 - Meinhardt, H. (2009). *The Algorithmic Beauty of Sea Shells* (4th ed.). Springer. https://doi.org/10.1007/978-3-540-92142-4
 - Nautilus pompilius PRI 70573, Paleontological Research Institution; 3D model by Emily Hauf, Digital Atlas of Ancient Life, CC0, https://sketchfab.com/3d-models/ff2344351c384ee4be2adb73c22250e7; measured with tools/validation/ (docs/VALIDATION.md, Section 3)
+- Noshita, K., Asami, T., & Ubukata, T. (2012). Functional constraints on coiling geometry and aperture inclination in gastropods. *Paleobiology*, 38, 322–334. https://doi.org/10.1666/10060.1; data (Supplementary Table 1, CC0): https://doi.org/10.5281/zenodo.4938068, in tools/morphospace/data/gastropods-noshita-et-al-2012.csv
 - Meinhardt, H. OLIVA.BAS, one of the programs published with Meinhardt (2009); archived copy of his program page: https://web.archive.org/web/20220818110544/https://www.eb.tuebingen.mpg.de/emeriti/hans-meinhardt/shell-program/

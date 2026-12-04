@@ -7,7 +7,10 @@ import { MODEL_DEFAULTS, ORNAMENT_PRESETS, PATTERN_PRESETS, PRESETS } from '../j
 import { ORNAMENT_SOURCES, PATTERN_SOURCES, REFERENCES, SHAPE_SOURCES, sourceOf } from '../js/model/provenance.js';
 
 const MARK = { measured: 'M', published: 'P', trait: 'T', eye: 'E' };
-const SHAPE_KEYS = ['W', 'D', 'T', 'S', 'turns', 'hand', 'mirror'];
+// With the two inclinations of the aperture (0 when a preset leaves them out: Raup's aperture)
+const SHAPE_KEYS = ['W', 'D', 'T', 'S', 'turns', 'hand', 'mirror', 'apertureGamma', 'apertureDelta'];
+const HEAD = { apertureGamma: 'Γ', apertureDelta: 'Δ' };
+const value = (p, key) => p[key] ?? (key in HEAD ? 0 : undefined);
 
 const fmt = (v) => (typeof v === 'number' ? String(v) : typeof v === 'boolean' ? (v ? 'yes' : 'no') : `\`${v}\``);
 const cell = (v, s) => `${fmt(v)} ${MARK[s.kind]}`;
@@ -22,7 +25,10 @@ const what = (s) => [s.note, s.ref && `(${REFERENCES[s.ref].short})`].filter(Boo
 function notes(label, sources) {
   const groups = new Map();
   for (const [key, s] of sources) if (what(s)) groups.set(what(s), [...(groups.get(what(s)) ?? []), key]);
-  return [...groups].map(([text, keys]) => `- ${label}, ${keys.length === sources.length ? 'all values' : keys.join(', ')}: ${text}.`);
+  return [...groups].map(
+    ([text, keys]) =>
+      `- ${label}, ${keys.length === sources.length ? 'all values' : keys.map((key) => HEAD[key] ?? key).join(', ')}: ${text}.`,
+  );
 }
 
 /** The whole document. */
@@ -48,11 +54,11 @@ export function presetsDoc() {
 
   // Shapes
   L.push('## Shapes', '');
-  L.push(row(['Preset', ...SHAPE_KEYS]), row(['---', ...SHAPE_KEYS.map(() => '---')]));
+  L.push(row(['Preset', ...SHAPE_KEYS.map((key) => HEAD[key] ?? key)]), row(['---', ...SHAPE_KEYS.map(() => '---')]));
   const shapeNotes = [];
   for (const [k, p] of Object.entries(PRESETS)) {
     const src = SHAPE_SOURCES[k];
-    L.push(row([`\`${k}\``, ...SHAPE_KEYS.map((key) => cell(p[key], sourceOf(src, key)))]));
+    L.push(row([`\`${k}\``, ...SHAPE_KEYS.map((key) => cell(value(p, key), sourceOf(src, key)))]));
     shapeNotes.push(
       ...notes(
         `\`${k}\``,
@@ -60,7 +66,13 @@ export function presetsDoc() {
       ),
     );
   }
-  L.push('', '`hand` is 1 for dextral and −1 for sinistral shells; `mirror` adds the mirror valve of bivalves.', '');
+  L.push(
+    '',
+    '`hand` is 1 for dextral and −1 for sinistral shells; `mirror` adds the mirror valve of bivalves. Γ and Δ are the',
+    'horizontal and vertical inclinations of the aperture, in radians (0 is the aperture of Raup’s model); the turn of',
+    'the aperture in its plane, α, is 0 in every preset.',
+    '',
+  );
   if (shapeNotes.length) L.push('Notes:', '', ...shapeNotes, '');
 
   // Ornament
@@ -73,7 +85,12 @@ export function presetsDoc() {
       ? 'the current shape'
       : src.shapeFrom
         ? `the \`${src.shapeFrom}\` shape preset`
-        : `${SHAPE_KEYS.map((key) => `${key} ${fmt(p.shape[key])}`).join(', ')} ${MARK[src.shape.kind]}`;
+        : `${SHAPE_KEYS.filter((key) => !(key in HEAD))
+            .map((key) => `${key} ${fmt(p.shape[key])}`)
+            .join(', ')} ${MARK[src.shape.kind]}` +
+          (src.aperture
+            ? `; Γ ${fmt(value(p.shape, 'apertureGamma'))}, Δ ${fmt(value(p.shape, 'apertureDelta'))} ${MARK[src.aperture.kind]}`
+            : '');
     const relief = Object.keys(p.orn).length
       ? `${Object.entries(p.orn)
           .map(([key, v]) => `${key} ${fmt(v)}`)
@@ -81,6 +98,7 @@ export function presetsDoc() {
       : 'none';
     L.push(row([`\`${k}\``, shape, relief]));
     if (src.shape?.note) ornNotes.push(`- \`${k}\`, shape: ${src.shape.note}.`);
+    if (src.aperture && what(src.aperture)) ornNotes.push(`- \`${k}\`, Γ, Δ: ${what(src.aperture)}.`);
     if (src.orn?.note) ornNotes.push(`- \`${k}\`, relief: ${src.orn.note}.`);
   }
   L.push('');

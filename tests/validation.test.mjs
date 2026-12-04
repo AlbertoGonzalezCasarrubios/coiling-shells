@@ -10,7 +10,7 @@
 import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
-import { buildShell } from '../js/model/raup.js';
+import { APERTURE_DEFAULTS, buildShell } from '../js/model/raup.js';
 import { MORPHO_REGIONS, inRegion } from '../js/model/morphospace.js';
 import { PRESETS } from '../js/model/presets.js';
 
@@ -45,7 +45,12 @@ function measure(p) {
 
 test('W, D, T and S measured on the mesh are the parameters it was built with', () => {
   const shapes = [
-    ...Object.values(PRESETS).filter((p) => p.W < 50), // bivalves: one whorl, nothing to compare it with
+    // Bivalves: one whorl, nothing to compare it with. The presets with an inclined aperture
+    // are measured with Raup's, which W, D, T and S describe (an inclined aperture changes
+    // the axial section: raup.js)
+    ...Object.values(PRESETS)
+      .filter((p) => p.W < 50)
+      .map((p) => ({ ...p, ...APERTURE_DEFAULTS })),
     { W: 1.4, D: 0.25, T: 5, S: 0.7, turns: 6, hand: -1, mirror: false },
     { W: 6, D: 0.5, T: 0.4, S: 1.8, turns: 2.5, hand: 1, mirror: false },
   ];

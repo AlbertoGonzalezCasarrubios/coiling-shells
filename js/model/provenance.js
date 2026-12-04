@@ -30,6 +30,10 @@ export const REFERENCES = {
     short: 'Nautilus pompilius PRI 70573, 3D scan, VALIDATION.md Section 3',
     full: 'Nautilus pompilius PRI 70573, Paleontological Research Institution; 3D model by Emily Hauf, Digital Atlas of Ancient Life, CC0, https://sketchfab.com/3d-models/ff2344351c384ee4be2adb73c22250e7; measured with tools/validation/ (docs/VALIDATION.md, Section 3)',
   },
+  NAU2012: {
+    short: 'Noshita, Asami & Ubukata, 2012',
+    full: 'Noshita, K., Asami, T., & Ubukata, T. (2012). Functional constraints on coiling geometry and aperture inclination in gastropods. *Paleobiology*, 38, 322–334. https://doi.org/10.1666/10060.1; data (Supplementary Table 1, CC0): https://doi.org/10.5281/zenodo.4938068, in tools/morphospace/data/gastropods-noshita-et-al-2012.csv',
+  },
   OLIVA: {
     short: 'OLIVA.BAS',
     full: 'Meinhardt, H. OLIVA.BAS, one of the programs published with Meinhardt (2009); archived copy of his program page: https://web.archive.org/web/20220818110544/https://www.eb.tuebingen.mpg.de/emeriti/hans-meinhardt/shell-program/',
@@ -50,6 +54,14 @@ const planispiral = trait('planispiral: the whorls do not descend along the axis
 const oneShell = trait();
 const noCoilDirection = trait('a planispiral shell has no coiling direction; the default');
 const colours = eye();
+/** Raup's aperture, for want of a measured inclination. */
+const raupAperture = (note) => eye(note ?? "Raup's aperture: Noshita et al. (2012) measured no shell of this genus");
+/** The inclinations measured by Noshita, Asami & Ubukata (2012): Γ and Δ in radians. */
+const inclined = (note) => measured('NAU2012', note);
+/** The sources of the two inclinations of a preset. */
+const aperture = (/** @type {Source} */ s) => ({ apertureGamma: s, apertureDelta: s });
+const noInclination = aperture(raupAperture());
+const cephalopod = aperture(raupAperture("Raup's aperture: Noshita et al. (2012) measured only gastropods"));
 
 /**
  * Shape presets (PRESETS): one source per parameter. `default` applies to the
@@ -57,17 +69,42 @@ const colours = eye();
  * @type {Record<string, { default: Source } & Record<string, Source>>}
  */
 export const SHAPE_SOURCES = {
-  caracol: { default: eye(), hand: dextral, mirror: oneShell },
-  turritella: { default: eye(), hand: dextral, mirror: oneShell },
-  trochus: { default: eye(), hand: dextral, mirror: oneShell },
+  caracol: {
+    default: eye(),
+    hand: dextral,
+    mirror: oneShell,
+    ...aperture(inclined('Γ −0.492, Δ 0.524 of Helix pomatia, the closest species they measured (Cornu aspersum was Helix aspersa)')),
+  },
+  turritella: {
+    default: eye(),
+    hand: dextral,
+    mirror: oneShell,
+    ...aperture(inclined('the mean of Turritella rubescens and T. fortilirata: Γ −0.479 and −0.446, Δ 0.358 and 0.492')),
+  },
+  trochus: {
+    default: eye(),
+    hand: dextral,
+    mirror: oneShell,
+    ...aperture(
+      raupAperture(
+        "Raup's aperture: Trochus erythraeus and T. maculatus have Δ 1.10 and 1.18 (Noshita et al. 2012), which with this preset's T and D parts the whorls (in their model D is −0.16 and −0.27 and the whorls touch)",
+      ),
+    ),
+  },
   planorbis: {
     default: eye(),
     T: eye('almost planispiral: the whorls descend only slightly'),
     hand: trait('sinistral: planorbids are sinistral snails whose shell is carried upside down'),
     mirror: oneShell,
+    ...aperture(inclined('Γ −0.738, Δ −0.493 of Planorbarius corneus, the only planorbid they measured')),
   },
-  physa: { default: eye(), hand: trait('sinistral, as the real shell'), mirror: oneShell },
-  peringia: { default: eye(), hand: dextral, mirror: oneShell },
+  physa: {
+    default: eye(),
+    hand: trait('sinistral, as the real shell'),
+    mirror: oneShell,
+    ...aperture(inclined('Γ −0.719, Δ 0.223 of Physa acuta')),
+  },
+  peringia: { default: eye(), hand: dextral, mirror: oneShell, ...noInclination },
   nautilus: {
     default: eye(),
     W: measured('SCAN', 'W 3.05 (95 % interval 2.71–3.21); Contreras-Figueroa & Aragón (2023) measured 3.13 on Nautilus aff. N. cookanum'),
@@ -76,30 +113,51 @@ export const SHAPE_SOURCES = {
     T: measured('SCAN', 'T 0.02 (0.00–0.04): planispiral'),
     hand: noCoilDirection,
     mirror: oneShell,
+    ...cephalopod,
   },
-  ammonite: { default: eye(), T: planispiral, hand: noCoilDirection, mirror: oneShell },
+  ammonite: { default: eye(), T: planispiral, hand: noCoilDirection, mirror: oneShell, ...cephalopod },
   almeja: {
     default: eye(),
     W: measured('CF2023', 'within the range W = 92–155 measured on three fossil bivalves (Table 1, W = e^{2πb})'),
     turns: trait('a bivalve valve grows less than one whorl'),
     hand: trait('the two valves are mirror images; the default'),
     mirror: trait('two valves, mirror images of each other'),
+    ...aperture(raupAperture("Raup's aperture: Noshita et al. (2012) measured only gastropods")),
   },
 };
 
 /**
  * Ornament presets (ORNAMENT_PRESETS): the source of the shape (`shapeFrom`
- * names the shape preset it reuses) and of the relief.
- * @type {Record<string, { shapeFrom?: string, shape?: Source, orn?: Source }>}
+ * names the shape preset it reuses), of the inclinations of its aperture when it
+ * has them, and of the relief.
+ * @type {Record<string, { shapeFrom?: string, shape?: Source, aperture?: Source, orn?: Source }>}
  */
 export const ORNAMENT_SOURCES = {
   smooth: {},
-  epitonium: { shape: eye(), orn: eye('lamellar ribs that line up from whorl to whorl, as on Epitonium clathrus') },
+  epitonium: {
+    shape: eye(),
+    aperture: inclined('Γ −0.379, Δ 0.228 of Epitonium scalare, the only species of the genus they measured'),
+    orn: eye('lamellar ribs that line up from whorl to whorl, as on Epitonium clathrus'),
+  },
   turritella: { shapeFrom: 'turritella', orn: eye() },
   calliostoma: { shapeFrom: 'trochus', orn: eye() },
-  cancellaria: { shape: eye(), orn: eye() },
-  cerithium: { shape: eye(), orn: eye() },
-  astraea: { shape: eye(), orn: eye('peripheral triangular spines, as on Astraea heliotropium') },
+  cancellaria: {
+    shape: eye(),
+    aperture: inclined('the mean of Cancellaria nodulifera and C. spengleriana: Γ −0.432 and −0.687, Δ 0.462 and 0.365'),
+    orn: eye(),
+  },
+  cerithium: {
+    shape: eye(),
+    aperture: raupAperture(
+      "Raup's aperture: Cerithium nodulosus has Γ −0.369 and Δ −0.333 (Noshita et al. 2012), which with this shape fold the surface over itself",
+    ),
+    orn: eye(),
+  },
+  astraea: {
+    shape: eye(),
+    aperture: raupAperture("Raup's aperture: Astraea undosa has Δ 1.04 (Noshita et al. 2012), which with this shape parts the whorls"),
+    orn: eye('peripheral triangular spines, as on Astraea heliotropium'),
+  },
   dactylioceras: { shapeFrom: 'ammonite', orn: eye() },
   spinyAmmonite: { shape: eye(), orn: eye() },
   cerastoderma: { shapeFrom: 'almeja', orn: eye() },

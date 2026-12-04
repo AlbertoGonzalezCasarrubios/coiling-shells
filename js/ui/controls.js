@@ -7,7 +7,8 @@ import { t, tParam } from '../i18n/i18n.js';
 import { ornPresetKey, ornPresetSel } from './ornament-tab.js';
 import { ORNAMENT_NEEDS } from '../model/ornament.js';
 import { lineMat } from './scene.js';
-import { APERTURE_PARAMS, GEO_PARAMS, RAUP_PARAMS, VIS_PARAMS, roundAperture, state } from './state.js';
+import { APERTURE_KEYS, APERTURE_PARAMS, GEO_PARAMS, RAUP_PARAMS, VIS_PARAMS, roundAperture, state } from './state.js';
+import { apertureFolds, unfoldedAperture } from '../model/raup.js';
 import { $, f, qsa } from './util.js';
 
 // Provided by main.js through init()
@@ -36,6 +37,12 @@ export function syncPresence() {
   $('spineBoth')
     .closest('.toggle')
     .classList.toggle('absent', !(state.spineN > 0));
+  // An inclination that fitted may fold the surface after W, D, T or S change: it is
+  // brought back towards Raup's aperture just enough
+  if (controlsByKey.apertureGamma && apertureFolds(state)) {
+    const fit = unfoldedAperture(state);
+    for (const k of APERTURE_KEYS) controlsByKey[k].set(fit[k]);
+  }
   // The turn of a circular aperture changes nothing: dimmed, and its note says why
   const twist = controlsByKey.apertureTwist;
   if (twist && twist.el.classList.contains('idle') !== roundAperture()) {
@@ -104,7 +111,9 @@ export function createParam(def, container, { compact = false, onChange, target 
 
   const set = (v, { fromNum = false, fitScale = false } = {}) => {
     // def.zero: below the minimum the value is exactly 0 (e.g. no diffusion)
-    const clamped = def.zero && v < def.min ? 0 : Math.min(def.max, Math.max(def.min, v));
+    let clamped = def.zero && v < def.min ? 0 : Math.min(def.max, Math.max(def.min, v));
+    // A limit that depends on the other parameters (the inclinations of the aperture)
+    if (def.limit) clamped = def.limit(clamped);
     target[def.key] = clamped;
     // When a preset is loaded, go back to the linear scale if the value fits in it
     if (fitScale && def.logToggle && logScale && clamped <= def.linMax) {

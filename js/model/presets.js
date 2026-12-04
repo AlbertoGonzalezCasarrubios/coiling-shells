@@ -4,6 +4,10 @@
  * the source of every value is in provenance.js and docs/PRESETS.md.
  * `mirror` adds the mirror valve (bivalves). `name` and `group` are the
  * original Spanish labels; the displayed names come from i18n.js.
+ * `apertureGamma` and `apertureDelta`, where given, are the inclinations of the
+ * aperture measured by Noshita, Asami & Ubukata (2012) on the same species or genus
+ * (tools/morphospace/data/gastropods-noshita-et-al-2012.csv); the others have
+ * Raup's aperture.
  */
 export const PRESETS = {
   caracol: {
@@ -15,6 +19,8 @@ export const PRESETS = {
     S: 1.0,
     turns: 4.5,
     hand: 1,
+    apertureGamma: -0.492,
+    apertureDelta: 0.524,
     mirror: false,
   },
   turritella: {
@@ -26,6 +32,8 @@ export const PRESETS = {
     S: 1.0,
     turns: 14,
     hand: 1,
+    apertureGamma: -0.463,
+    apertureDelta: 0.425,
     mirror: false,
   },
   trochus: {
@@ -48,6 +56,8 @@ export const PRESETS = {
     S: 1.0,
     turns: 5,
     hand: -1,
+    apertureGamma: -0.738,
+    apertureDelta: -0.493,
     mirror: false,
   },
   physa: {
@@ -59,6 +69,8 @@ export const PRESETS = {
     S: 1.5,
     turns: 4.5,
     hand: -1,
+    apertureGamma: -0.719,
+    apertureDelta: 0.223,
     mirror: false,
   },
   peringia: {
@@ -311,15 +323,15 @@ export const MODEL_DEFAULTS = {
  */
 const SHAPE = (k, extra = {}) => ({ ...pick(PRESETS[k]), ...extra });
 function pick(p) {
-  const { W, D, T, S, turns, hand, mirror } = p;
-  return { W, D, T, S, turns, hand, mirror };
+  const { W, D, T, S, turns, hand, mirror, apertureGamma, apertureDelta } = p;
+  return { W, D, T, S, turns, hand, mirror, ...(apertureGamma !== undefined && { apertureGamma, apertureDelta }) };
 }
 export const ORNAMENT_PRESETS = {
   smooth: { shape: null, orn: {} },
   // Wentletrap (Epitonium clathrus): a tall spire of convex whorls that just
   // touch, crossed by thin lamellar ribs (costae) that line up from whorl to whorl
   epitonium: {
-    shape: { W: 1.4, D: 0.15, T: 5.2, S: 1, turns: 10, hand: 1, mirror: false },
+    shape: { W: 1.4, D: 0.15, T: 5.2, S: 1, turns: 10, hand: 1, mirror: false, apertureGamma: -0.379, apertureDelta: 0.228 },
     orn: { ribN: 10, ribH: 0.25, ribW: 0.12, ribSkew: 0.3 },
   },
   // Tower shell: spiral cords along the whorls
@@ -328,7 +340,7 @@ export const ORNAMENT_PRESETS = {
   calliostoma: { shape: SHAPE('trochus'), orn: { cordN: 7, cordH: 0.04, cordW: 0.4, keelH: 0.14, keelW: 0.08, keelPos: 0 } },
   // Nutmeg shell: ribs and cords of similar strength, a reticulate pattern
   cancellaria: {
-    shape: { W: 2.1, D: 0.05, T: 2.6, S: 1.3, turns: 6, hand: 1, mirror: false },
+    shape: { W: 2.1, D: 0.05, T: 2.6, S: 1.3, turns: 6, hand: 1, mirror: false, apertureGamma: -0.56, apertureDelta: 0.414 },
     orn: { ribN: 18, ribH: 0.07, ribW: 0.3, cordN: 10, cordH: 0.06, cordW: 0.3 },
   },
   // Horn shell: a tall spire with rows of nodules

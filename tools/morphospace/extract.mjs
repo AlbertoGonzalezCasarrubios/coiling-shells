@@ -1,7 +1,8 @@
 // Published measurements of Raup's parameters, for the regions of the morphospace
-// (regions.mjs). Both datasets are CC0; they are downloaded from Zenodo (mirrors of
-// their Dryad records) into other/morphospace/, checked against their MD5 sums and
-// written as CSV into tools/morphospace/data/.
+// (regions.mjs), and the inclinations of the aperture of the gastropods (presets.js).
+// Both datasets are CC0; they are downloaded from Zenodo (mirrors of their Dryad
+// records) into other/morphospace/, checked against their MD5 sums and written as CSV
+// into tools/morphospace/data/.
 //
 //   node tools/morphospace/extract.mjs
 //
@@ -133,10 +134,11 @@ const line = new RegExp(
     String.raw`\s*$`,
 );
 const habitat = { M: 'marine', F: 'freshwater', L: 'land' };
-const gastropods = [['species', 'habitat', 'W', 'T', 'D']];
+// with the two inclinations of the aperture, Δ (vertical) and Γ (horizontal), in radians
+const gastropods = [['species', 'habitat', 'W', 'T', 'D', 'Delta', 'Gamma']];
 for (const l of text.split('\n')) {
   const m = line.exec(l);
-  if (m) gastropods.push([m[1], habitat[m[3]], +m[4], +m[5], +m[6]]);
+  if (m) gastropods.push([m[1], habitat[m[3]], +m[4], +m[5], +m[6], +m[7], +m[8]]);
 }
 writeFileSync(new URL('gastropods-noshita-et-al-2012.csv', DATA), csv(gastropods));
 console.log(`gastropods: ${gastropods.length - 1} specimens, ${new Set(gastropods.slice(1).map((r) => r[0])).size} species`);
