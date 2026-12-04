@@ -2,7 +2,7 @@
  * The equation panel (general form and current values, typeset by MathJax only
  * while it is visible) and the About window with its pages.
  */
-import { AI_TEX, AS_TEX, DEFS_TEX, GENERAL_TEX, GLOBAL_TEX, GRADIENT_TEX, HORMONE_TEX, MIRROR_TEX, t } from '../i18n/i18n.js';
+import { AI_TEX, APERTURE_TEX, AS_TEX, DEFS_TEX, GENERAL_TEX, GLOBAL_TEX, GRADIENT_TEX, HORMONE_TEX, MIRROR_TEX, t } from '../i18n/i18n.js';
 import { hasOrnament } from '../model/ornament.js';
 import { state } from './state.js';
 import { $, f, formatW, sig, qsa } from './util.js';
@@ -44,6 +44,9 @@ export let formulaView = 'raup';
 
 const SOURCE_TEX = String.raw`\[ s_i = r_a\,(1 + \sigma\,\xi_i),\quad \xi_i \in [-1,\,1],\quad i = 1,\dots,n \]`;
 
+/** True when the aperture is turned, tilted or sloped (not Raup's). */
+const hasTurnedAperture = () => !!(state.apertureTwist || state.apertureTilt || state.apertureSlope);
+
 export function generalTeX(view = formulaView) {
   if (view === 'meinhardt') {
     const isAS = pattern.model === 'AS';
@@ -52,7 +55,13 @@ export function generalTeX(view = formulaView) {
     const model = isAS ? (global ? GLOBAL_TEX : AS_TEX) : global ? HORMONE_TEX : AI_TEX;
     return model + SOURCE_TEX + (pattern.grad > 0 ? GRADIENT_TEX : '');
   }
-  return GENERAL_TEX + DEFS_TEX + (state.mirror ? MIRROR_TEX : '') + (hasOrnament(state) ? ORNAMENT_TEX : '');
+  return (
+    GENERAL_TEX +
+    DEFS_TEX +
+    (state.mirror ? MIRROR_TEX : '') +
+    (hasTurnedAperture() ? APERTURE_TEX : '') +
+    (hasOrnament(state) ? ORNAMENT_TEX : '')
+  );
 }
 
 /** Relief added along the outward normal of the aperture (descriptive model of ornament). */
@@ -140,6 +149,9 @@ export function liveTeX(view = formulaView) {
     `\\[ \\mathbf{P}(\\theta,\\varphi) = ${formatW(W)}^{\\theta/2\\pi}` +
     `\\begin{pmatrix} ${R}\\cos\\theta \\\\ ${ySign}${R}\\sin\\theta \\\\ ${zTerm} \\end{pmatrix} \\]` +
     (state.mirror ? `\\[ \\mathbf{P}' = (x,\\,-y,\\,z) \\]` : '') +
+    (hasTurnedAperture()
+      ? `\\[ \\alpha = ${f(state.apertureTwist, 2)},\\; \\psi = ${f(state.apertureTilt, 2)},\\; \\lambda = ${f(state.apertureSlope, 2)} \\]`
+      : '') +
     (hasOrnament(state) ? ornamentLiveTeX() : '')
   );
 }

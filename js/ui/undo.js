@@ -5,7 +5,7 @@
  * The view (camera, orientation) is not a step.
  */
 import { PRESETS } from '../model/presets.js';
-import { SHAPE_KEYS, pickOrnament, pickShape, state } from './state.js';
+import { APERTURE_KEYS, SHAPE_KEYS, pickOrnament, pickShape, state } from './state.js';
 import { $ } from './util.js';
 import { syncWizard } from './wizard.js';
 
@@ -93,6 +93,7 @@ export function undo() {
 
 function restoreSnapshot({ shape, orn, mode, pattern: pat, look }) {
   for (const k of ['W', 'D', 'T', 'S', 'turns']) controlsByKey[k].set(shape[k], { fitScale: true });
+  for (const k of APERTURE_KEYS) controlsByKey[k].set(shape[k]);
   state.hand = shape.hand;
   $('hand').value = String(shape.hand);
   setMirror(shape.mirror);

@@ -237,6 +237,9 @@ export async function exportPDF(app) {
       [`N · ${tParam('turns').name}`, f(state.turns, 2)],
       [t('geo.hand'), t(state.hand > 0 ? 'geo.dextral' : 'geo.sinistral')],
       [t('geo.mirror'), t(state.mirror ? 'ex.yes' : 'ex.no')],
+      ...(state.apertureTwist || state.apertureTilt || state.apertureSlope
+        ? [[`${t('ap.title')} (α, ψ, λ)`, [state.apertureTwist, state.apertureTilt, state.apertureSlope].map((v) => f(v, 2)).join(', ')]]
+        : []),
       ...ornamentRows(state),
     ],
     M,

@@ -103,6 +103,8 @@
 
 .ex-options { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 6px; padding: 0 2px; }
 /* ---------- Welcome guide ---------- */
+/* It takes the focus itself when it opens (guide.js), not its first button */
+.info.welcome:focus { outline: none; }
 .info.welcome { width: min(1000px, calc(100vw - 32px)); }
 .welcome .info-head { gap: 12px; }
 .welcome .info-head h2 { margin-right: auto; }

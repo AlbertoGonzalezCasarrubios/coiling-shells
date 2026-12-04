@@ -17,6 +17,7 @@ import { t, tParam, tPattern, tPreset } from '../i18n/i18n.js';
 import { CHALLENGE_PATTERNS, LEVELS, bestHint, levelScore, makeTarget, passScore, silhouettes, startShell } from '../model/challenge.js';
 import { simulatePattern } from '../model/meinhardt.js';
 import { ORNAMENT_DEFAULTS } from '../model/ornament.js';
+import { APERTURE_DEFAULTS } from '../model/raup.js';
 import { ORNAMENT_PRESETS, PATTERN_PRESETS, PRESETS } from '../model/presets.js';
 import { colorize } from './pigment.js';
 import { welcomeDlg } from './guide.js';
@@ -110,7 +111,7 @@ function shellName() {
 
 /** The relief and the shape of a target go to the state; colour is left plain. */
 function applyShell(shell) {
-  Object.assign(state, ORNAMENT_DEFAULTS, shell);
+  Object.assign(state, ORNAMENT_DEFAULTS, APERTURE_DEFAULTS, shell);
   $('hand').value = String(state.hand);
 }
 

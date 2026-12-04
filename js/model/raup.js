@@ -26,11 +26,43 @@
  * Mirror valve (bivalves): reflection across the plane of the aperture,
  * y → −y (Z → −Z in Three.js).
  *
+ * Orientation of the aperture (optional; with the three values at 0 the shell is
+ * Raup's): a twist turns the generating curve in its own plane about its centre,
+ * which changes the swept surface and the axial section (D and S keep describing
+ * the ellipse before it is turned); a tilt and a slope change only the rim of the
+ * aperture, not the surface: each point of the margin is where its own growth
+ * spiral has gone a little further, the outer lip ahead of the inner one (tilt) or
+ * the lower part ahead of the upper one (slope, a prosocline lip). Real apertures
+ * are turned and tilted (Contreras-Figueroa & Aragón 2023, angles φ and ψ).
+ *
  * Ornament (optional): a relief added along the outward normal of the
  * generating curve, which grows with the shell (see ornament.js).
  */
 
 import { growthFactor, makeOrnament } from './ornament.js';
+
+/** The aperture of Raup's model: in a plane through the axis, neither turned nor tilted. */
+export const APERTURE_DEFAULTS = { apertureTwist: 0, apertureTilt: 0, apertureSlope: 0 };
+/** How far along its growth spiral the outer lip of the most tilted aperture is ahead of the inner one (radians of θ). */
+export const MAX_LIP_ADVANCE = Math.PI / 2;
+
+const clamp = (x, lo, hi) => Math.min(hi, Math.max(lo, x));
+
+/**
+ * How far each point of the margin has grown along its spiral beyond the aperture of
+ * Raup's model (radians of θ): the tilt, in proportion to the distance from the inner
+ * edge of the aperture, and the slope, in proportion to the height in it.
+ * @param {number} r  distance from the axis, in the plane of the aperture (aperture of size 1)
+ * @param {number} z  height in that plane, from the centre of the aperture
+ * @param {{ a: number, b: number, rc: number }} e  semi-axes and centre of the ellipse
+ * @param {{ apertureTilt?: number, apertureSlope?: number }} p
+ */
+export function lipAdvance(r, z, { a, b, rc }, p) {
+  const tilt = clamp(p.apertureTilt ?? 0, 0, 1),
+    slope = clamp(p.apertureSlope ?? 0, -1, 1);
+  if (!tilt && !slope) return 0;
+  return MAX_LIP_ADVANCE * (tilt * clamp((r - (rc - a)) / (2 * a), 0, 1) + 0.5 * slope * clamp(-z / b, -1, 1));
+}
 export { bump, hasOrnament } from './ornament.js';
 
 /**
@@ -43,6 +75,9 @@ export { bump, hasOrnament } from './ornament.js';
  * @property {number} turns  number of whorls
  * @property {number} hand  +1 dextral, −1 sinistral
  * @property {boolean} mirror  add the mirror valve
+ * @property {number} [apertureTwist]  turn of the aperture in its own plane (radians, + its top towards the axis)
+ * @property {number} [apertureTilt]  how much further the outer lip has grown than the inner one, 0 to 1
+ * @property {number} [apertureSlope]  slope of the lip seen in profile, −1 to 1 (+ its lower part ahead)
  */
 
 /**
@@ -158,6 +193,28 @@ export function buildShell(p) {
   const perimeter = Math.PI * (3 * (1 + S) - Math.sqrt((3 + S) * (1 + 3 * S)));
   const orn = makeOrnament(p, { a, b, rc, cols, cosPhi, sinPhi, arcU, perimeter });
 
+  // The aperture turned in its plane (twist; the normals of the relief turn with it),
+  // and how far each point of the rim has grown beyond Raup's aperture (tilt, slope)
+  const twist = p.apertureTwist ?? 0;
+  const cw = Math.cos(twist),
+    sw = Math.sin(twist);
+  const apR = new Float64Array(cols),
+    apZ = new Float64Array(cols),
+    ahead = new Float64Array(cols);
+  for (let j = 0; j < cols; j++) {
+    const er = a * cosPhi[j],
+      ez = b * sinPhi[j];
+    apR[j] = rc + er * cw - ez * sw;
+    apZ[j] = er * sw + ez * cw;
+    if (twist) {
+      const nr = orn.nR[j],
+        nz = orn.nZ[j];
+      orn.nR[j] = nr * cw - nz * sw;
+      orn.nZ[j] = nr * sw + nz * cw;
+    }
+    ahead[j] = lipAdvance(apR[j], apZ[j], { a, b, rc }, p);
+  }
+
   const logW = Math.log(W);
   let minX = Infinity,
     minY = Infinity,
@@ -175,11 +232,15 @@ export function buildShell(p) {
     const growth = 0.5 + 0.5 * Math.cos(theta * 3.0);
     const sGrow = i / nTheta; // fraction of growth, 0 at the apex
     for (let j = 0; j < cols; j++) {
-      const delta = orn.active ? a * orn.delta(theta, sGrow, j) : 0;
-      const R = g * (rc + a * cosPhi[j] + delta * orn.nR[j]);
-      const x = R * ct;
-      const z = R * st;
-      const y = g * (-T * rc + b * sinPhi[j] + delta * orn.nZ[j]);
+      // A point of a tilted rim is where its growth spiral is a little further on
+      const adv = ahead[j];
+      const th = theta + adv;
+      const gj = adv ? Math.exp((th / (2 * Math.PI)) * logW) : g;
+      const delta = orn.active ? a * orn.delta(th, sGrow + adv / -thetaMin, j) : 0;
+      const R = gj * (apR[j] + delta * orn.nR[j]);
+      const x = R * (adv ? Math.cos(th) : ct);
+      const z = R * (adv ? Math.sin(th) * hand : st);
+      const y = gj * (-T * rc + apZ[j] + delta * orn.nZ[j]);
       const k = (i * cols + j) * 3;
       positions[k] = x;
       positions[k + 1] = y;

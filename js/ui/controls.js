@@ -7,7 +7,7 @@ import { t, tParam } from '../i18n/i18n.js';
 import { ornPresetKey, ornPresetSel } from './ornament-tab.js';
 import { ORNAMENT_NEEDS } from '../model/ornament.js';
 import { lineMat } from './scene.js';
-import { GEO_PARAMS, RAUP_PARAMS, VIS_PARAMS, state } from './state.js';
+import { APERTURE_PARAMS, GEO_PARAMS, RAUP_PARAMS, VIS_PARAMS, roundAperture, state } from './state.js';
 import { $, f, qsa } from './util.js';
 
 // Provided by main.js through init()
@@ -36,6 +36,12 @@ export function syncPresence() {
   $('spineBoth')
     .closest('.toggle')
     .classList.toggle('absent', !(state.spineN > 0));
+  // The turn of a circular aperture changes nothing: dimmed, and its note says why
+  const twist = controlsByKey.apertureTwist;
+  if (twist && twist.el.classList.contains('idle') !== roundAperture()) {
+    twist.el.classList.toggle('idle', roundAperture());
+    twist.relabel();
+  }
 }
 
 /** Captures the pointer if it is still active (a cancelled touch cannot be captured). */
@@ -183,6 +189,7 @@ export function initControls(ctx) {
   ({ markDirty } = ctx);
   RAUP_PARAMS.forEach((d) => createParam(d, $('raup-params'), { onChange: onShapeChange }));
   GEO_PARAMS.forEach((d) => createParam(d, $('geo-params'), { onChange: onShapeChange }));
+  APERTURE_PARAMS.forEach((d) => createParam(d, $('aperture-params'), { onChange: onShapeChange }));
   VIS_PARAMS.forEach((d) =>
     createParam(d, $('vis-params'), {
       compact: true,

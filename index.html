@@ -108,6 +108,13 @@
         </div>
       </details>
 
+      <details class="drawer" id="apertureDrawer">
+        <summary><span data-i18n="ap.title">Aperture orientation</span></summary>
+        <div class="drawer-body">
+          <p class="note" data-i18n="ap.note">Real apertures are turned and tilted. With the three values at 0 the shell is Raup's.</p>
+          <div id="aperture-params"></div>
+        </div>
+      </details>
 
       <details class="drawer" id="morphoDrawer">
         <summary><span data-i18n="morpho.title">Morphospace W – D</span></summary>
@@ -702,7 +709,7 @@
     </div>
   </dialog>
 
-  <dialog class="info welcome" id="welcome" aria-labelledby="welcomeTitle">
+  <dialog class="info welcome" id="welcome" aria-labelledby="welcomeTitle" tabindex="-1">
     <div class="info-head">
       <h2 id="welcomeTitle" data-i18n="wel.title">How to use this simulation</h2>
       <div class="lang welcome-lang" role="group" data-i18n-title="lang.label">

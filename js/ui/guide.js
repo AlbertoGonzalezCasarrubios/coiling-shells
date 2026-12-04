@@ -354,7 +354,12 @@ function welcomeLoop() {
 }
 
 export function openWelcome() {
-  if (!welcomeDlg.open) welcomeDlg.showModal();
+  if (!welcomeDlg.open) {
+    welcomeDlg.showModal();
+    // The guide itself takes the focus, not its first button (the language), whose
+    // ring would show as soon as it opens
+    welcomeDlg.focus();
+  }
   if (!welcome) buildWelcome();
   welcome.resizeView();
   if (!welcome.running) {
