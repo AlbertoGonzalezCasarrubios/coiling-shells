@@ -143,19 +143,117 @@ ${panel(
 writeFileSync(new URL('validation-bland-altman.svg', IMAGES), svg);
 console.log(`\nW, surface vs venter: ${venter.length} shells with D, S, T, ${venterAll.length} in all`);
 
-// Four axial sections, from scans that may be shared (CC0 or CC BY)
-const pick = ['nautilus-pri70573', 'dactylioceras-pri76785', 'biomphalaria-nhm', 'terebra-risd'];
-const parts = pick
-  .map((id, i) => {
-    const file = new URL(`${id}/section-1.svg`, MESHES);
-    if (!existsSync(file)) return '';
-    const inner = readFileSync(file, 'utf8')
-      .replace(/^<svg[^>]*>/, '')
-      .replace(/<\/svg>\s*$/, '');
-    return `<svg x="${(i % 2) * 460}" y="${Math.floor(i / 2) * 460}" width="460" height="460" viewBox="0 0 460 460">${inner}</svg>`;
-  })
-  .join('\n');
-writeFileSync(
-  new URL('validation-sections.svg', IMAGES),
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 920" width="920" height="920" font-family="sans-serif">\n${parts}\n</svg>\n`,
-);
+// Four axial sections, from scans that may be shared (CC0 or CC BY). Each panel has
+// the proportions of its section, with the apex up, and the three wide shells the same
+// height: two above, one below with the legend beside it, and the tall Terebra in a
+// column of their whole height
+const pick = ['nautilus-pri70573', 'biomphalaria-nhm', 'dactylioceras-pri76785', 'terebra-risd'];
+const quantile = (v, q) => {
+  const s = [...v].sort((a, b) => a - b);
+  return s[Math.min(s.length - 1, Math.max(0, Math.round(q * (s.length - 1))))];
+};
+const sections = pick.map((id) => {
+  const file = new URL(`${id}/section-1.json`, MESHES);
+  if (!existsSync(file)) return null;
+  const d = JSON.parse(readFileSync(file, 'utf8'));
+  const E = d.ellipse;
+  // Apex up: the largest whorl below the apex
+  const up = E.H > 0 ? -1 : 1;
+  const h = d.h.map((v) => up * v);
+  const whorls = [];
+  for (let j = 0; j >= -10; j--) {
+    const f = d.W ** j;
+    whorls.push({ x: E.R * f, y: up * E.H * f, rx: E.A * f, ry: E.B * f });
+  }
+  // The box: the scan (without its farthest points) and the last two whorls of the model,
+  // on the side of the axis the scan is on
+  const big = whorls.slice(0, 2);
+  const x1 = Math.max(quantile(d.r, 0.995), ...big.map((e) => e.x + e.rx)) * 1.03;
+  let y0 = Math.min(quantile(h, 0.003), ...big.map((e) => e.y - e.ry)),
+    y1 = Math.max(quantile(h, 0.997), ...big.map((e) => e.y + e.ry));
+  [y0, y1] = [y0 - 0.03 * (y1 - y0), y1 + 0.03 * (y1 - y0)];
+  const s = specimens.find((x) => x.mesh === id);
+  return { id, d, r: d.r, h, whorls, x1, y0, y1, aspect: x1 / (y1 - y0), taxon: s?.taxon ?? id };
+});
+if (sections.every(Boolean)) {
+  const [nautilus, biomphalaria, dactylioceras, terebra] = sections;
+  const GAP = 40,
+    HEAD = 26,
+    FOOT = 30,
+    M = 22,
+    LEFT_W = 860;
+  // Two panels of one height filling the width, and a third of the same height below
+  const h1 = (LEFT_W - GAP) / (nautilus.aspect + biomphalaria.aspect);
+  const totalH = HEAD + h1 + FOOT + HEAD + h1;
+  const h3 = totalH - HEAD;
+  const row2 = M + HEAD + h1 + FOOT + HEAD;
+  const boxes = [
+    [nautilus, M, M + HEAD, nautilus.aspect * h1, h1],
+    [biomphalaria, M + nautilus.aspect * h1 + GAP, M + HEAD, biomphalaria.aspect * h1, h1],
+    [dactylioceras, M, row2, dactylioceras.aspect * h1, h1],
+    [terebra, M + LEFT_W + GAP, M + HEAD, terebra.aspect * h3, h3],
+  ];
+  const width = M + LEFT_W + GAP + terebra.aspect * h3 + 70;
+  const fmt = (v) => (v < 0 ? `−${f(-v)}` : f(v));
+  const body = boxes.map(([p, ox, oy, w, ph]) => {
+    const k = ph / (p.y1 - p.y0);
+    const X = (x) => ox + x * k,
+      Y = (y) => oy + (p.y1 - y) * k;
+    let dots = '';
+    for (let i = 0; i < p.r.length; i++)
+      if (p.r[i] <= p.x1 && p.h[i] >= p.y0 && p.h[i] <= p.y1) dots += `M${X(p.r[i]).toFixed(1)} ${Y(p.h[i]).toFixed(1)}h0`;
+    const ellipses = p.whorls
+      .filter((e) => (e.rx + e.ry) * k > 3)
+      .map(
+        (e) => `<ellipse cx="${X(e.x).toFixed(1)}" cy="${Y(e.y).toFixed(1)}" rx="${(e.rx * k).toFixed(1)}" ry="${(e.ry * k).toFixed(1)}"/>`,
+      )
+      .join('');
+    const tall = p === terebra;
+    const params = `W ${f(p.d.W)} · D ${fmt(p.d.D)} · T ${f(p.d.T)} · S ${f(p.d.S)}`;
+    return `<g>
+<clipPath id="c-${p.id}"><rect x="${ox.toFixed(1)}" y="${oy.toFixed(1)}" width="${w.toFixed(1)}" height="${ph.toFixed(1)}"/></clipPath>
+<text x="${ox.toFixed(1)}" y="${(oy - 9).toFixed(1)}" font-style="italic" font-size="14" fill="#1f2a30">${p.taxon}</text>
+<line x1="${ox.toFixed(1)}" y1="${oy.toFixed(1)}" x2="${ox.toFixed(1)}" y2="${(oy + ph).toFixed(1)}" stroke="#7a868c" stroke-dasharray="5 4"/>
+<g clip-path="url(#c-${p.id})">
+<path d="${dots}" stroke="#8d969b" stroke-opacity="0.5" stroke-width="2.2" stroke-linecap="round"/>
+<g fill="none" stroke="#b5432f" stroke-width="1.5">${ellipses}</g>
+</g>
+${
+  tall
+    ? `<text font-size="12" fill="#56626a">${params
+        .split(' · ')
+        .map((t, i) => `<tspan x="${(ox + w + 10).toFixed(1)}" y="${(oy + ph - 54 + 18 * i).toFixed(1)}">${t}</tspan>`)
+        .join('')}</text>`
+    : `<text x="${ox.toFixed(1)}" y="${(oy + ph + 19).toFixed(1)}" font-size="12" fill="#56626a">${params}</text>`
+}
+</g>`;
+  });
+  // The legend beside the third panel
+  const lx = M + dactylioceras.aspect * h1 + 28,
+    lw = M + LEFT_W - lx;
+  const item = (i, mark, lines) =>
+    `<g transform="translate(${lx.toFixed(1)} ${(row2 + 24 + [0, 92, 150][i]).toFixed(1)})">${mark}<text x="34" y="4">${lines
+      .map((t, j) => `<tspan x="34" dy="${j ? 16 : 0}">${t}</tspan>`)
+      .join('')}</text></g>`;
+  const legend = [
+    item(0, '<path d="M2 0h0M10 0h0M18 0h0" stroke="#8d969b" stroke-width="3" stroke-linecap="round"/>', [
+      'the scan, each point',
+      'taken along its spiral',
+      'to one half-plane',
+      'through the axis',
+    ]),
+    item(1, '<line x1="0" y1="0" x2="22" y2="0" stroke="#b5432f" stroke-width="1.5"/>', ["whorls of Raup's model", 'fitted to the scan']),
+    item(2, '<line x1="0" y1="0" x2="22" y2="0" stroke="#7a868c" stroke-dasharray="5 4"/>', ['coiling axis']),
+  ];
+  if (lw < 170) throw new Error('No room for the legend of the sections');
+  const H2 = Math.round(M + totalH + FOOT);
+  writeFileSync(
+    new URL('validation-sections.svg', IMAGES),
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${Math.round(width)} ${H2}" width="${Math.round(width)}" height="${H2}" font-family="Inter, Helvetica, Arial, sans-serif">
+<rect width="100%" height="100%" fill="#fff"/>
+${body.join('\n')}
+<g font-size="12" fill="#56626a">${legend.join('')}</g>
+</svg>
+`,
+  );
+}

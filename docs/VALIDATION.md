@@ -41,7 +41,7 @@ The last column is the error of Raup's aperture: the largest distance between th
 - **Cephalopods.** Raup's elliptical aperture reproduces the measured planispiral shells almost exactly: their axial sections differ from it by 2.3 % at most.
 - **Bivalves.** The sections differ by 2–12 %, because their aperture is tilted (φ up to 0.19).
 - **Gastropods.** The sections of four of the five gastropods differ by 15–32 %. In their model the aperture is perpendicular to the spiral and tilted by φ (up to 0.30), so in a tall spire it cuts the axial plane obliquely, while Raup's aperture lies in that plane, with its axes parallel and perpendicular to the coiling axis. This is a known limit of Raup's model, which assumes that the aperture lies in a plane containing the axis (see the *What the model leaves out* section of the Theory pages), rather than an error of the app: the overall form (W and T) is reproduced exactly, the outline of the aperture only approximately.
-- **An aperture turned in its plane.** The app can turn Raup's ellipse in its own plane (*Aperture orientation*, the turn α; optional, 0 in Raup's model). With the best turn for each specimen, searched every half degree, the sections of the gastropods differ by 2–21 % instead of 4–32 % (*Brachysphingus* 6 % instead of 23 %), and those of the bivalves by 2–3.4 % instead of 2–12 %; on average the distance is about halved. The best turns are 9–43° (modulo the swap of the two axes); the cephalopods (φ = 0) need none. What remains, 19–21 % for *Acteon* and *Biplica*, is an outline that is not an ellipse. `tests/validation.test.mjs` checks this. The tilt and the slope of the lip, the other two settings of that panel, change only the rim of the aperture, not the surface, so they do not change a section.
+- **An aperture turned in its plane.** The app can turn Raup's ellipse in its own plane (*Aperture orientation*, the turn α; optional, 0 in Raup's model). With the best turn for each specimen, searched every half degree, the sections of the gastropods differ by 2–21 % instead of 4–32 % (*Brachysphingus* 6 % instead of 23 %), and those of the bivalves by 2–3.4 % instead of 2–12 %; on average the distance is about halved. The best turns are 9–43° (modulo the swap of the two axes); the cephalopods (φ = 0) need none. What remains, 19–21 % for *Acteon* and *Biplica*, is an outline that is not an ellipse. `tests/validation.test.mjs` checks this. The two inclinations of that panel, Γ and Δ (Noshita et al. 2012), also change the section, but they are not fitted here: these specimens were measured with the tilt of Contreras-Figueroa and Aragón's model, which has no exact counterpart in Γ and Δ.
 
 ## 3. Shells measured in 3D
 
@@ -101,7 +101,7 @@ Twenty-one 3D models from museum and teaching collections, published on Sketchfa
 
 ![Axial sections of four scanned shells with the whorls of Raup's model fitted to them](images/validation-sections.svg)
 
-*Axial sections of four scans (grey: every point of the scan taken to one half-plane; red: the fitted whorls of Raup's model). From top left: Nautilus pompilius PRI 70573 (CC0), Dactylioceras commune PRI 76785 (CC0), Biomphalaria pfeifferi NHM (CC BY, NHM Imaging), Terebra RISD Nature Lab (CC BY).*
+*Axial sections of four scans (grey: every point of the scan taken along its spiral to one half-plane through the axis; red: the fitted whorls of Raup's model; dashed: the coiling axis), each with the apex up and the three wide shells at the same height. Top: Nautilus pompilius PRI 70573 (CC0) and Biomphalaria pfeifferi NHM (CC BY, NHM Imaging); below: Dactylioceras commune PRI 76785 (CC0); right: Terebra RISD Nature Lab (CC BY).*
 
 ![Bland–Altman plots of the measurements](images/validation-bland-altman.svg)
 
@@ -274,7 +274,7 @@ What these checks do not show, to be stated wherever the validation is cited.
 
 **The shape model.**
 
-- Raup's model is a description of form, not of growth: an ellipse of fixed shape swept along a logarithmic spiral, with the aperture in a plane through the axis. Real apertures are tilted (Section 2) and many are not ellipses (siphonal canals, notches, the slit of cones and cowries, flared lips: [ROADMAP.md](ROADMAP.md)); the parameters of real shells also change during growth, which the model does not allow.
+- Raup's model is a description of form, not of growth: an ellipse of fixed shape swept along a logarithmic spiral, with the aperture in a plane through the axis. Real apertures are tilted (Section 2): the app can turn and incline the ellipse with the angles measured by Noshita et al. (2012), but the measurements of Sections 2 and 3 use Raup's aperture, and the presets take the inclinations of their species without refitting W, D, T and S. Many apertures are not ellipses (siphonal canals, notches, the slit of cones and cowries, flared lips: [ROADMAP.md](ROADMAP.md)); the parameters of real shells also change during growth, which the model does not allow.
 - Section 1 shows that the app computes Raup's model correctly; it says nothing about how well the model describes real shells, which is what Sections 2 and 3 address.
 
 **The comparison with published measurements (Section 2).**

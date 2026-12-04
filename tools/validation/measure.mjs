@@ -1,7 +1,8 @@
 // Measures Raup's parameters on the 3D models of real shells downloaded by
 // download.mjs, and compares each shell with the one Raup's model builds from
 // them. Writes tools/validation/results.json and, for each shell, a drawing of
-// its axial section with the fitted whorls (other/mallas/<id>/section-*.svg).
+// its axial section with the fitted whorls (other/mallas/<id>/section-*.svg, and the
+// data of the figure in section-*.json, for report.mjs).
 //
 //   node tools/validation/measure.mjs            every mesh in other/mallas/
 //   node tools/validation/measure.mjs <id> ...   only these
@@ -222,6 +223,18 @@ function measurePiece(mesh, label, seed, cut) {
   const cmp = compareWithModel({ points, normals }, fit, turns, size);
   report.distances = { scanToModel: cmp.scanToModel, modelToScan: cmp.modelToScan, hausdorff: cmp.hausdorff };
   report.svg = sectionSvg(fit, label);
+  // The section and the fitted ellipse, for the figure of report.mjs
+  const { r, h } = fit.section;
+  const round = (v) => Number(v.toPrecision(4));
+  report.sectionData = {
+    W: fit.W,
+    D: fit.D,
+    T: fit.T,
+    S: fit.S,
+    ellipse: Object.fromEntries(['R', 'H', 'A', 'B'].map((k) => [k, fit.ellipse[k]])),
+    r: Array.from(r, round),
+    h: Array.from(h, round),
+  };
   return report;
 }
 
@@ -268,7 +281,9 @@ for (const m of meshes) {
     try {
       const rep = measurePiece(subMesh(mesh, part.keep), label, 11 + i, m.cut);
       writeFileSync(new URL(`section-${i + 1}.svg`, dir), rep.svg);
+      writeFileSync(new URL(`section-${i + 1}.json`, dir), JSON.stringify(rep.sectionData));
       delete rep.svg;
+      delete rep.sectionData;
       results.push({ ...base, piece: part.label || null, droppedPieces: dropped, ...rep });
       console.log(
         `✓ ${m.id}${part.label ? ` ${part.label}` : ''}: W ${rep.W.toFixed(3)} [${rep.ci95.W.map((v) => v.toFixed(2)).join('–')}]  D ${rep.D.toFixed(3)}  T ${rep.T.toFixed(2)}  S ${rep.S.toFixed(2)}  hand ${rep.hand}  inliers ${rep.inliers.toFixed(2)}  scan→model RMS ${(100 * rep.distances.scanToModel.rms).toFixed(1)} %${rep.venterW ? `  W(venter) ${rep.venterW.W.toFixed(3)}` : ''}${rep.onlyW ? '  (only W)' : ''}${rep.determined ? '' : '  NOT DETERMINED'}  ${((Date.now() - t0) / 1000).toFixed(0)} s`,
