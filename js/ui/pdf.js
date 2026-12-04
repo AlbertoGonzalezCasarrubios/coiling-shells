@@ -128,10 +128,11 @@ export async function exportPDF(app) {
     drawMorphoOn,
     drawProfileOn,
     fileStem,
-    generalTeX,
-    liveTeX,
+    formulaParts,
     renderPlate,
     renderPlateSubset,
+    renderLinesPlate,
+    gridWanted,
     shellName,
     writeHashNow,
   } = app;
@@ -237,8 +238,8 @@ export async function exportPDF(app) {
       [`N · ${tParam('turns').name}`, f(state.turns, 2)],
       [t('geo.hand'), t(state.hand > 0 ? 'geo.dextral' : 'geo.sinistral')],
       [t('geo.mirror'), t(state.mirror ? 'ex.yes' : 'ex.no')],
-      ...(state.apertureTwist || state.apertureTilt || state.apertureSlope
-        ? [[`${t('ap.title')} (α, ψ, λ)`, [state.apertureTwist, state.apertureTilt, state.apertureSlope].map((v) => f(v, 2)).join(', ')]]
+      ...(state.apertureTwist || state.apertureGamma || state.apertureDelta
+        ? [[`${t('ap.title')} (α, Γ, Δ)`, [state.apertureTwist, state.apertureGamma, state.apertureDelta].map((v) => f(v, 2)).join(', ')]]
         : []),
       ...ornamentRows(state),
     ],
@@ -276,6 +277,27 @@ export async function exportPDF(app) {
   const lines = doc.splitTextToSize(url, W);
   doc.textWithLink(lines[0] + (lines.length > 1 ? '...' : ''), M, y + 4.5, { url });
   footer();
+
+  // The grid of the model (optional): the same views with lines only
+  if (gridWanted()) {
+    doc.addPage();
+    header();
+    doc
+      .setFont('helvetica', 'bold')
+      .setFontSize(17)
+      .setTextColor(...dark);
+    doc.text(t('ex.pdf.grid'), M, 24);
+    doc
+      .setFont('helvetica', 'normal')
+      .setFontSize(9)
+      .setTextColor(...muted);
+    const note = doc.splitTextToSize(pdfSafe(t('ex.pdf.grid.note')), W);
+    doc.text(note, M, 31);
+    const grid = renderLinesPlate({ tile: 560, background: imgBg, labels: true });
+    const gy = 31 + note.length * 4 + 4;
+    doc.addImage(grid.toDataURL('image/jpeg', 0.92), 'JPEG', M, gy, W, (W * grid.height) / grid.width);
+    footer();
+  }
 
   // Page 2: pigmentation (if a pattern is shown)
   if (colourShown()) {
@@ -460,50 +482,90 @@ export async function exportPDF(app) {
       const blocks = [[t('ex.pdf.eq.raup'), 'raup', t('ex.pdf.eq.noteRaup')]];
       if (colourShown()) blocks.push([t('ex.pdf.eq.mein'), 'meinhardt', t('eq.mein.note')]);
       const EX_MM = 1.7;
+      // The bar beside the part being written (its top on the current page), drawn
+      // up to y when the part ends or the page does
+      let barTop = null;
+      const drawBar = (bottom) => {
+        if (barTop === null) return;
+        doc.setFillColor(...accent);
+        doc.rect(M, barTop, 0.7, Math.max(0, bottom - barTop), 'F');
+      };
       const newPageIfNeeded = (h) => {
         if (y + h <= 278) return;
+        drawBar(y - 1);
         footer();
         doc.addPage();
         header();
         y = 22;
+        if (barTop !== null) barTop = y - 3;
       };
-      for (const [title, view, note] of blocks) {
-        newPageIfNeeded(20);
-        heading(title, y);
-        y += 6;
-        for (const [sub, tex] of [
-          [t('eq.general'), generalTeX(view)],
-          [t('eq.live'), liveTeX(view)],
-        ]) {
-          newPageIfNeeded(14);
+      /** The displays of a TeX block, one image each, indented past the bar. */
+      const writeTeX = async (tex, ink) => {
+        for (const piece of displayPieces(tex)) {
+          const img = await texToImage(MJ, piece, EX_MM * 12, ink);
+          let w = img.wEx * EX_MM,
+            h = img.hEx * EX_MM;
+          if (w > W - 8) {
+            h *= (W - 8) / w;
+            w = W - 8;
+          }
+          newPageIfNeeded(h + 2);
+          doc.addImage(img.url, 'PNG', M + 6, y, w, h);
+          y += h + 3.5;
+        }
+      };
+      for (const [i, [title, view, note]] of blocks.entries()) {
+        // Shape and pigmentation, each on a page of its own
+        if (i > 0) {
+          footer();
+          doc.addPage();
+          header();
           doc
             .setFont('helvetica', 'bold')
-            .setFontSize(9)
+            .setFontSize(17)
             .setTextColor(...dark);
-          doc.text(sub, M, y);
-          y += 3;
-          for (const piece of displayPieces(tex)) {
-            const img = await texToImage(MJ, piece, EX_MM * 12, pal['--text']);
-            let w = img.wEx * EX_MM,
-              h = img.hEx * EX_MM;
-            if (w > W - 6) {
-              h *= (W - 6) / w;
-              w = W - 6;
-            }
-            newPageIfNeeded(h + 2);
-            doc.addImage(img.url, 'PNG', M + 4, y, w, h);
-            y += h + 2.5;
+          doc.text(t('ex.pdf.eq'), M, 24);
+          y = 34;
+        }
+        heading(title, y);
+        y += 9;
+        // One part of the model after another (Raup, mirror valve, aperture, ornament…),
+        // each with its name and a bar beside its general form and its current values
+        for (const part of formulaParts(view)) {
+          newPageIfNeeded(18);
+          barTop = y - 3;
+          doc
+            .setFont('helvetica', 'bold')
+            .setFontSize(8.5)
+            .setTextColor(...accent);
+          doc.text(t(`eq.part.${part.key}`).toUpperCase(), M + 3, y);
+          y += 5;
+          for (const [sub, tex, ink] of [
+            [t('eq.general'), part.general, pal['--text']],
+            [t('eq.live'), part.live, pal['--accent']],
+          ]) {
+            newPageIfNeeded(10);
+            y += 1.5;
+            doc
+              .setFont('helvetica', 'normal')
+              .setFontSize(7.5)
+              .setTextColor(...muted);
+            doc.text(sub, M + 3, y);
+            y += 3.5;
+            await writeTeX(tex, ink);
           }
-          y += 3;
+          drawBar(y - 1);
+          barTop = null;
+          y += 8;
         }
         doc
           .setFont('helvetica', 'normal')
           .setFontSize(8)
           .setTextColor(...muted);
         const lines = doc.splitTextToSize(pdfSafe(note), W);
-        newPageIfNeeded(lines.length * 3.6);
+        newPageIfNeeded(lines.length * 3.8);
         doc.text(lines, M, y);
-        y += lines.length * 3.6 + 9;
+        y += lines.length * 3.8;
       }
     }
     footer();

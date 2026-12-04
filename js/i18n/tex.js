@@ -19,9 +19,23 @@ export const DEFS_TEX = String.raw`\[
 
 export const MIRROR_TEX = String.raw`\[ \mathbf{P}'(\theta,\varphi) = \operatorname{diag}(1,\,-1,\,1)\;\mathbf{P}(\theta,\varphi) \]`;
 
-// The aperture turned in its plane by α, and its rim tilted (ψ) and sloped (λ): each point
-// of the margin taken a little further along its own growth spiral (raup.js)
-export const APERTURE_TEX = String.raw`\[ \begin{pmatrix} r \\ z \end{pmatrix} = \begin{pmatrix} r_c \\ -T r_c \end{pmatrix} + \begin{pmatrix} \cos\alpha & -\sin\alpha \\ \sin\alpha & \cos\alpha \end{pmatrix} \begin{pmatrix} a\cos\varphi \\ b\sin\varphi \end{pmatrix}, \qquad \theta \;\to\; \theta + \frac{\pi}{2}\left(\psi\,\frac{r - r_c + a}{2a} - \frac{\lambda}{2}\,\frac{z + T r_c}{b}\right) \]`;
+// The aperture turned in its plane by α and inclined by Γ and Δ (Noshita et al. 2012):
+// each point gets a part η along the growth, which turns with the spiral (raup.js)
+export const APERTURE_TEX = String.raw`\[
+  \mathbf{P}(\theta,\varphi) = W^{\theta/2\pi}
+  \begin{pmatrix}
+    \rho\cos\theta - \eta\sin\theta \\
+    \varepsilon\,(\rho\sin\theta + \eta\cos\theta) \\
+    -T\,r_c + \zeta
+  \end{pmatrix}
+\]
+\[
+  \begin{pmatrix} e_r \\ e_z \end{pmatrix} =
+  \begin{pmatrix} \cos\alpha & -\sin\alpha \\ \sin\alpha & \cos\alpha \end{pmatrix}
+  \begin{pmatrix} a\cos\varphi \\ b\sin\varphi \end{pmatrix},\qquad
+  \begin{pmatrix} \rho \\ \eta \\ \zeta \end{pmatrix} =
+  \begin{pmatrix} r_c + e_r\cos\Gamma - e_z\sin\Gamma\sin\Delta \\ e_r\sin\Gamma + e_z\cos\Gamma\sin\Delta \\ e_z\cos\Delta \end{pmatrix}
+\]`;
 
 export const ORN_REFS = `
   <ul class="refs-list">
@@ -38,6 +52,7 @@ export const REFS = `
     <li>Raup, D. M. (1962). Computer as aid in describing form in gastropod shells. <i>Science</i> 138, 150–152.</li>
     <li>Raup, D. M. &amp; Michelson, A. (1965). Theoretical morphology of the coiled shell. <i>Science</i> 147, 1294–1295.</li>
     <li>Raup, D. M. (1966). Geometric analysis of shell coiling: general problems. <i>J. Paleontology</i> 40, 1178–1190.</li>
+    <li>Noshita, K., Asami, T. &amp; Ubukata, T. (2012). Functional constraints on coiling geometry and aperture inclination in gastropods. <i>Paleobiology</i> 38, 322–334.</li>
     <li>Contreras-Figueroa, G. &amp; Aragón, J. L. (2023). A mathematical model for mollusc shells based on parametric surfaces and the construction of theoretical morphospaces. <i>Diversity</i> 15, 431.</li>
   </ul>`;
 

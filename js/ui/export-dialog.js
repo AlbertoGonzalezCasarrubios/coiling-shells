@@ -9,10 +9,26 @@ import { FIXED_SIZES, MAX_SIDE, encodeTIFF, fitFrame, plateLayout, slugify } fro
 import { t, tPreset } from '../i18n/i18n.js';
 import { hasOrnament } from '../model/ornament.js';
 import { PRESETS } from '../model/presets.js';
-import { generalTeX, liveTeX } from './formulas.js';
+import { formulaParts } from './formulas.js';
 import { drawMorphoOn } from './morphospace-chart.js';
 import { exportPDF as makePDF } from './pdf.js';
-import { axis, axisMat, camera, ground, lineMat, renderer, scene, shellGroup, solid, solidMat, sun, viewport } from './scene.js';
+import {
+  axis,
+  axisMat,
+  camera,
+  ground,
+  inner,
+  lineMat,
+  lines,
+  occluder,
+  renderer,
+  scene,
+  shellGroup,
+  solid,
+  solidMat,
+  sun,
+  viewport,
+} from './scene.js';
 import { pickOrnament, pickShape, state, writeHashNow } from './state.js';
 import { $, f, formatW, luminance, qsa } from './util.js';
 
@@ -409,6 +425,24 @@ async function exportGLB() {
   downloadBlob(data, 'model/gltf-binary', `${fileStem()}.glb`);
 }
 
+/**
+ * The six views with the grid of lines only (spiral lines and growth lines), for the
+ * PDF next to the solid shell; hidden lines are removed if they are in the 3D view.
+ */
+function renderLinesPlate(opts) {
+  const prev = [solid.visible, inner.visible, lines.visible, occluder.visible];
+  solid.visible = inner.visible = false;
+  lines.visible = true;
+  occluder.visible = $('hideHidden').checked;
+  try {
+    return renderPlate(opts);
+  } finally {
+    [solid.visible, inner.visible, lines.visible, occluder.visible] = prev;
+  }
+}
+/** The grid can be added: the shell is not shown as lines already, and it has lines to draw. */
+const gridAvailable = () => state.mode !== 'lines' && live.lastBuild().lineIndices.length > 0;
+
 let pdfContext;
 export const exportPDF = () => makePDF(pdfContext());
 
@@ -430,6 +464,7 @@ export function openExport() {
   // By default the axis is exported if it is visible in the 3D view
   $('exAxis').checked = $('showAxis').checked;
   $('exLinesNote').hidden = state.mode !== 'lines';
+  $('exGrid').disabled = !gridAvailable();
   $('exPatternCard').classList.toggle('disabled', !(pattern.on && live.patternValues()));
   $('exPattern').disabled = !(pattern.on && live.patternValues());
   $('exPatternNone').hidden = pattern.on && !!live.patternValues();
@@ -478,10 +513,11 @@ export function initExport(ctx) {
     drawMorphoOn,
     drawProfileOn,
     fileStem,
-    generalTeX,
-    liveTeX,
+    formulaParts,
     renderPlate,
     renderPlateSubset,
+    renderLinesPlate,
+    gridWanted: () => $('exGrid').checked && gridAvailable(),
     shellName,
     writeHashNow,
   });

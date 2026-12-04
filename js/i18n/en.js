@@ -9,7 +9,7 @@ export default {
   'geo.title': 'Geometry',
   'ap.title': 'Aperture orientation',
   'ap.note':
-    'Real apertures are turned and tilted (Contreras-Figueroa & Aragón 2023). The turn changes the whorl itself; the tilt and the slope only the edge of the aperture. With the three values at 0 the shell is Raup’s.',
+    'Real apertures are turned and inclined, with angles measured on 390 shells by Noshita, Asami & Ubukata (2012); the gastropod presets use theirs. With the three values at 0 the shell is Raup’s.',
   'geo.hand': 'Coiling',
   'geo.dextral': 'Dextral',
   'geo.sinistral': 'Sinistral',
@@ -71,6 +71,10 @@ export default {
   'ex.pdf.desc':
     'An A4 sheet with the plate of standard views, the parameter values and ornament and the position of the shell in the morphospace, plus a link that reopens this exact shell. If a pattern is applied and the shell is not drawn with lines only, another page adds the space–time record, the activator and inhibitor along the margin and the constants of the model.',
   'ex.eq': 'Include the model equations, in general form and with the current values',
+  'ex.grid': 'Add a page with the six views as a grid of lines only (not in lines mode, where they already are)',
+  'ex.pdf.grid': 'Grid of the model',
+  'ex.pdf.grid.note':
+    'The lines along the spiral (constant φ) follow one point of the aperture as the shell grows; the lines around the tube (constant θ) are successive positions of the aperture, like growth lines.',
   'ex.pdf.axis.x': 'Position along the aperture margin (x)',
   'ex.pdf.axis.t': 'Time: growth from the apex to the aperture',
   'ex.pdf.apex': 'apex',
@@ -402,6 +406,14 @@ export default {
   'tb.axes.hint': 'Show or hide the x, y, z axes gizmo',
   'eq.title': 'Model equation',
   'eq.general': 'General form',
+  // Parts of the equations (formulas.js formulaParts), in the panel and the PDF
+  'eq.part.raup': 'Raup’s model',
+  'eq.part.mirror': 'Mirror valve',
+  'eq.part.aperture': 'Aperture orientation',
+  'eq.part.ornament': 'Ornament',
+  'eq.part.reaction': 'Reaction–diffusion',
+  'eq.part.sources': 'Sources along the margin',
+  'eq.part.gradient': 'Gradient along the margin',
   'eq.live': 'With current values',
   'eq.close': 'Close',
   'eq.chirality': String.raw`\(\varepsilon = -1\) dextral, \(\varepsilon = +1\) sinistral`,
@@ -435,8 +447,11 @@ export default {
     turns: { name: 'Number of whorls', desc: 'Revolutions from apex to aperture' },
     apertureTwist: { name: 'Turn', desc: 'The aperture turned in its own plane (radians, + its top towards the axis)' },
     apertureTwistRound: { name: 'Turn', desc: 'No effect while S = 1: a turned circle is the same circle. Change S to see it' },
-    apertureTilt: { name: 'Tilt', desc: 'How much further the outer lip has grown than the inner one' },
-    apertureSlope: { name: 'Lip slope', desc: 'Seen from the side: + the base of the lip ahead of its top' },
+    apertureGamma: {
+      name: 'Horizontal inclination',
+      desc: 'Angle with the radius of the shell (radians); below 0 the aperture faces outwards',
+    },
+    apertureDelta: { name: 'Vertical inclination', desc: 'Angle with the coiling axis (radians); above 0 the aperture faces the base' },
     spiralLines: { name: 'Spiral lines' },
     ringsPerTurn: { name: 'Growth lines per whorl' },
     lineWidth: { name: 'Line width (px)' },

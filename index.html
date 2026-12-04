@@ -453,15 +453,12 @@
               </button>
             </div>
             <div class="formula-body">
-              <div class="formula-col">
+              <div class="eq-heads">
                 <h3 data-i18n="eq.general">General form</h3>
-                <div id="formulaGeneral" class="math"></div>
-                <p class="note" id="eqNote" data-i18n="eq.chirality"></p>
-              </div>
-              <div class="formula-col live">
                 <h3 data-i18n="eq.live">With current values</h3>
-                <div id="formulaLive" class="math" aria-live="polite"></div>
               </div>
+              <div id="formulaRows"></div>
+              <p class="note" id="eqNote" data-i18n="eq.chirality"></p>
             </div>
           </section>
         </div>
@@ -630,6 +627,7 @@
             <option value="page" data-i18n="ex.pdf.bg.page">Whole sheet in the current colour</option>
           </select>
         </label>
+        <label class="toggle"><input type="checkbox" id="exGrid" /><span data-i18n="ex.grid">Add the six views with the grid of lines only</span></label>
         <label class="toggle"><input type="checkbox" id="exEq" checked /><span data-i18n="ex.eq">Include the model equations</span></label>
         <button type="button" class="btn primary" id="exPdf" data-i18n="ex.pdf.btn">Download PDF</button>
       </section>

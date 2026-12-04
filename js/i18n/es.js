@@ -9,7 +9,7 @@ export default {
   'geo.title': 'Geometría',
   'ap.title': 'Orientación de la apertura',
   'ap.note':
-    'Las aperturas reales están giradas e inclinadas (Contreras-Figueroa y Aragón 2023). El giro cambia la propia vuelta; la inclinación y la pendiente, solo el borde de la apertura. Con los tres valores a 0 la concha es la de Raup.',
+    'Las aperturas reales están giradas e inclinadas, con ángulos medidos en 390 conchas por Noshita, Asami y Ubukata (2012); los presets de gasterópodos usan los suyos. Con los tres valores a 0 la concha es la de Raup.',
   'geo.hand': 'Sentido',
   'geo.dextral': 'Dextral',
   'geo.sinistral': 'Sinistral',
@@ -71,6 +71,10 @@ export default {
   'ex.pdf.desc':
     'Una hoja A4 con la lámina de vistas estándar, los valores de los parámetros y de la ornamentación y la posición de la concha en el morfoespacio, además de un enlace que vuelve a abrir exactamente esta concha. Si hay un patrón aplicado y la concha no está dibujada solo con líneas, otra página añade el registro espacio-tiempo, el activador y el inhibidor a lo largo del borde y las constantes del modelo.',
   'ex.eq': 'Incluir las ecuaciones del modelo, en forma general y con los valores actuales',
+  'ex.grid': 'Añadir una página con las seis vistas solo con la rejilla de líneas (no en el modo de líneas, donde ya lo están)',
+  'ex.pdf.grid': 'Rejilla del modelo',
+  'ex.pdf.grid.note':
+    'Las líneas a lo largo de la espiral (φ constante) siguen un mismo punto de la apertura mientras la concha crece; las que rodean el tubo (θ constante) son posiciones sucesivas de la apertura, como las líneas de crecimiento.',
   'ex.pdf.axis.x': 'Posición a lo largo del borde de la apertura (x)',
   'ex.pdf.axis.t': 'Tiempo: crecimiento del ápice a la apertura',
   'ex.pdf.apex': 'ápice',
@@ -406,6 +410,14 @@ export default {
   'tb.axes.hint': 'Mostrar u ocultar el indicador de ejes x, y, z',
   'eq.title': 'Ecuación del modelo',
   'eq.general': 'Forma general',
+  // Apartados de las ecuaciones (formulas.js formulaParts), en el panel y en el PDF
+  'eq.part.raup': 'Modelo de Raup',
+  'eq.part.mirror': 'Valva especular',
+  'eq.part.aperture': 'Orientación de la apertura',
+  'eq.part.ornament': 'Ornamento',
+  'eq.part.reaction': 'Reacción–difusión',
+  'eq.part.sources': 'Fuentes a lo largo del borde',
+  'eq.part.gradient': 'Gradiente a lo largo del borde',
   'eq.live': 'Con los valores actuales',
   'eq.close': 'Cerrar',
   'eq.chirality': String.raw`\(\varepsilon = -1\) dextral, \(\varepsilon = +1\) sinistral`,
@@ -439,8 +451,11 @@ export default {
     turns: { name: 'Número de vueltas', desc: 'Revoluciones desde el ápice hasta la apertura' },
     apertureTwist: { name: 'Giro', desc: 'La apertura girada en su propio plano (radianes, + su parte alta hacia el eje)' },
     apertureTwistRound: { name: 'Giro', desc: 'Sin efecto mientras S = 1: un círculo girado es el mismo círculo. Cambia S para verlo' },
-    apertureTilt: { name: 'Inclinación', desc: 'Cuánto más ha crecido el labio externo que el interno' },
-    apertureSlope: { name: 'Pendiente del labio', desc: 'Vista de lado: + la base del labio por delante de su parte alta' },
+    apertureGamma: {
+      name: 'Inclinación horizontal',
+      desc: 'Ángulo con el radio de la concha (radianes); por debajo de 0, la apertura mira hacia fuera',
+    },
+    apertureDelta: { name: 'Inclinación vertical', desc: 'Ángulo con el eje (radianes); por encima de 0, la apertura mira hacia la base' },
     spiralLines: { name: 'Líneas espirales' },
     ringsPerTurn: { name: 'Líneas de crecimiento / vuelta' },
     lineWidth: { name: 'Grosor de línea (px)' },
