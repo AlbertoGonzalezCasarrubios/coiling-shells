@@ -31,11 +31,11 @@ After closing the guide, the app shows a garden snail drawn with lines, ready to
 
 **Challenge: match the shell**, just below it, is a game for learning what each parameter does. It shows a target shell, a real one with its name hidden or a variant of it, next to your own, both in 3D and turning together, and you change yours until they look alike. *Check* gives the likeness as a percentage and a hint on what to change; passing a level reveals the name. The eight levels come in three blocks and get harder step by step. *Shape*: W; W and T; W, D and T; and the whole shape, with targets further from the real shells and hints that say what to look at but not which way. *Ornament*: the relief of an ornamented shell; then its shape and relief together. *Colour*: the pattern of a given shape, choosing its kind, its settings and its two colours; and finally everything at once, shape, relief and colour. The score needed rises from 85 % to 90 %; when a level judges several things, the likeness is that of the one furthest off, so none can be skipped. The likeness compares the outlines of both shells seen from the front, the side and above, centred and scaled to the same size and slightly blurred, so that shells that look alike score high; in the relief levels, where relief barely changes the outline, it compares the relief itself, and in the colour levels the settings and colours that draw the pattern. Following the hints always passes a level, and your own shell is untouched by the game. The browser remembers the highest level passed. *Start again from level 1* forgets that progress at any time, and the button in the corner of each block plays that block again from its first level.
 
-![The challenge in the first colour level: the target, a Turritella with pink and purple flame stripes, above and the player's shell with orange stripes below; the levels in three boxes, one per block, the pattern sliders and the pigment colours in boxes of their own, a likeness of 81 % and the hint to make the pigment darker](docs/images/challenge.png)
+![The challenge in the first colour level: the target, a planispiral shell with dark flame stripes on yellow, above and the player's shell with orange flame stripes below; the levels in three boxes, one per block, the kinds of pattern and their sliders, a likeness of 70 % and the hint to make the background darker](docs/images/challenge.png)
 
 ## What it is for
 
-- **Exploring Raup's model:** change W, D, T and S and the shell rebuilds instantly, with the equation shown both in general form and with the current values.
+- **Exploring Raup's model:** change W, D, T and S and the shell rebuilds instantly, with the equations, grouped by the parts of the model, shown both in general form and with the current values.
 - **Exploring the morphospace:** place the shell in Raup's morphospace and see which regions real shells occupy and which stay empty.
 - **Adding ornament:** ribs, cords, nodules, a keel and spines, on any shape or starting from ornamented real shells, with a mechanical model that explains the number of cords.
 - **Growing a pigmentation pattern:** apply one of Meinhardt's models to the shell and watch the activator and the inhibitor (or substrate) that produce it.
@@ -63,7 +63,7 @@ r_c = (1 + D)/2,   a = (1 − D)/2,   b = S·a,   θ ∈ [−2πN, 0],   φ ∈ 
 | **T** | Translation rate along the axis | T = 0 gives planispiral shells (nautilus, ammonites); high values give tall spires |
 | **S** | Shape of the aperture | Ratio between its axial and radial semi-axes |
 
-The number of whorls N and the coiling direction (dextral, ε = −1, or sinistral, ε = +1) complete the shell. Optionally, the aperture can be turned in its own plane (α) and inclined out of the plane through the axis (Γ and Δ, the inclinations measured on 390 shells by Noshita, Asami & Ubukata 2012), as in real shells, where it is rarely in a plane through the axis; with the three at 0 the shell is Raup's, and the gastropod presets take the inclinations measured on their species or genus. A mirror valve turns a single valve into an equivalve bivalve. Presets cover real forms: garden snail, *Turritella*, *Trochus*, *Planorbis*, *Physa*, *Peringia*, *Nautilus*, an evolute ammonite and a clam. The shell can be drawn with lines, as a solid or both, seen from the six standard views of malacology, and animated as it grows. The viewer can keep the coiling axis vertical, lay it horizontal so planispiral shells are seen face-on, or let you turn the shell freely.
+The number of whorls N and the coiling direction (dextral, ε = −1, or sinistral, ε = +1) complete the shell. Optionally, the aperture can be turned in its own plane (α) and inclined out of the plane through the axis (Γ and Δ, the inclinations measured on 390 shells by Noshita, Asami & Ubukata 2012), as in real shells, where it is rarely in a plane through the axis; with the three at 0 the shell is Raup's, and the gastropod presets take the inclinations measured on their species or genus. The sliders stop where the surface would fold over itself or whorls that touch would come apart. A mirror valve turns a single valve into an equivalve bivalve. Presets cover real forms: garden snail, *Turritella*, *Trochus*, *Planorbis*, *Physa*, *Peringia*, *Nautilus*, an evolute ammonite and a clam. The shell can be drawn with lines, as a solid or both, seen from the six standard views of malacology, and animated as it grows. The viewer can keep the coiling axis vertical, lay it horizontal so planispiral shells are seen face-on, or let you turn the shell freely.
 
 ### Ornament: ribs, cords and spines
 
@@ -80,7 +80,7 @@ P*(θ, φ) = P(θ, φ) + W^(θ/2π) · a · δ(θ, φ) · n(φ)
 - A **keel** K is a single strong cord, and **spines** Σ are cones in one row or in several, a band of spines or a whole spiny valve.
 - f(s) lets the relief **fade or appear** as the shell grows.
 
-![Four ornamented shells generated by the app: a ribbed ammonite (Dactylioceras), a moon snail with spiral cords and the spots of the Naticarius pattern, an ammonite with ribs and spines drawn with lines, and a pair of bivalve valves with a reticulate relief of radial and concentric ribs and spiny nodules where they cross](docs/images/ornament.png)
+![Four ornamented shells generated by the app: a ribbed ammonite (Dactylioceras), a garden snail with spiral cords and the spots of the Naticarius pattern, an ammonite with ribs and spines drawn with lines, and the spiny venus Pitar lupanaria with concentric ribs and a row of long spines](docs/images/ornament.png)
 
 The examples load the shape and the relief of real shells: *Epitonium clathrus*, *Turritella*, *Calliostoma*, *Cancellaria*, *Cerithium*, the sun shell *Astraea*, a ribbed (*Dactylioceras*) and a spiny ammonite, a cockle and the spiny venus *Pitar lupanaria*, a bivalve with a row of long spines along its posterior margin. Shells whose form Raup's model cannot draw, such as *Murex* with its long siphonal canal, are left out. With ornament, the line drawing follows the relief, like a scientific illustration: growth lines on the crests of the ribs, spiral lines on the crests of the cords, and each spine outlined as a cone. The relief also appears in the equation, the PDF sheet and the 3D files. In the tab, ribs, cords, spines, keel and change with growth are folded sections of equal rank; when an example is loaded, the ones that shell has open by themselves.
 
@@ -90,7 +90,7 @@ This part is **descriptive**, like Raup's model (Fowler, Meinhardt & Prusinkiewi
 P(n) / P_c = ½ · [ (n/n*)² + (n*/n)² ],    n* = Λ^(1/4) / 2π,    Λ = k·L₀⁴ / B
 ```
 
-so the first wave to appear, and the number of cords, is set by the ratio between the stiffness of the attachment k and the bending stiffness of the mantle edge B. An interactive panel draws this curve and grows the predicted cords on the shell. The *About* window explains both models, and how ribs and spines arise in the same mechanical view (Moulton et al., 2015; Chirat et al., 2013).
+so the first wave to appear, and the number of cords, is set by the ratio between the stiffness of the attachment k and the bending stiffness of the mantle edge B. An interactive panel draws this curve and grows the predicted cords on the shell. The *Theory* pages explain both models, and how ribs and spines arise in the same mechanical view (Moulton et al., 2015; Chirat et al., 2013).
 
 ### Morphospace
 
@@ -133,24 +133,26 @@ The **Export…** button at the bottom of the sidebar opens a dialog with every 
 |---|---|---|
 | Current view | PNG, JPG, TIFF | Exactly what the 3D view shows, at one, two or four times the screen resolution, or at a fixed size such as 16:9 4K, 21:9 or a phone screen, for wallpapers. At another aspect ratio the framing widens or narrows so the shell is never cut |
 | Plate of standard views | PNG, JPG, TIFF | Apertural, dorsal, apical, umbilical, profile and 3/4 views, in orthographic projection, labelled, on a white or the current background. Also at the same fixed sizes as the current view: the views are arranged in 3 × 2, 2 × 3 or a single row or column to fill the format |
-| Report | PDF (A4) | Plate, parameter and ornament values, position in the morphospace and a link that reopens the same shell, on white, with the shell images on the current background colour, or with the whole sheet in that colour. With a pattern, a page with the space–time record, the margin profile and the model constants. Optionally, a page with the full equations in general form and with the current values |
+| Report | PDF (A4) | Plate, parameter and ornament values, position in the morphospace and a link that reopens the same shell, on white, with the shell images on the current background colour, or with the whole sheet in that colour. Optionally, a page with the six views drawn as the grid of lines only. With a pattern, a page with the space–time record, the margin profile and the model constants. Optionally, the full equations in general form and with the current values, grouped by the parts of each model: those of the shape on one page and those of the pigmentation on another |
 | 3D printing | STL, 3MF | A closed, watertight solid with a real wall thickness, in millimetres, with the apex up and the base on the print bed. You choose the size and the wall thickness. With spines, a warning appears when the largest ones would be too thin to print well |
 | 3D model | GLB (glTF) | The surface with its colour and pattern, for 3D viewers, Blender or augmented reality |
 | Pattern | PNG, JPG, TIFF | The space–time record of the pigmentation |
 
 The page address also stores the current shell, the pattern and the look (colours, mesh resolution, growth bands and axis), so copying the link shares exactly what is on screen. The colours enter the address once you choose them; until then each visitor sees the palette of their own light or dark theme.
 
-**Example report** (garden snail with the *Cepaea nemoralis* pattern, three pages):
+**Example report** (chambered nautilus with the *Nautilus* pattern, five pages with the optional ones):
 
 <p>
   <img src="docs/images/report-page-1.png" width="32%" alt="Report page 1: plate of standard views, parameters and morphospace" />
-  <img src="docs/images/report-page-2.png" width="32%" alt="Report page 2: space–time record with labelled axes, pigmented views, margin profile and model constants" />
-  <img src="docs/images/report-page-3.png" width="32%" alt="Report page 3: equations of both models in general form and with the current values" />
+  <img src="docs/images/report-page-2.png" width="32%" alt="Report page 2: the six standard views drawn as the grid of lines of the model" />
+  <img src="docs/images/report-page-3.png" width="32%" alt="Report page 3: space–time record with labelled axes, pigmented views, margin profile and model constants" />
+  <img src="docs/images/report-page-4.png" width="32%" alt="Report page 4: the equations of Raup's model in general form and with the current values" />
+  <img src="docs/images/report-page-5.png" width="32%" alt="Report page 5: the equations of the pigmentation model, by parts, in general form and with the current values" />
 </p>
 
-**Plate of standard views** (*Turritella*, transparent lines and coiling axis):
+**Plate of standard views** (*Turritella*, drawn with lines, with its inclined aperture and the coiling axis):
 
-![Plate of the six standard views of a Turritella shell, drawn with transparent lines and the coiling axis](docs/images/standard-views.png)
+![Plate of the six standard views of a Turritella shell, drawn with lines, with its inclined aperture and the coiling axis](docs/images/standard-views.png)
 
 ## Running locally
 
@@ -190,6 +192,7 @@ The tests check, among other things, that:
 - the method that measures W, D, T and S on 3D scans of real shells gives back the parameters of shells built by the model, also with noise, a broken apex and ribs; on 21 scans from museum collections it measures W within ±7 % (two halves of each shell) and Raup's shell built from the measurements lies within 0.8–4.1 % (RMS) of the scan ([VALIDATION.md](docs/VALIDATION.md), Section 3);
 - the same method, on the outlines of an axial section (a cut shell, a CT slice, a drawing), gives back the parameters of sections drawn by the model, also with tracing noise or a cut beside the axis; its expected error, and when it fails, are measured ([VALIDATION.md](docs/VALIDATION.md), Section 4);
 - an aperture turned in its own plane brings Raup's ellipse about twice as close to the published sections of gastropods and bivalves ([VALIDATION.md](docs/VALIDATION.md), Section 2);
+- an inclined aperture stays planar, the gastropod presets take the inclinations measured on their species, and the sliders stop just before the surface folds over itself or whorls that touch come apart;
 - the regions of the morphospace are drawn from published measurements of 359 gastropods and 177 ammonoids ([VALIDATION.md](docs/VALIDATION.md), Section 5);
 - the pigmentation patterns are measured (share, lines, spectrum, speed of the fronts): the engine gives the measures of Meinhardt's own program for *Oliva porphyria* within the spread between seeds, and they do not depend on the time step ([VALIDATION.md](docs/VALIDATION.md), Section 6);
 - every value of every preset has a source: measured, published, a trait of the real shell, or chosen by eye ([PRESETS.md](docs/PRESETS.md) lists them all);
@@ -220,7 +223,7 @@ These are minimal models:
 
 - **Raup's model** assumes that the aperture keeps the same shape and orientation throughout life (no allometry), and it has no internal structures or hinge.
 - **The ornament** is descriptive: its profiles are chosen, not grown. Spines point along the normal of the surface, and shells with a siphonal canal cannot be drawn. The mechanical model covers only the spiral cords, and only the onset of buckling.
-- **The morphospace regions** are approximate outlines, not fits to measured data.
+- **The morphospace regions** of gastropods and ammonoids hold 95 % of two published samples, which do not cover every lineage; the region of bivalves and brachiopods is an approximate outline.
 - **Meinhardt's models** treat the margin as a closed ring of equivalent cells, and the molecules involved have not been identified in any mollusc.
 - **The presets** reproduce the type of form or pattern of each species, not particular specimens.
 
@@ -228,7 +231,7 @@ These are minimal models:
 
 ## Citation
 
-> González Casarrubios, A. (2026). *Coiling Shells: Form and Colour* (version 1.4.0) [Computer software]. https://github.com/AlbertoGonzalezCasarrubios/coiling-shells
+> González Casarrubios, A. (2026). *Coiling Shells: Form and Colour* (version 1.5.0) [Computer software]. https://github.com/AlbertoGonzalezCasarrubios/coiling-shells
 
 Citation metadata are in [CITATION.cff](CITATION.cff); GitHub shows them under *Cite this repository*. The changes in each version are listed in the [changelog](docs/CHANGELOG.md).
 
@@ -254,9 +257,11 @@ Alberto González Casarrubios, Universidad Complutense de Madrid · [albert23@uc
 - Meinhardt, H., & Klingler, M. (1987). A model for pattern formation on the shells of molluscs. *Journal of Theoretical Biology*, 126, 63–89.
 - Moulton, D. E., Goriely, A., & Chirat, R. (2012). Mechanical growth and morphogenesis of seashells. *Journal of Theoretical Biology*, 311, 69–79.
 - Moulton, D. E., Goriely, A., & Chirat, R. (2015). The morpho-mechanical basis of ammonite form. *Journal of Theoretical Biology*, 364, 220–230.
+- Noshita, K., Asami, T., & Ubukata, T. (2012). Functional constraints on coiling geometry and aperture inclination in gastropods. *Paleobiology*, 38, 322–334.
 - Raup, D. M. (1961). The geometry of coiling in gastropods. *Proceedings of the National Academy of Sciences*, 47, 602–609.
 - Raup, D. M. (1962). Computer as aid in describing form in gastropod shells. *Science*, 138, 150–152.
 - Raup, D. M. (1966). Geometric analysis of shell coiling: general problems. *Journal of Paleontology*, 40, 1178–1190.
 - Raup, D. M. (1967). Geometric analysis of shell coiling: coiling in ammonoids. *Journal of Paleontology*, 41, 43–65.
 - Raup, D. M., & Michelson, A. (1965). Theoretical morphology of the coiled shell. *Science*, 147, 1294–1295.
 - Turing, A. M. (1952). The chemical basis of morphogenesis. *Philosophical Transactions of the Royal Society B*, 237, 37–72.
+- Walton, S. A., & Korn, D. (2017). Iterative ontogenetic development of ammonoid conch shapes from the Devonian through to the Jurassic. *Palaeontology*, 60, 703–726.

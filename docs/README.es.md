@@ -33,11 +33,11 @@ Al cerrar la guía, la app muestra un caracol de jardín dibujado con líneas, l
 
 **Reto: imita la concha**, justo debajo, es un juego para aprender qué hace cada parámetro. Muestra una concha objetivo, una real con el nombre oculto o una variante suya, junto a la tuya, las dos en 3D y girando a la vez, y tú cambias la tuya hasta que se parezcan. *Comprobar* da el parecido en porcentaje y una pista sobre qué cambiar; al superar un nivel se revela el nombre. Los ocho niveles se agrupan en tres bloques y se vuelven más difíciles poco a poco. *Forma*: W; W y T; W, D y T, y toda la forma, con objetivos más alejados de las conchas reales y pistas que dicen en qué fijarse pero no hacia dónde. *Ornamentación*: el relieve de una concha ornamentada, y después su forma y su relieve a la vez. *Color*: el patrón de una forma dada, eligiendo su tipo, sus ajustes y sus dos colores, y por último todo a la vez: forma, relieve y color. La nota necesaria sube del 85 % al 90 %; cuando un nivel juzga varias cosas, el parecido es el de la que más se aleja, así que no se puede saltar ninguna. El parecido compara los contornos de las dos conchas vistas de frente, de lado y desde arriba, centrados, a la misma escala y ligeramente suavizados, de modo que las conchas que se parecen a la vista puntúan alto; en los niveles de relieve, que apenas cambia el contorno, compara el propio relieve, y en los de color, los ajustes y colores que dibujan el patrón. Siguiendo las pistas siempre se supera un nivel, y el juego no toca tu propia concha. El navegador recuerda el nivel más alto superado. *Empezar de nuevo desde el nivel 1* olvida ese progreso en cualquier momento, y el botón de la esquina de cada bloque repite ese bloque desde su primer nivel.
 
-![El reto en el primer nivel de color: el objetivo, una Turritella con llamas rosas y moradas, arriba y la concha del jugador con llamas naranjas abajo; los niveles en tres cajas, una por bloque, los deslizadores del patrón y los colores del pigmento en cajas propias, un parecido del 81 % y la pista de oscurecer el pigmento](images/challenge.png)
+![El reto en el primer nivel de color: el objetivo, una concha planispiral con llamas oscuras sobre amarillo, arriba y la concha del jugador con llamas naranjas abajo; los niveles en tres cajas, una por bloque, los tipos de patrón y sus deslizadores, un parecido del 70 % y la pista de oscurecer el fondo](images/challenge.png)
 
 ## Para qué sirve
 
-- **Explorar el modelo de Raup:** cambia W, D, T y S y la concha se reconstruye al instante, con la ecuación en forma general y con los valores actuales.
+- **Explorar el modelo de Raup:** cambia W, D, T y S y la concha se reconstruye al instante, con las ecuaciones, agrupadas por partes del modelo, en forma general y con los valores actuales.
 - **Explorar el morfoespacio:** sitúa la concha en el morfoespacio de Raup y mira qué regiones ocupan las conchas reales y cuáles quedan vacías.
 - **Añadir ornamentación:** costillas, cordones, nódulos, una quilla y espinas, sobre cualquier forma o partiendo de conchas ornamentadas reales, con un modelo mecánico que explica el número de cordones.
 - **Hacer crecer un patrón de pigmentación:** aplica uno de los modelos de Meinhardt a la concha y observa el activador y el inhibidor (o el sustrato) que lo producen.
@@ -65,7 +65,7 @@ r_c = (1 + D)/2,   a = (1 − D)/2,   b = S·a,   θ ∈ [−2πN, 0],   φ ∈ 
 | **T** | Tasa de traslación a lo largo del eje | T = 0 da conchas planispirales (nautilos, ammonites); los valores altos dan espiras altas |
 | **S** | Forma de la apertura | Razón entre sus semiejes axial y radial |
 
-El número de vueltas N y el sentido de enrollamiento (dextral, ε = −1, o sinistral, ε = +1) completan la concha. Opcionalmente, la apertura puede girarse en su propio plano (α) e inclinarse fuera del plano que contiene al eje (Γ y Δ, las inclinaciones medidas en 390 conchas por Noshita, Asami y Ubukata 2012), como en las conchas reales, donde rara vez está en un plano que contiene al eje; con los tres a 0 la concha es la de Raup, y los presets de gasterópodos usan las inclinaciones medidas en su especie o su género. Una valva especular convierte una sola valva en un bivalvo equivalvo. Los presets cubren formas reales: caracol de jardín, *Turritella*, *Trochus*, *Planorbis*, *Physa*, *Peringia*, *Nautilus*, un ammonite evoluto y una almeja. La concha se puede dibujar con líneas, como sólido o de las dos formas, verse desde las seis vistas estándar de la malacología y animarse mientras crece. El visor puede mantener vertical el eje de enrollamiento, tumbarlo para ver de frente las conchas planispirales o dejarte girar la concha libremente.
+El número de vueltas N y el sentido de enrollamiento (dextral, ε = −1, o sinistral, ε = +1) completan la concha. Opcionalmente, la apertura puede girarse en su propio plano (α) e inclinarse fuera del plano que contiene al eje (Γ y Δ, las inclinaciones medidas en 390 conchas por Noshita, Asami y Ubukata 2012), como en las conchas reales, donde rara vez está en un plano que contiene al eje; con los tres a 0 la concha es la de Raup, y los presets de gasterópodos usan las inclinaciones medidas en su especie o su género. Los deslizadores se detienen donde la superficie se plegaría sobre sí misma o se separarían vueltas que se tocan. Una valva especular convierte una sola valva en un bivalvo equivalvo. Los presets cubren formas reales: caracol de jardín, *Turritella*, *Trochus*, *Planorbis*, *Physa*, *Peringia*, *Nautilus*, un ammonite evoluto y una almeja. La concha se puede dibujar con líneas, como sólido o de las dos formas, verse desde las seis vistas estándar de la malacología y animarse mientras crece. El visor puede mantener vertical el eje de enrollamiento, tumbarlo para ver de frente las conchas planispirales o dejarte girar la concha libremente.
 
 ### Ornamentación: costillas, cordones y espinas
 
@@ -82,7 +82,7 @@ P*(θ, φ) = P(θ, φ) + W^(θ/2π) · a · δ(θ, φ) · n(φ)
 - Una **quilla** K es un solo cordón fuerte, y las **espinas** Σ son conos en una fila o en varias, una banda de espinas o una valva entera cubierta de ellas.
 - f(s) permite que el relieve **se desvanezca o aparezca** a medida que crece la concha.
 
-![Cuatro conchas ornamentadas generadas con la app: un ammonites con costillas (Dactylioceras), un caracol con cordones espirales y los puntos del patrón Naticarius, un ammonites con costillas y espinas dibujado con líneas, y un bivalvo de dos valvas con una retícula de costillas radiales y concéntricas y nódulos espinosos donde se cruzan](images/ornament.png)
+![Cuatro conchas ornamentadas generadas con la app: un ammonites con costillas (Dactylioceras), un caracol de jardín con cordones espirales y los puntos del patrón Naticarius, un ammonites con costillas y espinas dibujado con líneas, y la venus espinosa Pitar lupanaria con costillas concéntricas y una fila de espinas largas](images/ornament.png)
 
 Los ejemplos cargan la forma y el relieve de conchas reales: *Epitonium clathrus*, *Turritella*, *Calliostoma*, *Cancellaria*, *Cerithium*, la concha sol *Astraea*, un ammonites con costillas (*Dactylioceras*) y otro con espinas, un berberecho y la almeja espinosa *Pitar lupanaria*, un bivalvo con una fila de espinas largas a lo largo de su borde posterior. Las conchas cuya forma no puede dibujar el modelo de Raup, como *Murex* con su largo canal sifonal, quedan fuera. Con ornamentación, el dibujo de líneas sigue el relieve, como una ilustración científica: líneas de crecimiento en las crestas de las costillas, líneas espirales en las crestas de los cordones y cada espina perfilada como un cono. El relieve aparece también en la ecuación, en la ficha PDF y en los archivos 3D. En la pestaña, costillas, cordones, espinas, quilla y cambio con el crecimiento son secciones plegables del mismo rango; al cargar un ejemplo se abren solas las que tiene esa concha.
 
@@ -92,7 +92,7 @@ Esta parte es **descriptiva**, como el modelo de Raup (Fowler, Meinhardt y Prusi
 P(n) / P_c = ½ · [ (n/n*)² + (n*/n)² ],    n* = Λ^(1/4) / 2π,    Λ = k·L₀⁴ / B
 ```
 
-así que la primera onda que aparece, y el número de cordones, los fija la razón entre la rigidez de la unión k y la rigidez a flexión del borde del manto B. Un panel interactivo dibuja esta curva y hace crecer en la concha los cordones predichos. La ventana *Info* explica los dos modelos y cómo surgen las costillas y las espinas desde el mismo punto de vista mecánico (Moulton y cols., 2015; Chirat y cols., 2013).
+así que la primera onda que aparece, y el número de cordones, los fija la razón entre la rigidez de la unión k y la rigidez a flexión del borde del manto B. Un panel interactivo dibuja esta curva y hace crecer en la concha los cordones predichos. Las páginas de *Teoría* explican los dos modelos, y cómo surgen las costillas y las espinas desde el mismo punto de vista mecánico (Moulton et al., 2015; Chirat et al., 2013). La ventana *Info* explica los dos modelos y cómo surgen las costillas y las espinas desde el mismo punto de vista mecánico (Moulton y cols., 2015; Chirat y cols., 2013).
 
 ### Morfoespacio
 
@@ -135,24 +135,26 @@ El botón **Export…** de la parte inferior de la barra lateral abre una ventan
 |---|---|---|
 | Vista actual | PNG, JPG, TIFF | Exactamente lo que muestra la vista 3D, a una, dos o cuatro veces la resolución de la pantalla, o a un tamaño fijo como 16:9 4K, 21:9 o la pantalla de un móvil, para fondos de pantalla. Con otras proporciones, el encuadre se ensancha o se estrecha para que la concha nunca quede cortada |
 | Lámina de vistas estándar | PNG, JPG, TIFF | Vistas apertural, dorsal, apical, umbilical, de perfil y 3/4, en proyección ortográfica, rotuladas, sobre fondo blanco o el fondo actual. También a los mismos tamaños fijos que la vista actual: las vistas se colocan en 3 × 2, 2 × 3 o en una sola fila o columna para llenar el formato |
-| Informe | PDF (A4) | Lámina, valores de los parámetros y de la ornamentación, posición en el morfoespacio y un enlace que vuelve a abrir la misma concha, sobre blanco, con las imágenes de la concha sobre el color de fondo actual o con toda la ficha en ese color. Con un patrón, una página con el registro espacio-tiempo, el perfil del borde y las constantes del modelo. De forma opcional, una página con las ecuaciones completas en forma general y con los valores actuales |
+| Informe | PDF (A4) | Lámina, valores de los parámetros y de la ornamentación, posición en el morfoespacio y un enlace que vuelve a abrir la misma concha, sobre blanco, con las imágenes de la concha sobre el color de fondo actual o con toda la ficha en ese color. De forma opcional, una página con las seis vistas dibujadas como la rejilla de líneas sola. Con un patrón, una página con el registro espacio-tiempo, el perfil del borde y las constantes del modelo. De forma opcional, las ecuaciones completas en forma general y con los valores actuales, agrupadas por partes de cada modelo: las de la forma en una página y las de la pigmentación en otra |
 | Impresión 3D | STL, 3MF | Un sólido cerrado y estanco con una pared de grosor real, en milímetros, con el ápice hacia arriba y la base sobre la cama de impresión. Tú eliges el tamaño y el grosor de la pared. Con espinas, un aviso indica cuándo las más grandes quedarían demasiado finas para imprimirse bien |
 | Modelo 3D | GLB (glTF) | La superficie con su color y su patrón, para visores 3D, Blender o realidad aumentada |
 | Patrón | PNG, JPG, TIFF | El registro espacio-tiempo de la pigmentación |
 
 La dirección de la página también guarda la concha, el patrón y el aspecto actuales (colores, resolución de la malla, bandas de crecimiento y eje), así que al copiar el enlace se comparte exactamente lo que se ve en pantalla. Los colores pasan a la dirección en cuanto los eliges; hasta entonces, cada visitante ve la paleta de su propio tema claro u oscuro.
 
-**Informe de ejemplo** (caracol de jardín con el patrón de *Cepaea nemoralis*, tres páginas):
+**Informe de ejemplo** (nautilo con el patrón de *Nautilus*, cinco páginas con las opcionales):
 
 <p>
   <img src="images/report-page-1.png" width="32%" alt="Página 1 del informe: lámina de vistas estándar, parámetros y morfoespacio" />
-  <img src="images/report-page-2.png" width="32%" alt="Página 2 del informe: registro espacio-tiempo con los ejes rotulados, vistas pigmentadas, perfil del borde y constantes del modelo" />
-  <img src="images/report-page-3.png" width="32%" alt="Página 3 del informe: ecuaciones de los dos modelos en forma general y con los valores actuales" />
+  <img src="images/report-page-2.png" width="32%" alt="Página 2 del informe: las seis vistas estándar dibujadas como la rejilla de líneas del modelo" />
+  <img src="images/report-page-3.png" width="32%" alt="Página 3 del informe: registro espacio-tiempo con los ejes rotulados, vistas pigmentadas, perfil del borde y constantes del modelo" />
+  <img src="images/report-page-4.png" width="32%" alt="Página 4 del informe: las ecuaciones del modelo de Raup en forma general y con los valores actuales" />
+  <img src="images/report-page-5.png" width="32%" alt="Página 5 del informe: las ecuaciones del modelo de pigmentación, por partes, en forma general y con los valores actuales" />
 </p>
 
-**Lámina de vistas estándar** (*Turritella*, líneas transparentes y eje de enrollamiento):
+**Lámina de vistas estándar** (*Turritella*, dibujada con líneas, con su apertura inclinada y el eje de enrollamiento):
 
-![Lámina con las seis vistas estándar de una concha de Turritella, dibujada con líneas transparentes y con el eje de enrollamiento](images/standard-views.png)
+![Lámina con las seis vistas estándar de una concha de Turritella, dibujada con líneas, con su apertura inclinada y el eje de enrollamiento](images/standard-views.png)
 
 ## Ejecución local
 
@@ -190,6 +192,7 @@ Los tests comprueban, entre otras cosas, que:
 - el método que mide W, D, T y S en escaneos 3D de conchas reales recupera los parámetros de conchas generadas por el modelo, también con ruido, ápice roto y costillas; en 21 escaneos de colecciones de museo mide W con un margen de ±7 % (dos mitades de cada concha) y la concha de Raup construida con esas medidas queda a un 0,8–4,1 % (RMS) del escaneo ([VALIDATION.md](VALIDATION.md), sección 3);
 - el mismo método, sobre los contornos de una sección axial (una concha cortada, un corte de TAC, un dibujo), recupera los parámetros de secciones dibujadas por el modelo, también con ruido de trazado o con un corte desviado del eje; su error esperado, y cuándo falla, están medidos ([VALIDATION.md](VALIDATION.md), sección 4);
 - una apertura girada en su propio plano acerca la elipse de Raup a la mitad de distancia de las secciones publicadas de gasterópodos y bivalvos ([VALIDATION.md](VALIDATION.md), sección 2);
+- una apertura inclinada sigue siendo plana, los presets de gasterópodos usan las inclinaciones medidas en su especie, y los deslizadores se detienen justo antes de que la superficie se pliegue sobre sí misma o se separen vueltas que se tocan;
 - las regiones del morfoespacio se trazan a partir de medidas publicadas de 359 gasterópodos y 177 ammonoideos ([VALIDATION.md](VALIDATION.md), sección 5);
 - los patrones de pigmentación se miden (fracción pigmentada, líneas, espectro, velocidad de los frentes): el motor da las medidas del propio programa de Meinhardt para *Oliva porphyria* dentro de la variación entre semillas, y no dependen del paso de tiempo ([VALIDATION.md](VALIDATION.md), sección 6);
 - cada valor de cada preset tiene una fuente: medido, publicado, un rasgo de la concha real o elegido a ojo ([PRESETS.md](PRESETS.md), en inglés, los recoge todos);
@@ -220,7 +223,7 @@ Son modelos mínimos:
 
 - **El modelo de Raup** supone que la apertura conserva la misma forma y orientación durante toda la vida (sin alometría), y no incluye estructuras internas ni charnela.
 - **La ornamentación** es descriptiva: sus perfiles se eligen, no crecen. Las espinas apuntan según la normal de la superficie, y las conchas con canal sifonal no se pueden dibujar. El modelo mecánico solo cubre los cordones espirales, y solo el comienzo del pandeo.
-- **Las regiones del morfoespacio** son contornos aproximados, no ajustes a datos medidos.
+- **Las regiones del morfoespacio** de gasterópodos y ammonoideos contienen el 95 % de dos muestras publicadas, que no cubren todos los linajes; la de bivalvos y braquiópodos es un contorno aproximado.
 - **Los modelos de Meinhardt** tratan el borde como un anillo cerrado de células equivalentes, y las moléculas implicadas no se han identificado en ningún molusco.
 - **Los presets** reproducen el tipo de forma o de patrón de cada especie, no ejemplares concretos.
 
@@ -228,7 +231,7 @@ Son modelos mínimos:
 
 ## Cómo citar
 
-> González Casarrubios, A. (2026). *Coiling Shells: Form and Colour* (versión 1.4.0) [Software]. https://github.com/AlbertoGonzalezCasarrubios/coiling-shells
+> González Casarrubios, A. (2026). *Coiling Shells: Form and Colour* (versión 1.5.0) [Software]. https://github.com/AlbertoGonzalezCasarrubios/coiling-shells
 
 Los datos de cita están en [CITATION.cff](../CITATION.cff); GitHub los muestra en *Cite this repository*. Los cambios de cada versión están en el [registro de cambios](CHANGELOG.md), en inglés.
 
@@ -254,9 +257,11 @@ Alberto González Casarrubios, Universidad Complutense de Madrid · [albert23@uc
 - Meinhardt, H., & Klingler, M. (1987). A model for pattern formation on the shells of molluscs. *Journal of Theoretical Biology*, 126, 63–89.
 - Moulton, D. E., Goriely, A., & Chirat, R. (2012). Mechanical growth and morphogenesis of seashells. *Journal of Theoretical Biology*, 311, 69–79.
 - Moulton, D. E., Goriely, A., & Chirat, R. (2015). The morpho-mechanical basis of ammonite form. *Journal of Theoretical Biology*, 364, 220–230.
+- Noshita, K., Asami, T., & Ubukata, T. (2012). Functional constraints on coiling geometry and aperture inclination in gastropods. *Paleobiology*, 38, 322–334.
 - Raup, D. M. (1961). The geometry of coiling in gastropods. *Proceedings of the National Academy of Sciences*, 47, 602–609.
 - Raup, D. M. (1962). Computer as aid in describing form in gastropod shells. *Science*, 138, 150–152.
 - Raup, D. M. (1966). Geometric analysis of shell coiling: general problems. *Journal of Paleontology*, 40, 1178–1190.
 - Raup, D. M. (1967). Geometric analysis of shell coiling: coiling in ammonoids. *Journal of Paleontology*, 41, 43–65.
 - Raup, D. M., & Michelson, A. (1965). Theoretical morphology of the coiled shell. *Science*, 147, 1294–1295.
 - Turing, A. M. (1952). The chemical basis of morphogenesis. *Philosophical Transactions of the Royal Society B*, 237, 37–72.
+- Walton, S. A., & Korn, D. (2017). Iterative ontogenetic development of ammonoid conch shapes from the Devonian through to the Jurassic. *Palaeontology*, 60, 703–726.

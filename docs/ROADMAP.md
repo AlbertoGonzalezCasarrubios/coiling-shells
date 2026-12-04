@@ -28,9 +28,9 @@ Raup's model sweeps an ellipse along the spiral. Many real shells have apertures
 - **narrow, straight apertures**: cones (*Conus*), cowries (*Cypraea*) and olives (*Oliva*), where the aperture is a long slit;
 - **flared lips**: the wing of conchs (*Strombus*), which grows only at the end of growth.
 
-**Work already done.** The `canal-sifonal` branch has an unfinished attempt. Below, the ellipse is replaced by the outline of a real aperture (columella, canal along the axis, shoulder), with parameters for length, width, shoulder, opening, narrowing, bend and a notch. Long canals look right, but short canals and notches are not yet realistic, so the branch has not been merged. The same branch also adds spines in several rows, which work well and could be merged on their own.
+**Work already done.** The `canal-sifonal` branch has an unfinished attempt. Below, the ellipse is replaced by the outline of a real aperture (columella, canal along the axis, shoulder), with parameters for length, width, shoulder, opening, narrowing, bend and a notch. Long canals look right, but short canals and notches are not yet realistic, so the branch has not been merged. (The spines in several rows of the same branch are already in the app.)
 
-**Possible approach.** Make the generating curve a general closed outline (for example a spline or a Fourier series) instead of an ellipse, as Fowler, Meinhardt and Prusinkiewicz (1992) did. A canal, a slit or a cone's aperture is then just another outline. Parts that change during growth, such as the flared lip of conchs, need the outline to depend on θ as well. The orientation of the aperture matters too: in Raup's model it lies in a plane that contains the axis, while in real shells it is tilted. Contreras-Figueroa and Aragón (2023) place the aperture with the Frenet frame of the spiral and add two angles, a tilt and a turn, which could be added here as well.
+**Possible approach.** Make the generating curve a general closed outline (for example a spline or a Fourier series) instead of an ellipse, as Fowler, Meinhardt and Prusinkiewicz (1992) did. A canal, a slit or a cone's aperture is then just another outline. Parts that change during growth, such as the flared lip of conchs, need the outline to depend on θ as well. The orientation of the aperture is already there: the app turns and inclines the ellipse with the angles of Noshita, Asami and Ubukata (2012), and any other outline could be turned and inclined in the same way.
 
 ## 3. From a photo of a shell to the parameters
 
@@ -53,6 +53,7 @@ Things to keep in mind:
 ## References
 
 - Contreras-Figueroa, G., & Aragón, J. L. (2023). A mathematical model for mollusc shells based on parametric surfaces and the construction of theoretical morphospaces. *Diversity*, 15, 431. https://doi.org/10.3390/d15030431
+- Noshita, K., Asami, T., & Ubukata, T. (2012). Functional constraints on coiling geometry and aperture inclination in gastropods. *Paleobiology*, 38, 322–334. https://doi.org/10.1666/10060.1
 
 ## Other ideas
 

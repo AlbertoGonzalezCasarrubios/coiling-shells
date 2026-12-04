@@ -157,7 +157,7 @@ window.__m = {
 };
 1`;
 
-const NAUTILUS = 'W=3.2&D=0.02&T=0&S=0.85&N=4&h=1&v=0&m=solid';
+const NAUTILUS = 'W=3.05&D=0&T=0&S=0.71&N=4&h=1&v=0&m=solid';
 
 /**
  * Each shot: the address to open (query and hash), what to do, and either the
@@ -176,6 +176,13 @@ const SHOTS = [
     height: 1500,
     js: `__m.select('#preset', 'turritella')`,
     clip: '#tab-shape > section:nth-of-type(2)',
+  },
+  {
+    name: 'aperture',
+    url: '',
+    height: 1500,
+    js: `const d = __m.$('#apertureDrawer'); d.open = true; d.scrollIntoView()`,
+    clip: '#apertureDrawer',
   },
   {
     name: 'morphospace',

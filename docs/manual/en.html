@@ -203,6 +203,26 @@
       The <span class="ui">Preset</span> list, at the top of the tab, loads real shells: the garden snail, <i>Turritella</i>, a top shell,
       ramshorn and bladder snails, the nautilus, an ammonite and a clam, among others. It is the quickest way to start; change any value afterwards.
     </p>
+    <h3 class="clear">Aperture orientation</h3>
+    <figure class="float" style="width: 44mm">
+      <img src="images/en/aperture.jpg" alt="The Aperture orientation panel" />
+      <figcaption>The aperture of the garden snail, inclined as measured on real snails.</figcaption>
+    </figure>
+    <p>
+      In Raup’s model the aperture lies in a plane that contains the coiling axis. In real shells it is turned and tilted. The
+      <span class="ui">Aperture orientation</span> panel, below the four sliders, has three angles, in radians:
+    </p>
+    <ul>
+      <li><strong>Turn (α)</strong> turns the ellipse in its own plane. It does nothing while S = 1, because a turned circle is the same circle.</li>
+      <li><strong>Horizontal inclination (Γ)</strong> is the angle between the aperture and the radius of the shell: below 0 the aperture faces outwards.</li>
+      <li><strong>Vertical inclination (Δ)</strong> is the angle between the aperture and the axis: above 0 the aperture faces the base.</li>
+    </ul>
+    <p>
+      The two inclinations are those that Noshita, Asami and Ubukata measured on 390 gastropods in 2012, and the sliders cover the range
+      they found. The gastropod presets use the values measured on their own species. With the three angles at 0 the shell is Raup’s
+      again. A slider stops by itself where the surface would fold over itself or whorls that touch would come apart: beyond that point the
+      shell would break.
+    </p>
     <h3 class="clear">Geometry</h3>
     <ul>
       <li><strong>Number of whorls</strong>: how many turns are drawn, from the apex to the opening.</li>
@@ -221,8 +241,8 @@
     </figure>
     <p>
       Every combination of the four numbers is a possible shell. The <span class="ui">Morphospace W – D</span> panel, at the end of the
-      Shape tab, is a map of those shells. The dot is your shell; the shaded regions are where real groups live: gastropods, ammonoids and
-      nautiloids, and bivalves.
+      Shape tab, is a map of those shells. The dot is your shell; the shaded regions are where real groups live: gastropods and ammonoids, drawn
+      from hundreds of measured species, and bivalves, an approximate outline.
     </p>
     <p>
       Click or drag on the map to move to another shell, or click the name of a group to load a typical one. The buttons at the top change
@@ -368,8 +388,10 @@
     <h2><span class="num">7</span>Equations, theory and appearance</h2>
     <h3>Equation</h3>
     <p>
-      <span class="ui">Equation</span>, in the <span class="ui">View</span> menu, opens a translucent panel just below the toolbar with the formula of Raup’s model, in general form and with the current
-      values, which change as you move the sliders. With a pattern applied, a second tab shows Meinhardt’s equations.
+      <span class="ui">Equation</span>, in the <span class="ui">View</span> menu, opens a translucent panel just below the toolbar with the formulas of Raup’s model, in general form and with the current
+      values, which change as you move the sliders. They are grouped in parts, each with its name and a coloured bar: Raup’s model, and,
+      when you use them, the mirror valve, the aperture orientation and the ornament. With a pattern applied, a second tab shows
+      Meinhardt’s equations, also by parts: the reaction–diffusion, the sources along the margin and the gradient.
     </p>
     <figure>
       <img src="images/en/equation.jpg" alt="The equation panel" />
@@ -489,8 +511,9 @@
       <tr>
         <td>PDF sheet</td>
         <td>
-          An A4 report with the plate, the values, the morphospace and a link that reopens the shell. With a pattern it adds a page with
-          the record, the margin profile and the constants, and optionally one with the equations.
+          An A4 report with the plate, the values, the morphospace and a link that reopens the shell. Optionally, a page with the six
+          views as the grid of lines only. With a pattern it adds a page with the record, the margin profile and the constants. The
+          equations, also optional, take a page for the shape and another for the pigmentation.
         </td>
       </tr>
       <tr>
@@ -579,6 +602,8 @@
       <dd>The substance that stops the activator: an inhibitor it produces, or a substrate it uses up.</dd>
       <dt>Aperture</dt>
       <dd>The opening of the shell, where the animal comes out and where the shell grows.</dd>
+      <dt>Aperture inclination</dt>
+      <dd>How much the plane of the aperture leans out of the plane that contains the coiling axis, sideways (Γ) or towards the base (Δ).</dd>
       <dt>Apex</dt>
       <dd>The tip of the shell: its oldest part, where growth began.</dd>
       <dt>Body whorl</dt>
