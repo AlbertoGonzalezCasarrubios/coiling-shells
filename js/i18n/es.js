@@ -438,6 +438,7 @@ export default {
     S: { name: 'Forma de la apertura', desc: 'Razón de semiejes de la elipse (axial / radial)' },
     turns: { name: 'Número de vueltas', desc: 'Revoluciones desde el ápice hasta la apertura' },
     apertureTwist: { name: 'Giro', desc: 'La apertura girada en su propio plano (radianes, + su parte alta hacia el eje)' },
+    apertureTwistRound: { name: 'Giro', desc: 'Sin efecto mientras S = 1: un círculo girado es el mismo círculo. Cambia S para verlo' },
     apertureTilt: { name: 'Inclinación', desc: 'Cuánto más ha crecido el labio externo que el interno' },
     apertureSlope: { name: 'Pendiente del labio', desc: 'Vista de lado: + la base del labio por delante de su parte alta' },
     spiralLines: { name: 'Líneas espirales' },

@@ -434,6 +434,7 @@ export default {
     S: { name: 'Aperture shape', desc: 'Ellipse semi-axis ratio (axial / radial)' },
     turns: { name: 'Number of whorls', desc: 'Revolutions from apex to aperture' },
     apertureTwist: { name: 'Turn', desc: 'The aperture turned in its own plane (radians, + its top towards the axis)' },
+    apertureTwistRound: { name: 'Turn', desc: 'No effect while S = 1: a turned circle is the same circle. Change S to see it' },
     apertureTilt: { name: 'Tilt', desc: 'How much further the outer lip has grown than the inner one' },
     apertureSlope: { name: 'Lip slope', desc: 'Seen from the side: + the base of the lip ahead of its top' },
     spiralLines: { name: 'Spiral lines' },

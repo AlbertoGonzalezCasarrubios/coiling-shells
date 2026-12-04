@@ -26,11 +26,21 @@ export const GEO_PARAMS = [{ key: 'turns', sym: 'N', min: 0.25, max: 20, step: 0
 
 // Orientation of the aperture (raup.js): optional, all 0 in Raup's model
 export const APERTURE_PARAMS = [
-  { key: 'apertureTwist', sym: 'α', min: -0.8, max: 0.8, step: 0.01, digits: 2 },
+  {
+    key: 'apertureTwist',
+    sym: 'α',
+    min: -0.8,
+    max: 0.8,
+    step: 0.01,
+    digits: 2,
+    i18n: () => (roundAperture() ? 'apertureTwistRound' : 'apertureTwist'),
+  },
   { key: 'apertureTilt', sym: 'ψ', min: 0, max: 1, step: 0.01, digits: 2 },
   { key: 'apertureSlope', sym: 'λ', min: -1, max: 1, step: 0.01, digits: 2 },
 ];
 export const APERTURE_KEYS = APERTURE_PARAMS.map((d) => d.key);
+/** A circular aperture (S = 1), which looks the same however it is turned. */
+export const roundAperture = () => Math.abs(state.S - 1) < 0.02;
 
 export const VIS_PARAMS = [
   { key: 'spiralLines', min: 0, max: 48, step: 1, digits: 0 },
@@ -114,7 +124,8 @@ export function pickShape(p) {
 export const HASH_KEYS = { W: 'W', D: 'D', T: 'T', S: 'S', N: 'turns', h: 'hand' };
 
 export const fromHash = new URLSearchParams(location.hash.slice(1));
-export const hasHashShape = [...fromHash.keys()].some((k) => k in HASH_KEYS);
+// (the orientation of the aperture too: aw, at, as of APERTURE_HASH below)
+export const hasHashShape = [...fromHash.keys()].some((k) => k in HASH_KEYS || ['aw', 'at', 'as'].includes(k));
 for (const [short, key] of Object.entries(HASH_KEYS)) {
   const v = parseFloat(fromHash.get(short));
   if (Number.isFinite(v)) state[key] = key === 'hand' ? Math.sign(v) || 1 : v;

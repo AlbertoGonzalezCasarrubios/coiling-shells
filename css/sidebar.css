@@ -58,6 +58,8 @@
 .panel-title {
   margin: 0;
   font-size: 11px;
+/* A setting that has no effect with the current shape (the turn of a round aperture) */
+.param.idle :is(input[type='range'], .num, .param-sym) { opacity: 0.45; }
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.08em;
