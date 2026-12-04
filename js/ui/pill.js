@@ -27,6 +27,7 @@ function slidingPill(group, buttons, accent) {
   group.classList.add('has-pill', accent ? 'pill-accent' : 'pill-neutral');
 
   let shown = false;
+  let again = 0;
   const place = () => {
     const btn = qsa(buttons, group).find(isOn);
     // No active button (e.g. the view after turning the shell by hand), or the group is hidden
@@ -39,9 +40,22 @@ function slidingPill(group, buttons, accent) {
     }
     // The first time it appears it is placed without sliding from the corner
     if (!shown) pill.classList.add('no-slide');
-    pill.style.width = `${btn.offsetWidth}px`;
-    pill.style.height = `${btn.offsetHeight}px`;
-    pill.style.transform = `translate(${btn.offsetLeft}px, ${btn.offsetTop}px)`;
+    // Measured in fractions of a pixel (offsetWidth rounds, which left a sliver of the
+    // button uncovered). While a dialog opens it is scaled, and then the whole pixels
+    // do until it is placed again when the animation is over.
+    const g = group.getBoundingClientRect(),
+      r = btn.getBoundingClientRect();
+    if (Math.abs(g.width - group.offsetWidth) > 1) {
+      pill.style.width = `${btn.offsetWidth}px`;
+      pill.style.height = `${btn.offsetHeight}px`;
+      pill.style.transform = `translate(${btn.offsetLeft}px, ${btn.offsetTop}px)`;
+      clearTimeout(again);
+      again = setTimeout(place, 150);
+    } else {
+      pill.style.width = `${r.width}px`;
+      pill.style.height = `${r.height}px`;
+      pill.style.transform = `translate(${r.left - g.left - group.clientLeft}px, ${r.top - g.top - group.clientTop}px)`;
+    }
     pill.style.opacity = '1';
     if (!group.classList.contains('pill-ready')) group.classList.add('pill-ready');
     if (!shown) {

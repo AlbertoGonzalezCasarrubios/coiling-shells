@@ -5,7 +5,7 @@ All notable changes to this project are documented in this file. The format is b
 ## [Unreleased]
 
 ### Added
-- *Aperture orientation* in the Shape tab: the aperture turned in its own plane (α) and its lip tilted outwards (ψ) and sloped (λ), as in real shells; optional, with the three at 0 the shell is Raup's. They are in the address, the undo history, the equations and the PDF sheet. Turned in its plane, Raup's ellipse comes about twice as close to the axial sections of the gastropods and bivalves measured by Contreras-Figueroa and Aragón (2023) ([VALIDATION.md](VALIDATION.md), Section 2).
+- *Aperture orientation* in the Shape tab: the aperture turned in its own plane (α) and its lip tilted outwards (ψ) and sloped (λ), as in real shells; optional, with the three at 0 the shell is Raup's. The turn is dimmed, and its note says why, while S = 1: a turned circle is the same circle. They are in the address, the undo history, the equations and the PDF sheet. Turned in its plane, Raup's ellipse comes about twice as close to the axial sections of the gastropods and bivalves measured by Contreras-Figueroa and Aragón (2023) ([VALIDATION.md](VALIDATION.md), Section 2).
 - Validation on 3D scans of real shells ([VALIDATION.md](VALIDATION.md), Section 3, and `tools/validation/`): 21 scans from museum and teaching collections, W, D, T and S measured from the spiral motion of the surface and its axial section, with bootstrap intervals, two independent halves, a second method for W and the distance between Raup's shell and the scan; the method is tested on shells built by the model (`tests/inverse.test.mjs`).
 - [PRESETS.md](PRESETS.md): where every value of every preset comes from (measured, published, a trait of the real shell, or chosen by eye), written from `js/model/provenance.js` by `npm run presets`; a test fails if a preset sets a value without a source.
 - The inverse problem as a pure module, `js/model/inverse.js`: W, D, T and S measured on a cloud of points with normals (a 3D scan) or on the outlines of an axial section traced in any position, orientation and units (a cut shell, a CT slice, a drawing), with gradient-free fits. Its expected error on sections, with tracing noise, a cut beside the axis or missing first whorls, is measured by `tools/validation/section-error.mjs` and given in [VALIDATION.md](VALIDATION.md), Section 4.
@@ -15,12 +15,15 @@ All notable changes to this project are documented in this file. The format is b
 - Tests in Chromium, Firefox and WebKit with Playwright (`npm run test:visual`): comparisons of parts of the interface with reference images (macOS only), and checks that the title and the tab buttons stay in place when the tab changes, which also run in CI.
 
 ### Changed
+- The knob of the sliders stands out from the filled part of the track, now a lighter shade of the same colour.
 - The *Nautilus* shape preset takes W, D, T and S from a 3D scan of *Nautilus pompilius* PRI 70573 (W 3.2 → 3.05, D 0.02 → 0, S 0.85 → 0.71): a closed umbilicus and a slightly narrower whorl.
 - The gastropod and ammonoid regions of the morphospace are drawn from published measurements: the region holding 95 % of 359 living gastropods (Noshita et al. 2012) and of 177 Devonian to Jurassic ammonoids (Walton & Korn 2017), from a kernel density estimate (`tools/morphospace/`, `npm run regions`; [VALIDATION.md](VALIDATION.md), Section 5). The ammonoid region no longer claims to include nautiloids. The bivalve region remains approximate.
 
 ### Fixed
 - The title of the side panel no longer wraps differently on changing tab: a short tab without a scroll bar used to widen the panel (the scroll bar now always has its room), and the Spanish title, a pixel too long, broke in three lines with the bar and in two without it (it is now slightly smaller, in two lines).
 - The Shape, Ornament and Pigment buttons no longer jump when the tab changes: with the panel scrolled down, a shorter tab used to scroll it back up. The panel now keeps its scroll, and a shorter tab gets the height it needs.
+- The language buttons of the welcome guide: on opening, the guide focused its first button, whose focus ring showed as a line beside the green pill; the guide now takes the focus itself, and the ring of those buttons is drawn inside them. The sliding pills are sized to fractions of a pixel, so they cover the whole button.
+- A link that changes only the aperture orientation (`#aw=…`) no longer shows the garden snail as the selected preset.
 
 ## [1.4.0] - 2026-12-02
 

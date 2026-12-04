@@ -49,17 +49,20 @@
   cursor: pointer;
 }
 .lang button + button { border-left: 1px solid var(--border); }
-.lang .seg-pill { border-radius: 0; box-shadow: none; }
+/* Under the sliding pill the divider would show as a line along its edge */
+.lang.pill-ready button + button { border-left-color: transparent; }
+/* Square and flat: a shadow would show as a dark line beside the pill */
+.lang .seg-pill, .lang .seg-pill.accent { border-radius: 0; box-shadow: none; }
 .lang button[aria-pressed='true'] { background: var(--accent); color: var(--surface); }
 
 .panel { display: flex; flex-direction: column; gap: 10px; }
 /* Settings of a relief the shell does not have (controls.js syncPresence) */
 .absent { display: none !important; }
+/* A setting that has no effect with the current shape (the turn of a round aperture) */
+.param.idle :is(input[type='range'], .num, .param-sym) { opacity: 0.45; }
 .panel-title {
   margin: 0;
   font-size: 11px;
-/* A setting that has no effect with the current shape (the turn of a round aperture) */
-.param.idle :is(input[type='range'], .num, .param-sym) { opacity: 0.45; }
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -135,6 +138,9 @@
   outline: 2px solid var(--accent);
   outline-offset: 1px;
 }
+/* The group clips what is outside its buttons, so their ring goes inside */
+.lang button:focus-visible { outline-offset: -3px; }
+.lang button[aria-pressed='true']:focus-visible { outline-color: var(--surface); }
 
 /* Parameter: symbol + name + numeric input, slider below */
 .param {
@@ -188,16 +194,18 @@ input[type='range'] {
   background: transparent;
   cursor: pointer;
   --pct: 50%;
+  /* The filled part a lighter shade of the accent, so the knob stands out from it */
+  --range-fill: color-mix(in srgb, var(--accent) 55%, var(--track));
 }
-/* A track filled in the accent colour, and an oval knob of solid colour (no shine)
-   that widens a little under the pointer and while it is dragged */
+/* A track filled in a shade of the accent colour, and an oval knob of the full accent
+   colour (no shine) that widens a little under the pointer and while it is dragged */
 input[type='range']::-webkit-slider-runnable-track {
   height: 4px;
   border-radius: 2px;
-  background: linear-gradient(to right, var(--accent) var(--pct), var(--track) var(--pct));
+  background: linear-gradient(to right, var(--range-fill) var(--pct), var(--track) var(--pct));
 }
 input[type='range']::-moz-range-track { height: 4px; border-radius: 2px; background: var(--track); }
-input[type='range']::-moz-range-progress { height: 4px; border-radius: 2px; background: var(--accent); }
+input[type='range']::-moz-range-progress { height: 4px; border-radius: 2px; background: var(--range-fill); }
 input[type='range']::-webkit-slider-thumb {
   -webkit-appearance: none;
   width: 20px; height: 12px;
