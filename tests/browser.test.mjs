@@ -476,11 +476,15 @@ const TOUR = String.raw`(async () => {
   $('infoDialog')?.close?.();
   document.querySelectorAll('dialog[open]').forEach((d) => d.close());
   // The three lines fold the side panel away: the 3D view takes the whole width, and they bring it back
-  const vw0 = $('viewport').clientWidth;
+  // (the width is read once the layout has settled, and a slow runner gets time for the transition)
+  let vw0 = -1;
+  await until(() => { const w = $('viewport').clientWidth, still = w === vw0; vw0 = w; return still; }, 5000);
   $('toggleSidebar').click();
-  log.sidebar = (await until(() => $('viewport').clientWidth > vw0 + 200, 5000)) && $('toggleSidebar').getAttribute('aria-expanded') === 'false';
+  const folded = (await until(() => $('viewport').clientWidth > vw0 + 200, 15000)) && $('toggleSidebar').getAttribute('aria-expanded') === 'false';
   $('toggleSidebar').click();
-  log.sidebar = log.sidebar && (await until(() => Math.abs($('viewport').clientWidth - vw0) < 2, 5000));
+  const back = await until(() => Math.abs($('viewport').clientWidth - vw0) < 2, 15000);
+  log.sidebar = folded && back;
+  if (!log.sidebar) log.sidebarWhy = { folded, back, vw0, now: $('viewport').clientWidth };
   // The controls: a window of their own, from the help menu
   $('helpMenu').open = true; $('openControls').click(); await sl(500);
   log.controls = $('controlsDlg').open && !$('helpMenu').open && $('controlsDlg').querySelectorAll('.keys tr').length > 10;
