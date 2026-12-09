@@ -7,6 +7,7 @@ All notable changes to this project are documented in this file. The format is b
 ## [1.6.0] - 2026-12-09
 
 ### Changed
+- In the *Help* menu, *Theory* comes before *Controls*.
 - The Theory window is shorter to read: the pages of Raup, Meinhardt and the ornament explain each model in words, and a new *Equations* page holds every formula with what each term means; each page links to its section there.
 - The theory pages of Raup and Meinhardt have been rewritten to be easier to read.
 - The *Equations* page explains every term of every equation in its own list, and *Where the equations come from* covers all of them (shape, mirror valve, aperture orientation, relief, cords and pigment): whether each comes from the literature, is adapted from it or is the app's own. In the gradient along the margin, the position of a cell is u = x/n, with n the number of cells, as in the note on symbols.
