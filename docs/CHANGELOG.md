@@ -4,6 +4,8 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-09
+
 ### Changed
 - The Theory window is shorter to read: the pages of Raup, Meinhardt and the ornament explain each model in words, and a new *Equations* page holds every formula with what each term means; each page links to its section there.
 - The theory pages of Raup and Meinhardt have been rewritten to be easier to read.
@@ -181,7 +183,8 @@ First release in its own repository. The app was previously published as `shells
 - Automated test suite (`npm test`) with continuous integration.
 - Licences: MIT for the code and CC BY 4.0 for texts and images.
 
-[Unreleased]: https://github.com/AlbertoGonzalezCasarrubios/coiling-shells/compare/v1.5.0...HEAD
+[Unreleased]: https://github.com/AlbertoGonzalezCasarrubios/coiling-shells/compare/v1.6.0...HEAD
+[1.6.0]: https://github.com/AlbertoGonzalezCasarrubios/coiling-shells/releases/tag/v1.6.0
 [1.5.0]: https://github.com/AlbertoGonzalezCasarrubios/coiling-shells/releases/tag/v1.5.0
 [1.4.0]: https://github.com/AlbertoGonzalezCasarrubios/coiling-shells/releases/tag/v1.4.0
 [1.3.0]: https://github.com/AlbertoGonzalezCasarrubios/coiling-shells/releases/tag/v1.3.0
