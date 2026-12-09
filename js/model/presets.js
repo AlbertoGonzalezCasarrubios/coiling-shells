@@ -7,7 +7,7 @@
  * `apertureGamma` and `apertureDelta`, where given, are the inclinations of the
  * aperture measured by Noshita, Asami & Ubukata (2012) on the same species or genus
  * (tools/morphospace/data/gastropods-noshita-et-al-2012.csv); the others have
- * Raup's aperture.
+ * Raup's aperture, some because the shell looked more like the real one with it.
  */
 export const PRESETS = {
   caracol: {
@@ -19,8 +19,6 @@ export const PRESETS = {
     S: 1.0,
     turns: 4.5,
     hand: 1,
-    apertureGamma: -0.492,
-    apertureDelta: 0.524,
     mirror: false,
   },
   turritella: {
@@ -56,8 +54,6 @@ export const PRESETS = {
     S: 1.0,
     turns: 5,
     hand: -1,
-    apertureGamma: -0.738,
-    apertureDelta: -0.493,
     mirror: false,
   },
   physa: {

@@ -48,7 +48,7 @@ Al cerrar la guía, la app muestra un caracol de jardín dibujado con líneas, l
 
 ### Forma: el modelo de enrollamiento de Raup
 
-Una curva generadora, aquí una elipse que representa la apertura, gira alrededor del eje de enrollamiento z. Tras una revolución completa, todas las dimensiones lineales se han multiplicado por W:
+Una curva generadora, aquí una elipse que representa la abertura, gira alrededor del eje de enrollamiento z. Tras una revolución completa, todas las dimensiones lineales se han multiplicado por W:
 
 ```
 P(θ, φ) = W^(θ/2π) · ( (r_c + a·cos φ)·cos θ,
@@ -61,15 +61,15 @@ r_c = (1 + D)/2,   a = (1 − D)/2,   b = S·a,   θ ∈ [−2πN, 0],   φ ∈ 
 | Parámetro | Significado | Efecto |
 |---|---|---|
 | **W** | Tasa de expansión de la espiral | Los valores bajos dan muchas vueltas apretadas; los valores muy altos (10²–10⁴) dan bivalvos |
-| **D** | Distancia de la apertura al eje | D = 0 cierra el ombligo; los valores mayores lo abren hasta que las vueltas se separan |
+| **D** | Distancia de la abertura al eje | D = 0 cierra el ombligo; los valores mayores lo abren hasta que las vueltas se separan |
 | **T** | Tasa de traslación a lo largo del eje | T = 0 da conchas planispirales (nautilos, ammonites); los valores altos dan espiras altas |
-| **S** | Forma de la apertura | Razón entre sus semiejes axial y radial |
+| **S** | Forma de la abertura | Razón entre sus semiejes axial y radial |
 
-El número de vueltas N y el sentido de enrollamiento (dextral, ε = −1, o sinistral, ε = +1) completan la concha. Opcionalmente, la apertura puede girarse en su propio plano (α) e inclinarse fuera del plano que contiene al eje (Γ y Δ, las inclinaciones medidas en 390 conchas por Noshita, Asami y Ubukata 2012), como en las conchas reales, donde rara vez está en un plano que contiene al eje; con los tres a 0 la concha es la de Raup, y los presets de gasterópodos usan las inclinaciones medidas en su especie o su género. Los deslizadores se detienen donde la superficie se plegaría sobre sí misma o se separarían vueltas que se tocan. Una valva especular convierte una sola valva en un bivalvo equivalvo. Los presets cubren formas reales: caracol de jardín, *Turritella*, *Trochus*, *Planorbis*, *Physa*, *Peringia*, *Nautilus*, un ammonite evoluto y una almeja. La concha se puede dibujar con líneas, como sólido o de las dos formas, verse desde las seis vistas estándar de la malacología y animarse mientras crece. El visor puede mantener vertical el eje de enrollamiento, tumbarlo para ver de frente las conchas planispirales o dejarte girar la concha libremente.
+El número de vueltas N y el sentido de enrollamiento (dextral, ε = −1, o sinistral, ε = +1) completan la concha. Opcionalmente, la abertura puede girarse en su propio plano (α) e inclinarse fuera del plano que contiene al eje (Γ y Δ, las inclinaciones medidas en 390 conchas por Noshita, Asami y Ubukata 2012), como en las conchas reales, donde rara vez está en un plano que contiene al eje; con los tres a 0 la concha es la de Raup, y la mayoría de los presets de gasterópodos usan las inclinaciones medidas en su especie o su género. Los deslizadores se detienen donde la superficie se plegaría sobre sí misma o se separarían vueltas que se tocan. Una valva especular convierte una sola valva en un bivalvo equivalvo. Los presets cubren formas reales: caracol de jardín, *Turritella*, *Trochus*, *Planorbis*, *Physa*, *Peringia*, *Nautilus*, un ammonites evoluto y una almeja. La concha se puede dibujar con líneas, como sólido o de las dos formas, verse desde las seis vistas estándar de la malacología y animarse mientras crece. El visor puede mantener vertical el eje de enrollamiento, tumbarlo para ver de frente las conchas planispirales o dejarte girar la concha libremente.
 
 ### Ornamentación: costillas, cordones y espinas
 
-La ornamentación se construye en el borde de la apertura, como el resto de la concha. La pestaña *Ornamento* la añade como relieve: la curva generatriz se desplaza hacia fuera a lo largo de su normal **n**(φ), en una cantidad proporcional al tamaño de la apertura, así que el relieve crece con la concha:
+La ornamentación se construye en el borde de la abertura, como el resto de la concha. La pestaña *Ornamento* la añade como relieve: la curva generatriz se desplaza hacia fuera a lo largo de su normal **n**(φ), en una cantidad proporcional al tamaño de la abertura, así que el relieve crece con la concha:
 
 ```
 P*(θ, φ) = P(θ, φ) + W^(θ/2π) · a · δ(θ, φ) · n(φ)
@@ -77,7 +77,7 @@ P*(θ, φ) = P(θ, φ) + W^(θ/2π) · a · δ(θ, φ) · n(φ)
 δ = f(s) · [ h_r·R(θ) + h_c·C(u) + h_k·K(u) + h_s·Σ(θ, u) ]
 ```
 
-- Las **costillas axiales** R cruzan las vueltas, paralelas a las líneas de crecimiento; una asimetría las hace abruptas hacia la apertura, como las **várices** que dejan los labios antiguos.
+- Las **costillas axiales** R cruzan las vueltas, paralelas a las líneas de crecimiento; una asimetría las hace abruptas hacia la abertura, como las **várices** que dejan los labios antiguos.
 - Los **cordones espirales** C recorren las vueltas (en los bivalvos, las costillas radiales). Junto con las costillas forman un dibujo **reticulado**, o **nódulos** donde ambos se multiplican.
 - Una **quilla** K es un solo cordón fuerte, y las **espinas** Σ son conos en una fila o en varias, una banda de espinas o una valva entera cubierta de ellas.
 - f(s) permite que el relieve **se desvanezca o aparezca** a medida que crece la concha.
@@ -152,9 +152,9 @@ La dirección de la página también guarda la concha, el patrón y el aspecto a
   <img src="images/report-page-5.png" width="32%" alt="Página 5 del informe: las ecuaciones del modelo de pigmentación, por partes, en forma general y con los valores actuales" />
 </p>
 
-**Lámina de vistas estándar** (*Turritella*, dibujada con líneas, con su apertura inclinada y el eje de enrollamiento):
+**Lámina de vistas estándar** (*Turritella*, dibujada con líneas, con su abertura inclinada y el eje de enrollamiento):
 
-![Lámina con las seis vistas estándar de una concha de Turritella, dibujada con líneas, con su apertura inclinada y el eje de enrollamiento](images/standard-views.png)
+![Lámina con las seis vistas estándar de una concha de Turritella, dibujada con líneas, con su abertura inclinada y el eje de enrollamiento](images/standard-views.png)
 
 ## Ejecución local
 
@@ -188,22 +188,22 @@ Los tests en sí no necesitan dependencias. `npm ci` instala ESLint y Prettier, 
 Los tests comprueban, entre otras cosas, que:
 
 - W, D, T y S medidos sobre la malla generada, como en una concha cortada a lo largo de su eje, coinciden con los valores con que se construyó, así que los deslizadores son los parámetros de Raup;
-- doce conchas fósiles medidas en fotografías por Contreras-Figueroa y Aragón (2023), convertidas a los parámetros de Raup, caen en la región de su grupo del morfoespacio (salvo el *Nautilus* y dos ammonites cretácicos), y la apertura elíptica de Raup reproduce la sección axial de los cefalópodos con un error de menos del 2,3 % ([VALIDATION.md](VALIDATION.md), en inglés, explica el método, la tabla y los límites);
+- doce conchas fósiles medidas en fotografías por Contreras-Figueroa y Aragón (2023), convertidas a los parámetros de Raup, caen en la región de su grupo del morfoespacio (salvo el *Nautilus* y dos ammonites cretácicos), y la abertura elíptica de Raup reproduce la sección axial de los cefalópodos con un error de menos del 2,3 % ([VALIDATION.md](VALIDATION.md), en inglés, explica el método, la tabla y los límites);
 - el método que mide W, D, T y S en escaneos 3D de conchas reales recupera los parámetros de conchas generadas por el modelo, también con ruido, ápice roto y costillas; en 21 escaneos de colecciones de museo mide W con un margen de ±7 % (dos mitades de cada concha) y la concha de Raup construida con esas medidas queda a un 0,8–4,1 % (RMS) del escaneo ([VALIDATION.md](VALIDATION.md), sección 3);
 - el mismo método, sobre los contornos de una sección axial (una concha cortada, un corte de TAC, un dibujo), recupera los parámetros de secciones dibujadas por el modelo, también con ruido de trazado o con un corte desviado del eje; su error esperado, y cuándo falla, están medidos ([VALIDATION.md](VALIDATION.md), sección 4);
-- una apertura girada en su propio plano acerca la elipse de Raup a la mitad de distancia de las secciones publicadas de gasterópodos y bivalvos ([VALIDATION.md](VALIDATION.md), sección 2);
-- una apertura inclinada sigue siendo plana, los presets de gasterópodos usan las inclinaciones medidas en su especie, y los deslizadores se detienen justo antes de que la superficie se pliegue sobre sí misma o se separen vueltas que se tocan;
+- una abertura girada en su propio plano acerca la elipse de Raup a la mitad de distancia de las secciones publicadas de gasterópodos y bivalvos ([VALIDATION.md](VALIDATION.md), sección 2);
+- una abertura inclinada sigue siendo plana, la mayoría de los presets de gasterópodos usan las inclinaciones medidas en su especie, y los deslizadores se detienen justo antes de que la superficie se pliegue sobre sí misma o se separen vueltas que se tocan;
 - las regiones del morfoespacio se trazan a partir de medidas publicadas de 359 gasterópodos y 177 ammonoideos ([VALIDATION.md](VALIDATION.md), sección 5);
 - los patrones de pigmentación se miden (fracción pigmentada, líneas, espectro, velocidad de los frentes): el motor da las medidas del propio programa de Meinhardt para *Oliva porphyria* dentro de la variación entre semillas, y no dependen del paso de tiempo ([VALIDATION.md](VALIDATION.md), sección 6);
 - cada valor de cada preset tiene una fuente: medido, publicado, un rasgo de la concha real o elegido a ojo ([PRESETS.md](PRESETS.md), en inglés, los recoge todos);
-- las vueltas planispirales se tocan exactamente en D = 1/W para cualquier forma de la apertura;
-- las células del patrón quedan igual de espaciadas a lo largo de las aperturas elípticas;
+- las vueltas planispirales se tocan exactamente en D = 1/W para cualquier forma de la abertura;
+- las células del patrón quedan igual de espaciadas a lo largo de las aberturas elípticas;
 - cada preset de pigmentación forma un patrón, y la misma semilla da siempre el mismo patrón;
 - con la hormona del control global, las ondas de *Oliva* siguen ramificándose y las células de *Conus* dejan triángulos blancos sobre un fondo pigmentado, y sin ella ninguno de los dos patrones se forma;
 - con el gradiente a lo largo del borde, el preset *Nautilus* dibuja más o menos el doble de rayas en el lado externo de la vuelta que en el interno, y sin él el mismo número;
 - cada preset de forma cae en la región del morfoespacio de su grupo;
 - el sólido imprimible está cerrado, mira hacia fuera y tiene exactamente el tamaño pedido. Se comprueba con cada preset, cada ejemplo ornamentado y parámetros extremos;
-- costillas, cordones, nódulos, quilla y espinas aparecen exactamente donde deben, y las espinas nunca abren el labio de la apertura;
+- costillas, cordones, nódulos, quilla y espinas aparecen exactamente donde deben, y las espinas nunca abren el labio de la abertura;
 - el reto puntúa 100 a conchas idénticas y bajo a grupos distintos, y siguiendo sus pistas siempre se supera cada nivel;
 - el modelo mecánico se pandea primero en el número de ondas del mínimo de su curva de carga, y queda liso por debajo del umbral;
 - las imágenes TIFF se decodifican en los mismos píxeles, y la lámina de vistas se adapta a cualquier formato;
@@ -221,13 +221,13 @@ Se ejecutan en cada subida mediante GitHub Actions. [ARCHITECTURE.md](ARCHITECTU
 
 Son modelos mínimos:
 
-- **El modelo de Raup** supone que la apertura conserva la misma forma y orientación durante toda la vida (sin alometría), y no incluye estructuras internas ni charnela.
+- **El modelo de Raup** supone que la abertura conserva la misma forma y orientación durante toda la vida (sin alometría), y no incluye estructuras internas ni charnela.
 - **La ornamentación** es descriptiva: sus perfiles se eligen, no crecen. Las espinas apuntan según la normal de la superficie, y las conchas con canal sifonal no se pueden dibujar. El modelo mecánico solo cubre los cordones espirales, y solo el comienzo del pandeo.
 - **Las regiones del morfoespacio** de gasterópodos y ammonoideos contienen el 95 % de dos muestras publicadas, que no cubren todos los linajes; la de bivalvos y braquiópodos es un contorno aproximado.
 - **Los modelos de Meinhardt** tratan el borde como un anillo cerrado de células equivalentes, y las moléculas implicadas no se han identificado en ningún molusco.
 - **Los presets** reproducen el tipo de forma o de patrón de cada especie, no ejemplares concretos.
 
-[ROADMAP.md](ROADMAP.md) (en inglés) recoge ideas que cualquiera puede desarrollar: una base de datos compartida para el reto y la clase, canales sifonales y aperturas que no son elipses, y ajustar los parámetros a una foto de una concha real.
+[ROADMAP.md](ROADMAP.md) (en inglés) recoge ideas que cualquiera puede desarrollar: una base de datos compartida para el reto y la clase, canales sifonales y aberturas que no son elipses, y ajustar los parámetros a una foto de una concha real.
 
 ## Cómo citar
 

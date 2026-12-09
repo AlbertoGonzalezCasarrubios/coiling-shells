@@ -9,7 +9,7 @@ export default {
   'geo.title': 'Geometry',
   'ap.title': 'Aperture orientation',
   'ap.note':
-    'Real apertures are turned and inclined, with angles measured on 390 shells by Noshita, Asami & Ubukata (2012); the gastropod presets use theirs. With the three values at 0 the shell is Raup’s. The sliders stop where the surface would fold over itself or whorls that touch would come apart.',
+    'Real apertures are turned and inclined, with angles measured on 390 shells by Noshita, Asami & Ubukata (2012); most gastropod presets use theirs. With the three values at 0 the shell is Raup’s. The sliders stop where the surface would fold over itself or whorls that touch would come apart.',
   'geo.hand': 'Coiling',
   'geo.dextral': 'Dextral',
   'geo.sinistral': 'Sinistral',
@@ -349,6 +349,8 @@ export default {
     'Concentrations along the aperture margin at one moment, each relative to its maximum. Click or drag on the space–time record to choose the moment. Pigment is laid down where the activator rises above the threshold.',
   'pig.state.extinct':
     'No pattern: with these values the activator dies out and the shell stays unpigmented. Try a preset or one of the recipes below.',
+  'pig.notice.extinct': 'No pattern: with these values the activator dies out and the shell stays unpigmented.',
+  'pig.notice.uniform': 'No pattern: with these values the margin stays uniform.',
   'pig.state.uniform': 'No pattern: with these values the margin stays uniform. Try a preset or one of the recipes below.',
   'pig.preset': 'Pattern',
   'pig.custom': 'Custom',
@@ -394,6 +396,7 @@ export default {
   'pig.linesNote': 'The colour is only seen in Solid or Both mode.',
   'pig.showSolid': 'Show as solid',
   'info.page.controls': 'Controls',
+  'info.page.equations': 'Equations',
   'info.page.app': 'Credits',
   'info.pages': 'Theory sections',
   'tb.fullscreen': 'Fullscreen',

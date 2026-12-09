@@ -4,6 +4,18 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+### Changed
+- The Theory window is shorter to read: the pages of Raup, Meinhardt and the ornament explain each model in words, and a new *Equations* page holds every formula with what each term means; each page links to its section there.
+- The theory pages of Raup and Meinhardt have been rewritten to be easier to read.
+- The *Equations* page explains every term of every equation in its own list, and *Where the equations come from* covers all of them (shape, mirror valve, aperture orientation, relief, cords and pigment): whether each comes from the literature, is adapted from it or is the app's own. In the gradient along the margin, the position of a cell is u = x/n, with n the number of cells, as in the note on symbols.
+- In Spanish, the opening of the shell is now *abertura*, the usual term in malacology, instead of *apertura*.
+- The garden snail and *Planorbis* presets have Raup's aperture again, as before 1.5.0: with the inclinations measured on *Helix pomatia* and *Planorbarius corneus* they looked less like the real shells (the whorl of *Planorbis* was flattened into a wedge). *Turritella*, *Physa*, *Epitonium* and *Cancellaria* keep theirs ([PRESETS.md](PRESETS.md)).
+
+### Fixed
+- When the values of a pattern form none (the activator dies out or the margin stays uniform), the notice was only shown under the space–time record, far down the pigment tab, so the shell just looked blank; it is now also shown at the top of the 3D view.
+- In the challenge, with the coiling axis shown, the target showed the axis of the player's shell, which moved as the player changed it; the target now has its own axis.
+- The 3D view no longer draws while the Theory or Controls window is open: drawing under their blurred backdrop made some browsers flicker.
+
 ## [1.5.0] - 2026-12-04
 
 ### Added

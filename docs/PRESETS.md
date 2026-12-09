@@ -18,10 +18,10 @@ Values chosen by eye are illustrations of the real shells, not measurements of p
 
 | Preset | W | D | T | S | turns | hand | mirror | Γ | Δ |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `caracol` | 2.4 E | 0.08 E | 1.6 E | 1 E | 4.5 E | 1 T | no T | -0.492 M | 0.524 M |
+| `caracol` | 2.4 E | 0.08 E | 1.6 E | 1 E | 4.5 E | 1 T | no T | 0 E | 0 E |
 | `turritella` | 1.3 E | 0.1 E | 6.5 E | 1 E | 14 E | 1 T | no T | -0.463 M | 0.425 M |
 | `trochus` | 1.45 E | 0 E | 3 E | 0.6 E | 9 E | 1 T | no T | 0 E | 0 E |
-| `planorbis` | 2.1 E | 0.3 E | 0.15 E | 1 E | 5 E | -1 T | no T | -0.738 M | -0.493 M |
+| `planorbis` | 2.1 E | 0.3 E | 0.15 E | 1 E | 5 E | -1 T | no T | 0 E | 0 E |
 | `physa` | 2.6 E | 0 E | 3 E | 1.5 E | 4.5 E | -1 T | no T | -0.719 M | 0.223 M |
 | `peringia` | 1.8 E | 0 E | 3.8 E | 1.2 E | 6.5 E | 1 T | no T | 0 E | 0 E |
 | `nautilus` | 3.05 M | 0 M | 0 M | 0.71 M | 4 E | 1 T | no T | 0 E | 0 E |
@@ -34,12 +34,12 @@ the aperture in its plane, α, is 0 in every preset.
 
 Notes:
 
-- `caracol`, Γ, Δ: Γ −0.492, Δ 0.524 of Helix pomatia, the closest species they measured (Cornu aspersum was Helix aspersa) (Noshita, Asami & Ubukata, 2012).
+- `caracol`, Γ, Δ: Raup's aperture: with Γ −0.492 and Δ 0.524 of Helix pomatia (Noshita et al. 2012), the closest species they measured, the shell looked less like the real one.
 - `turritella`, Γ, Δ: the mean of Turritella rubescens and T. fortilirata: Γ −0.479 and −0.446, Δ 0.358 and 0.492 (Noshita, Asami & Ubukata, 2012).
 - `trochus`, Γ, Δ: Raup's aperture: Trochus erythraeus and T. maculatus have Δ 1.10 and 1.18 (Noshita et al. 2012), which with this preset's T and D parts the whorls (in their model D is −0.16 and −0.27 and the whorls touch).
 - `planorbis`, T: almost planispiral: the whorls descend only slightly.
 - `planorbis`, hand: sinistral: planorbids are sinistral snails whose shell is carried upside down.
-- `planorbis`, Γ, Δ: Γ −0.738, Δ −0.493 of Planorbarius corneus, the only planorbid they measured (Noshita, Asami & Ubukata, 2012).
+- `planorbis`, Γ, Δ: Raup's aperture: with Γ −0.738 and Δ −0.493 of Planorbarius corneus (Noshita et al. 2012), the only planorbid they measured, the whorl looked flattened into a wedge.
 - `physa`, hand: sinistral, as the real shell.
 - `physa`, Γ, Δ: Γ −0.719, Δ 0.223 of Physa acuta (Noshita, Asami & Ubukata, 2012).
 - `peringia`, Γ, Δ: Raup's aperture: Noshita et al. (2012) measured no shell of this genus.

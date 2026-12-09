@@ -73,7 +73,11 @@ export const SHAPE_SOURCES = {
     default: eye(),
     hand: dextral,
     mirror: oneShell,
-    ...aperture(inclined('Γ −0.492, Δ 0.524 of Helix pomatia, the closest species they measured (Cornu aspersum was Helix aspersa)')),
+    ...aperture(
+      raupAperture(
+        "Raup's aperture: with Γ −0.492 and Δ 0.524 of Helix pomatia (Noshita et al. 2012), the closest species they measured, the shell looked less like the real one",
+      ),
+    ),
   },
   turritella: {
     default: eye(),
@@ -96,7 +100,11 @@ export const SHAPE_SOURCES = {
     T: eye('almost planispiral: the whorls descend only slightly'),
     hand: trait('sinistral: planorbids are sinistral snails whose shell is carried upside down'),
     mirror: oneShell,
-    ...aperture(inclined('Γ −0.738, Δ −0.493 of Planorbarius corneus, the only planorbid they measured')),
+    ...aperture(
+      raupAperture(
+        "Raup's aperture: with Γ −0.738 and Δ −0.493 of Planorbarius corneus (Noshita et al. 2012), the only planorbid they measured, the whorl looked flattened into a wedge",
+      ),
+    ),
   },
   physa: {
     default: eye(),

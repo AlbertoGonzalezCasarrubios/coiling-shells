@@ -463,8 +463,14 @@ const TOUR = String.raw`(async () => {
   document.querySelectorAll('dialog[open]').forEach((d) => d.close());
   console.info('stage about pages');
   $('openInfo').click();
-  for (const p of ['raup', 'meinhardt', 'ornament', 'app']) { document.querySelector('.info-tabs [data-page=' + p + ']').click(); await sl(1200); }
+  for (const p of ['raup', 'meinhardt', 'ornament', 'equations', 'app']) { document.querySelector('.info-tabs [data-page=' + p + ']').click(); await sl(1200); }
   log.mathErrors = document.querySelectorAll('[data-mjx-error]').length;
+  // The pages link to their equations: the link opens the Equations page at that section
+  document.querySelector('.info-tabs [data-page=ornament]').click(); await sl(300);
+  // (dispatched: this test replaces the click() of links, to catch the downloads)
+  document.querySelector('.info-page[data-page=ornament] [data-eq-section=eq-ornament]').dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+  // (it scrolls once the page is typeset, which takes a while on a slow machine)
+  log.eqLink = await until(() => !!document.querySelector('.info-tabs [data-page=equations][aria-selected=true]') && $('infoBody').scrollTop > 0, 8000);
   await audit('Theory window', document.querySelector('dialog[open]'));
   document.querySelector('#info .icon-btn, #closeInfo')?.click();
   $('infoDialog')?.close?.();
@@ -571,6 +577,7 @@ test('the whole interface works in a real browser', { skip, timeout: 400_000 }, 
     assert.equal(log.presence, true, 'the height of the ribs shows only when there are ribs ' + log.presenceDbg);
     assert.equal(log.raupTheory, true, "the Theory link of the shape tab opens Raup's page");
     assert.equal(log.mathErrors, 0, 'every About page typesets');
+    assert.equal(log.eqLink, true, 'a link to the equations opens the Equations page at its section');
     if (LOCAL_LIBS) assert.equal(log.a11yRan, true, 'axe-core loads');
     assert.deepEqual(log.a11y, [], 'no serious or critical accessibility problems (axe-core)');
     const kinds = log.files.map((f) => f.split(':')[0]);

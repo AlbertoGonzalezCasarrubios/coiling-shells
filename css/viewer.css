@@ -280,6 +280,8 @@ body.clean .main { height: 100vh; height: 100dvh; }
   box-shadow: 0 4px 14px rgb(0 0 0 / 0.12);
 }
 .mode-notice[hidden] { display: none; }
+/* Says that the current values form no pattern: at the top, apart from the notice of the mode */
+.pattern-notice { bottom: auto; top: 64px; padding-right: 14px; text-align: center; }
 
 /* On a narrow view the menus keep only their icons (their names are in the tooltips) */
 @media (max-width: 1180px) {

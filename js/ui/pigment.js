@@ -408,6 +408,10 @@ export function updatePatternMessage() {
   const msg = $('patternMsg');
   msg.hidden = patternState === 'pattern';
   if (!msg.hidden) msg.textContent = t(`pig.state.${patternState}`);
+  // The same on the 3D view, where otherwise only a plain shell would be seen
+  const notice = $('patternNotice');
+  notice.hidden = !pattern.on || patternState === 'pattern';
+  if (!notice.hidden) notice.textContent = t(`pig.notice.${patternState}`);
 }
 
 /** Solid colour or pattern, depending on the chosen option. */
@@ -711,6 +715,7 @@ export function setPatternOn(on) {
   $('pigBody').hidden = !on;
   if (on && !patternValues) computePattern();
   syncLinesNote();
+  updatePatternMessage();
   applyShellMaterial();
   updateGallerySelection();
   writeHash();

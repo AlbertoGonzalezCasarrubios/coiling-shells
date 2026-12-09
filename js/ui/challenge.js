@@ -13,6 +13,8 @@
  * comes back as it was.
  */
 import * as THREE from 'three';
+import { Line2 } from 'three/addons/lines/Line2.js';
+import { LineGeometry } from 'three/addons/lines/LineGeometry.js';
 import { t, tParam, tPattern, tPreset } from '../i18n/i18n.js';
 import { CHALLENGE_PATTERNS, LEVELS, bestHint, levelScore, makeTarget, passScore, silhouettes, startShell } from '../model/challenge.js';
 import { simulatePattern } from '../model/meinhardt.js';
@@ -21,7 +23,7 @@ import { APERTURE_DEFAULTS } from '../model/raup.js';
 import { ORNAMENT_PRESETS, PATTERN_PRESETS, PRESETS } from '../model/presets.js';
 import { colorize } from './pigment.js';
 import { welcomeDlg } from './guide.js';
-import { camera, ground, inner, innerMat, renderer, scene, setViewport, shellGroup, solid, solidMat } from './scene.js';
+import { axis, camera, ground, inner, innerMat, renderer, scene, setViewport, shellGroup, solid, solidMat } from './scene.js';
 import { GEO_PARAMS, ORN_PARAMS, RAUP_PARAMS, pauseAddress, state, storage } from './state.js';
 import { loadState, saveState } from './undo.js';
 import { lowestPoint } from './views.js';
@@ -41,7 +43,7 @@ let PIG_SIMPLE,
   schedulePattern,
   selectPattern,
   setPatternOn,
-  targetGeometry;
+  targetBuild;
 
 export const challengeDlg = $('challenge');
 const chView = $('chView');
@@ -121,8 +123,10 @@ targetSolid.castShadow = true;
 targetSolid.receiveShadow = true;
 const targetInner = new THREE.Mesh(targetSolid.geometry, innerMat);
 targetInner.receiveShadow = true;
-targetSolid.visible = targetInner.visible = false;
-shellGroup.add(targetSolid, targetInner);
+// Its own coiling axis: the player's one follows the player's shell
+const targetAxis = new Line2(new LineGeometry(), axis.material);
+targetSolid.visible = targetInner.visible = targetAxis.visible = false;
+shellGroup.add(targetSolid, targetInner, targetAxis);
 
 // In the colour level the target has a pattern of its own, on its own copies of the materials
 const targetTexture = new THREE.DataTexture(new Uint8Array(4), 1, 1, THREE.RGBAFormat);
@@ -162,7 +166,12 @@ function paintTarget() {
 
 function drawTarget() {
   targetSolid.geometry.dispose();
-  targetSolid.geometry = targetInner.geometry = targetGeometry(target.shell);
+  const built = targetBuild(target.shell);
+  targetSolid.geometry = targetInner.geometry = built.geometry;
+  const { x, z, yTop, yBottom } = built.axis;
+  targetAxis.geometry.dispose();
+  targetAxis.geometry = new LineGeometry().setPositions([x, yBottom - 0.4, z, x, yTop + 0.4, z]);
+  targetAxis.computeLineDistances();
   if (LEVELS[level - 1].parts.includes('colour')) paintTarget();
   else {
     targetSolid.material = solidMat;
@@ -198,10 +207,13 @@ export function renderChallengeSplit(w, h) {
   // On narrow halves the horizontal framing is kept, as in the full view
   camera.fov = camera.aspect >= 1 ? 35 : THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(17.5)) / camera.aspect));
   camera.updateProjectionMatrix();
-  const own = [solid, inner];
+  // Each half draws only its own shell, and its own axis if the axis is shown
+  const showAxis = axis.visible;
+  const own = showAxis ? [solid, inner, axis] : [solid, inner];
+  const theirs = showAxis ? [targetSolid, targetInner, targetAxis] : [targetSolid, targetInner];
   // Each shell stands on its own ground, so its shadow does not move with the other one
   const halves = [
-    { meshes: [targetSolid, targetInner], x: 0, y: portrait ? hh : 0, ground: targetGround() },
+    { meshes: theirs, x: 0, y: portrait ? hh : 0, ground: targetGround() },
     { meshes: own, x: portrait ? 0 : hw, y: 0, ground: ground.position.y },
   ];
   const ownGround = ground.position.y;
@@ -213,7 +225,7 @@ export function renderChallengeSplit(w, h) {
   if (chView.classList.contains('portrait') !== portrait) chView.classList.toggle('portrait', portrait);
   renderer.setScissorTest(true);
   for (const half of halves) {
-    for (const m of [targetSolid, targetInner, ...own]) m.visible = half.meshes.includes(m);
+    for (const m of [targetSolid, targetInner, targetAxis, solid, inner, axis]) m.visible = half.meshes.includes(m);
     ground.position.y = half.ground;
     renderer.setViewport(half.x, half.y, hw, hh);
     renderer.setScissor(half.x, half.y, hw, hh);
@@ -222,8 +234,9 @@ export function renderChallengeSplit(w, h) {
   renderer.setScissorTest(false);
   ground.position.y = ownGround;
   bg.setHex(userBg);
-  targetSolid.visible = targetInner.visible = false;
+  targetSolid.visible = targetInner.visible = targetAxis.visible = false;
   solid.visible = inner.visible = true;
+  axis.visible = showAxis;
   camera.aspect = aspect;
   camera.fov = fov;
   camera.updateProjectionMatrix();
@@ -376,7 +389,7 @@ export function initChallenge(ctx) {
     schedulePattern,
     selectPattern,
     setPatternOn,
-    targetGeometry,
+    targetBuild,
     paintPattern,
   } = ctx);
   // Colour level: the two colours of the pattern, kept in step with the pigment tab

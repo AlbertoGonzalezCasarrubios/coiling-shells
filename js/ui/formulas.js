@@ -277,6 +277,16 @@ export function openInfo(page = infoPage) {
   if (!infoDialog.open) infoDialog.showModal();
 }
 
+// The theory pages explain each model in words and link to its equations, which
+// are all on one page: the link opens that page at the right section, once typeset
+infoBody.addEventListener('click', (e) => {
+  const link = e.target.closest('[data-eq-section]');
+  if (!link) return;
+  e.preventDefault();
+  showInfoPage('equations');
+  mathQueue.then(() => document.getElementById(link.dataset.eqSection)?.scrollIntoView({ block: 'start' }));
+});
+
 // ---------------------------------------------------------------------------
 
 /** Connects this part of the interface to the rest of the app. */

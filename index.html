@@ -497,6 +497,8 @@
           </section>
         </div>
 
+        <div class="mode-notice pattern-notice" id="patternNotice" role="status" hidden></div>
+
         <div class="mode-notice" id="modeNotice" role="status" hidden>
           <span data-i18n="mode.toSolid">Solid mode, to show the colour</span>
           <button type="button" class="link-btn" id="modeNoticeBack" data-i18n="mode.backToLines">Back to lines</button>
@@ -539,12 +541,14 @@
       <button type="button" role="tab" data-page="raup" aria-selected="true" data-i18n="info.page.raup">Raup · shape</button>
       <button type="button" role="tab" data-page="meinhardt" aria-selected="false" tabindex="-1" data-i18n="info.page.meinhardt">Meinhardt · pigment</button>
       <button type="button" role="tab" data-page="ornament" aria-selected="false" tabindex="-1" data-i18n="info.page.ornament">Ornament · mechanics</button>
+      <button type="button" role="tab" data-page="equations" aria-selected="false" tabindex="-1" data-i18n="info.page.equations">Equations</button>
       <button type="button" role="tab" data-page="app" aria-selected="false" tabindex="-1" data-i18n="info.page.app">Credits</button>
     </div>
     <div class="info-body" id="infoBody" tabindex="0">
       <div class="info-page" data-page="raup" role="tabpanel" data-i18n-html="info.raup"></div>
       <div class="info-page" data-page="meinhardt" role="tabpanel" data-i18n-html="info.meinhardt" hidden></div>
       <div class="info-page" data-page="ornament" role="tabpanel" data-i18n-html="info.ornament" hidden></div>
+      <div class="info-page" data-page="equations" role="tabpanel" data-i18n-html="info.equations" hidden></div>
       <div class="info-page" data-page="app" role="tabpanel" data-i18n-html="info.app" hidden></div>
     </div>
   </dialog>

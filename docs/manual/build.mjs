@@ -179,7 +179,8 @@ const SHOTS = [
   },
   {
     name: 'aperture',
-    url: '',
+    // The inclinations measured on Helix pomatia by Noshita et al. (2012)
+    url: '#ag=-0.492&ad=0.524',
     height: 1500,
     js: `const d = __m.$('#apertureDrawer'); d.open = true; d.scrollIntoView()`,
     clip: '#apertureDrawer',

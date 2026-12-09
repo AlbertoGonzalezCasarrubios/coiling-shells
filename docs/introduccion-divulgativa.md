@@ -18,18 +18,18 @@ La interfaz se abre en inglés y se puede pasar entera al español con el botón
 
 ## La idea: crecer sin cambiar de forma
 
-Caracoles, ammonites, nautilos, almejas o braquiópodos crecen añadiendo material en el borde de la apertura, sin rehacer lo que ya tienen y sin cambiar su forma global. A este crecimiento autosemejante se le llama **gnomónico**, y su consecuencia geométrica es que la concha sigue una **espiral logarítmica**: cada vuelta es una copia ampliada de la anterior.
+Caracoles, ammonites, nautilos, almejas o braquiópodos crecen añadiendo material en el borde de la abertura, sin rehacer lo que ya tienen y sin cambiar su forma global. A este crecimiento autosemejante se le llama **gnomónico**, y su consecuencia geométrica es que la concha sigue una **espiral logarítmica**: cada vuelta es una copia ampliada de la anterior.
 
-Raup describió la concha como una curva (la apertura, aquí una elipse) que gira alrededor de un eje mientras crece y, en su caso, se desplaza a lo largo de él. Bastan cuatro números para fijar la forma.
+Raup describió la concha como una curva (la abertura, aquí una elipse) que gira alrededor de un eje mientras crece y, en su caso, se desplaza a lo largo de él. Bastan cuatro números para fijar la forma.
 
 ## Los cuatro parámetros
 
 | Parámetro | Qué controla | Qué verás al moverlo |
 |---|---|---|
-| **W** · expansión de la espiral | Cuánto crece la apertura en cada vuelta | Valores bajos (≈1,2–2): muchas vueltas apretadas. Valores altos: la última vuelta lo domina todo. Valores enormes (10²–10⁴): bivalvos |
-| **D** · distancia al eje | Lo lejos que pasa la apertura del eje de enrollamiento | D = 0: las vueltas tocan el eje, sin ombligo. D grande: un ombligo amplio y vueltas sueltas |
-| **T** · traslación | Cuánto baja la apertura a lo largo del eje mientras crece | T = 0: concha plana (planispiral), como un nautilo o un ammonite. T alto: una espira alta, como Turritella |
-| **S** · forma de la apertura | La proporción de la elipse que forma la apertura | S < 1: apertura ancha y baja. S > 1: apertura alta y estrecha |
+| **W** · expansión de la espiral | Cuánto crece la abertura en cada vuelta | Valores bajos (≈1,2–2): muchas vueltas apretadas. Valores altos: la última vuelta lo domina todo. Valores enormes (10²–10⁴): bivalvos |
+| **D** · distancia al eje | Lo lejos que pasa la abertura del eje de enrollamiento | D = 0: las vueltas tocan el eje, sin ombligo. D grande: un ombligo amplio y vueltas sueltas |
+| **T** · traslación | Cuánto baja la abertura a lo largo del eje mientras crece | T = 0: concha plana (planispiral), como un nautilo o un ammonite. T alto: una espira alta, como Turritella |
+| **S** · forma de la abertura | La proporción de la elipse que forma la abertura | S < 1: abertura ancha y baja. S > 1: abertura alta y estrecha |
 
 Además, puedes elegir el **número de vueltas** dibujadas (N) y el **sentido** del enrollamiento: **dextral** (la mayoría de los caracoles, que giran en sentido horario vistos desde el ápice) o **sinistral**.
 
@@ -45,9 +45,9 @@ P(θ, φ) = W^(θ/2π) · ( (r_c + a·cos φ)·cos θ,
 r_c = (1 + D) / 2      a = (1 − D) / 2      b = S · a
 ```
 
-- **θ** es el ángulo de giro alrededor del eje: tras una vuelta completa (2π) todo se ha multiplicado por W. Va de −2πN (el ápice) a 0 (la apertura final).
-- **φ** recorre el contorno de la apertura.
-- **r_c**, **a** y **b** son el centro y los semiejes de la elipse: así, en la apertura final el borde interno queda a distancia D del eje y el externo a distancia 1, que es justo como Raup definió D.
+- **θ** es el ángulo de giro alrededor del eje: tras una vuelta completa (2π) todo se ha multiplicado por W. Va de −2πN (el ápice) a 0 (la abertura final).
+- **φ** recorre el contorno de la abertura.
+- **r_c**, **a** y **b** son el centro y los semiejes de la elipse: así, en la abertura final el borde interno queda a distancia D del eje y el externo a distancia 1, que es justo como Raup definió D.
 - **ε** vale −1 en conchas dextrales y +1 en sinistrales.
 
 ## El morfoespacio
@@ -64,26 +64,26 @@ El modelo es una simplificación: no incluye la charnela, y no sirve para concha
 
 ## El relieve: costillas, cordones y espinas
 
-Muchas conchas no son lisas. Igual que el color, el relieve se construye en el borde de la apertura y queda fijo en la concha:
+Muchas conchas no son lisas. Igual que el color, el relieve se construye en el borde de la abertura y queda fijo en la concha:
 
 - Las **costillas** cruzan las vueltas, como las líneas de crecimiento: cada una es un momento en que el animal fabricó un labio más grueso. Unas pocas costillas fuertes son **várices**, restos de labios antiguos.
 - Los **cordones** recorren las vueltas, paralelos a la sutura: cada uno es un punto del borde que siempre segrega más. En los bivalvos son las costillas radiales del berberecho.
 - Costillas y cordones juntos forman una **retícula**, y donde se cruzan pueden levantarse **nódulos**. Una **quilla** es un solo cordón muy marcado, y las **espinas** son puntas que sobresalen.
 
-La pestaña **Ornamento** añade este relieve a la superficie de Raup, empujando la curva generatriz hacia fuera en proporción al tamaño de la apertura, así que el relieve crece con la concha. Sus ejemplos cargan la forma y el relieve de conchas reales: escalaria (*Epitonium clathrus*), *Turritella*, *Calliostoma*, *Cancellaria*, *Cerithium*, la concha sol *Astraea*, dos ammonites (uno con costillas y otro con espinas), un berberecho y una almeja espinosa (*Pitar lupanaria*). *Murex* no está: su largo canal sifonal no es un tubo enrollado y el modelo de Raup no lo puede dibujar.
+La pestaña **Ornamento** añade este relieve a la superficie de Raup, empujando la curva generatriz hacia fuera en proporción al tamaño de la abertura, así que el relieve crece con la concha. Sus ejemplos cargan la forma y el relieve de conchas reales: escalaria (*Epitonium clathrus*), *Turritella*, *Calliostoma*, *Cancellaria*, *Cerithium*, la concha sol *Astraea*, dos ammonites (uno con costillas y otro con espinas), un berberecho y una almeja espinosa (*Pitar lupanaria*). *Murex* no está: su largo canal sifonal no es un tubo enrollado y el modelo de Raup no lo puede dibujar.
 
 Esta parte describe la ornamentación, pero no la explica. Para los cordones hay además una explicación mecánica (Moulton, Goriely y Chirat, 2012): el borde del manto es una tira elástica pegada a la concha que acaba de fabricar. Si crece un poco más deprisa que la concha, se arruga en ondas, como una alfombra empujada contra la pared, y cada onda deja un cordón. Doblar la tira cuesta (prefiere pocas ondas anchas) y despegarla también (prefiere muchas estrechas): el equilibrio fija cuántos cordones salen. En el modo avanzado de la pestaña hay un panel que lo muestra, y la ventana *Info* lo explica con detalle.
 
 ## El color: los patrones de Meinhardt
 
-Un molusco solo añade pigmento donde la concha crece, en el borde de la apertura, y lo que pasa ahí queda grabado a medida que crece. Por eso, como mostró **Hans Meinhardt**, el dibujo de una concha es el **registro en el tiempo de un proceso que ocurre en una línea**: a lo largo del borde está el espacio, y en la dirección de crecimiento, el tiempo.
+Un molusco solo añade pigmento donde la concha crece, en el borde de la abertura, y lo que pasa ahí queda grabado a medida que crece. Por eso, como mostró **Hans Meinhardt**, el dibujo de una concha es el **registro en el tiempo de un proceso que ocurre en una línea**: a lo largo del borde está el espacio, y en la dirección de crecimiento, el tiempo.
 
 Ese proceso es una **reacción-difusión**, la idea que Alan Turing propuso en 1952 y que Gierer y Meinhardt desarrollaron en 1972: una sustancia **activadora** que se estimula a sí misma y un **antagonista** que difunde más deprisa y la frena. De la competición entre ambos surgen patrones regulares sin que nadie los dibuje. La app ofrece los dos modelos de Meinhardt:
 
 - **Activador-inhibidor.** Si el inhibidor actúa rápido y llega lejos, los picos de activador son estables y dibujan **bandas a lo largo de la espiral** (como en *Cepaea nemoralis*). Si el inhibidor dura más que el activador, el sistema **oscila** y dibuja **rayas paralelas al borde**. Si pasan las dos cosas a la vez, cada pico se queda en su sitio pero se enciende y se apaga, y deja **filas de puntos** (como en los *Naticarius*).
 - **Activador-sustrato.** La activación consume un sustrato que tarda en recuperarse, así que cada célula queda un tiempo **refractaria**. La activación avanza entonces como **ondas** que dibujan líneas oblicuas; cuando dos ondas chocan se aniquilan y forman una V. Meinhardt y Klingler (1987) explicaron los **triángulos** de *Oliva porphyria* con un **control global**: una hormona común a todo el animal que cuenta cuántas ondas hay. Cuando quedan pocas, las células activas se quedan encendidas y lanzan ondas hacia atrás, y muchas líneas se ramifican a la vez. La app lo incluye en el modelo activador-inhibidor, con un preset de *Oliva porphyria*. En el modelo activador-sustrato la misma hormona da el patrón contrario, triángulos blancos sobre una red oscura, como en *Conus marmoreus*, que también tiene su preset.
 
-El pigmento se deposita en la capa externa de la concha, así que la app solo pinta el exterior: el interior de la apertura se ve claro, con un ligero brillo nacarado. Como en las simulaciones de Meinhardt, se deposita pigmento donde el activador supera un umbral, lo que da bordes nítidos; la *cantidad de pigmento* sube o baja ese umbral.
+El pigmento se deposita en la capa externa de la concha, así que la app solo pinta el exterior: el interior de la abertura se ve claro, con un ligero brillo nacarado. Como en las simulaciones de Meinhardt, se deposita pigmento donde el activador supera un umbral, lo que da bordes nítidos; la *cantidad de pigmento* sube o baja ese umbral.
 
 Además, el borde se alarga a medida que la concha crece. Con la **inserción de células**, se añaden células nuevas al borde y los elementos del patrón mantienen su tamaño, intercalándose rayas nuevas; sin ella, el patrón crece a la vez que la concha.
 
@@ -99,7 +99,7 @@ Cada tipo de patrón vive en su propia región del espacio de parámetros, y ent
 
 Al cambiar de modelo se cargan constantes que funcionan con él: las de un modelo no sirven para el otro (por ejemplo, sin producción de sustrato no hay patrón). Si una combinación de valores no forma patrón, la app lo indica en lugar de mostrar una concha en blanco. Un preset fija también la semilla, la inserción de células, el tiempo, la irregularidad, el tamaño, la cantidad de pigmento y los colores; con exactamente los mismos valores se obtiene exactamente el mismo patrón.
 
-Unir la geometría de Raup con la pigmentación de Meinhardt no es una ocurrencia de esta app: es lo que hicieron Fowler, Meinhardt y Prusinkiewicz en 1992. El registro espacio-tiempo se envuelve sobre la concha: el borde da la vuelta a la apertura y el tiempo avanza con el enrollamiento.
+Unir la geometría de Raup con la pigmentación de Meinhardt no es una ocurrencia de esta app: es lo que hicieron Fowler, Meinhardt y Prusinkiewicz en 1992. El registro espacio-tiempo se envuelve sobre la concha: el borde da la vuelta a la abertura y el tiempo avanza con el enrollamiento.
 
 ## Cómo usar la app
 
@@ -111,8 +111,8 @@ Si es tu primera vez, el botón **Crea tu propia concha** (arriba de la barra la
 2. **Mueve W, D, T y S** y observa cómo cambia la concha. W tiene dos escalas: **Lin** (1–10, para afinar caracoles y ammonites) y **Log** (1–10⁴, para bivalvos); pasa sola a Log cuando W supera 10.
 3. **Explora el morfoespacio** en el panel desplegable: pincha o arrastra para elegir W y D. Es un corte del cubo W–D–T de Raup con el T actual: T, S y N no cambian, y las regiones de los grupos que no existen con ese T aparecen atenuadas. Pincha en el nombre de un grupo para cargar una concha típica, y cambia el eje W entre 1–10 (caracoles y cefalópodos en detalle) y 1–10⁴ (con los bivalvos).
 4. **Cambia el modo de dibujo**: *Líneas* (malla de líneas, por defecto), *Sólido* (superficie con luces y sombras) o *Ambos*. Con relieve, la malla de líneas lo dibuja como una ilustración: líneas sobre las crestas de costillas y cordones, y cada espina perfilada.
-5. **Usa las vistas estándar** de la malacología: 3/4, apertural (de frente a la apertura), dorsal, apical (desde el ápice), umbilical (desde la base) y perfil. Con el ratón puedes rotar (arrastrar), hacer zoom (rueda) y desplazar (clic derecho). Los tres botones de la derecha cambian la orientación: eje vertical, eje horizontal (para ver de frente un nautilus o un ammonites) o giro libre, para girar la concha como si la tuvieras en la mano.
-6. **Pulsa *Animate growth*** para ver crecer la concha desde el ápice hasta la apertura.
+5. **Usa las vistas estándar** de la malacología: 3/4, apertural (de frente a la abertura), dorsal, apical (desde el ápice), umbilical (desde la base) y perfil. Con el ratón puedes rotar (arrastrar), hacer zoom (rueda) y desplazar (clic derecho). Los tres botones de la derecha cambian la orientación: eje vertical, eje horizontal (para ver de frente un nautilus o un ammonites) o giro libre, para girar la concha como si la tuvieras en la mano.
+6. **Pulsa *Animate growth*** para ver crecer la concha desde el ápice hasta la abertura.
 7. **Abre *Equation*** para ver la fórmula general y la misma fórmula con los valores actuales, y ***About*** para la explicación detallada de los dos modelos.
 8. **Añade relieve** en la pestaña **Ornamento**: elige un ejemplo o cambia el número y la altura de costillas, cordones y espinas, cada uno en su sección plegable (se abren solas las que tiene la concha). El modo **Avanzado** añade anchuras, asimetría, quilla, cambio con el crecimiento y el modelo mecánico de los cordones. **Quitar ornamentación** vuelve a la concha lisa.
 9. **Píntala** en la pestaña **Pigmento · Meinhardt**: al entrar, las líneas desaparecen y la concha se ve sólida, en un color liso. Tú eliges el patrón en la galería, que muestra cada uno (Nautilus, Cepaea y Naticarius) con su miniatura; la opción **Solid colour** vuelve a la concha lisa. En la vista **Simple**, los controles cambian el patrón de forma gradual: **tamaño del patrón**, **tiempo de crecimiento**, **irregularidad**, **cantidad de pigmento** y la **semilla** (otra variación del mismo patrón). La vista **Advanced** muestra además el modelo y todas sus constantes, así que desde ahí se controla todo, y el **perfil del borde**: el activador y el inhibidor (o el sustrato) a lo largo del borde en el instante que elijas pinchando en el registro espacio-tiempo, con el umbral de pigmentación. El registro espacio-tiempo se puede ver **en el tiempo** (el diagrama de Meinhardt, con la misma altura para cada vuelta) o como **concha desenrollada** (con las proporciones reales: un abanico que se abre desde el ápice). Las ecuaciones de Meinhardt, con los valores actuales, están en *Equation*.

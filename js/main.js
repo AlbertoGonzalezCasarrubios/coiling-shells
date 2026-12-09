@@ -760,7 +760,10 @@ initChallenge({
   schedulePattern,
   selectPattern,
   setPatternOn,
-  targetGeometry: (p) => surfaceGeometry(buildAtQuality({ ...state, ...p })),
+  targetBuild: (p) => {
+    const shell = buildAtQuality({ ...state, ...p });
+    return { geometry: surfaceGeometry(shell), axis: shell.axis };
+  },
 });
 
 // Undo (ui/undo.js)
@@ -837,7 +840,10 @@ startUndo(); // undo history starts from the state the page opened with
 
 loopStarted = true;
 renderer.setAnimationLoop((now) => {
-  if (welcomeDlg.open) return; // the guide covers the viewer: no need to draw it
+  // The guide covers the viewer, and the Theory and Controls windows cover it with a
+  // blurred backdrop: drawing a frame under the blur makes the browser blur the page
+  // again, which some browsers show as a flicker. The viewer resumes when they close
+  if (welcomeDlg.open || infoDialog.open || controlsDlg.open) return;
   if (growAnim) stepGrow(now);
   if (dirty) {
     dirty = false;

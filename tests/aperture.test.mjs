@@ -127,9 +127,7 @@ test('the inclinations of the presets are those measured by Noshita, Asami & Ubu
   // Each preset and the shells its values come from (the mean when there are two, to three
   // decimals), as in provenance.js
   const FROM = {
-    caracol: ['Helix pomatia'],
     turritella: ['Turritella rubescens', 'Turritella fortilirata'],
-    planorbis: ['Planorbarius corneus'],
     physa: ['Physa acuta'],
     epitonium: ['Epitonium scalare'],
     cancellaria: ['Cancellaria nodulifera', 'Cancellaria spengleriana'],
