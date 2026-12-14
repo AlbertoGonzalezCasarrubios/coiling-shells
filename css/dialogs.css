@@ -44,6 +44,9 @@
 /* The About text scrolls: it takes the focus so it can be scrolled with the keyboard */
 .info-body:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .tab-panel { display: flex; flex-direction: column; gap: 18px; }
+/* The height a short tab is given on changing tab (showTab) applies at once: with
+   "reduce motion" every property would otherwise get a transition (base.css) */
+.tab-panel { transition: none; }
 
 /* ---------- About dialog pages ---------- */
 .info-tabs {
@@ -72,6 +75,12 @@
 
 /* ---------- Export dialog ---------- */
 .info.export { width: min(920px, calc(100vw - 32px)); }
+/* A short question in the app's own style, over another window */
+.info.confirm { width: min(420px, calc(100vw - 32px)); }
+.confirm-body { padding: 20px 22px 18px; }
+.confirm-body h2 { margin: 0 0 8px; font-size: 17px; font-weight: 600; }
+.confirm-body p { margin: 0; font-size: 14px; line-height: 1.5; color: var(--muted); }
+.confirm-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
 .export-body { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding-top: 14px; }
 .ex-card {
   display: flex; flex-direction: column; gap: 10px;
@@ -150,10 +159,6 @@
 kbd { font-family: var(--mono); font-size: 12px; padding: 1px 5px; border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 4px; background: var(--surface-2); }
 
 /* ---------- Shell creator ---------- */
-.create-btn { display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 4px; }
-.create-btn svg { width: 17px; height: 17px; }
-.challenge-btn { background: var(--amber); border-color: var(--amber-border); color: var(--amber-text); font-weight: 600; }
-.challenge-btn:hover { background: color-mix(in srgb, var(--amber) 85%, var(--amber-border)); }
 .info.wizard { width: min(1180px, calc(100vw - 32px)); height: min(760px, calc(100vh - 32px)); max-height: none; display: none; }
 .info.wizard[open] { display: flex; flex-direction: column; }
 .wizard-body { flex: 1; min-height: 0; display: grid; grid-template-columns: 1.45fr 1fr; }
@@ -196,6 +201,26 @@ kbd { font-family: var(--mono); font-size: 12px; padding: 1px 5px; border: 1px s
   .wizard-view { border-right: 0; }
 }
 .wz-pig[hidden] { display: none !important; }
+/* What each step of the creator represents, with a link to its theory page */
+/* A box tinted with the theme colour: soft border, faint wash and a light inner shade */
+.wz-science {
+  padding: 12px 14px;
+  border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);
+  border-radius: 12px;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 9%, var(--surface)), color-mix(in srgb, var(--accent) 3%, var(--surface)));
+  box-shadow: inset 0 1px 6px color-mix(in srgb, var(--accent) 10%, transparent);
+}
+.wz-science strong { color: color-mix(in srgb, var(--accent) 75%, var(--text)); }
+/* Export step: one card per kind of file, the PDF sheet first; the chosen one stays in the accent colour */
+.wz-exports { display: grid; gap: 8px; }
+.wz-export { display: block; width: 100%; padding: 10px 12px; text-align: left; font: inherit; font-size: 13px; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); cursor: pointer; transition: border-color 0.2s ease, background-color 0.2s ease; }
+.wz-export:hover { background: var(--surface-2); border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
+.wz-export small { display: block; margin-top: 2px; font-size: 12px; line-height: 1.35; color: var(--muted); }
+.wz-export[aria-checked='true'] { color: var(--surface); background: var(--accent); border-color: var(--accent); }
+.wz-export[aria-checked='true'] small { color: color-mix(in srgb, var(--surface) 85%, transparent); }
+.wz-export[aria-checked='true']:hover { background: var(--accent); border-color: var(--accent); filter: brightness(1.08); }
+.wz-science p { margin: 0; font-size: 13px; line-height: 1.5; color: var(--text); }
+.wz-science .link-btn { margin-top: 6px; }
 
 /* Challenge: the view split in two halves, target and player's shell */
 .ch-label { position: absolute; top: 10px; z-index: 2; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); background: color-mix(in srgb, var(--surface) 80%, transparent); padding: 3px 8px; border-radius: 6px; pointer-events: none; }
@@ -239,10 +264,30 @@ kbd { font-family: var(--mono); font-size: 12px; padding: 1px 5px; border: 1px s
 .ch-result { flex: none; margin: 10px 16px 0; border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 12px; background: var(--surface-2); }
 .ch-result:not([hidden]) + .wizard-nav { margin-top: 10px; }
 .ch-result.passed { border-color: var(--accent); background: var(--accent-soft); }
+/* After showing the solution there is no score, only the message */
+.ch-result.solved .ch-score { display: none; }
+.ch-result.solved p { margin-top: 0; }
 .ch-result p { margin: 6px 0 0; font-size: 13.5px; line-height: 1.45; }
 .ch-score { display: flex; align-items: center; gap: 10px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .ch-bar { flex: 1; height: 8px; border-radius: 4px; background: linear-gradient(to right, var(--accent) var(--pct, 0%), var(--border) var(--pct, 0%)); }
 .ch-how { margin-top: auto; }
+/* After passing: the target's values next to the player's */
+.ch-compare { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px 12px; border: 1px solid var(--accent); border-radius: var(--radius); background: var(--surface); }
+.ch-compare[hidden], .ch-cmp-morpho[hidden] { display: none; }
+.ch-compare .note { margin: 0; font-size: 12.5px; line-height: 1.45; color: var(--muted); }
+.ch-cmp-table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+.ch-cmp-table th { padding: 4px 6px; border-bottom: 1px solid var(--border); text-align: left; font-size: 11px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); }
+.ch-cmp-table td { padding: 5px 6px; border-bottom: 1px solid var(--border); color: var(--text); }
+.ch-cmp-table th + th, .ch-cmp-table td + td { text-align: right; white-space: nowrap; }
+.ch-swatch { display: inline-block; width: 12px; height: 12px; margin-right: 5px; border: 1px solid var(--border); border-radius: 3px; vertical-align: -2px; }
+.ch-cmp-morpho { display: flex; flex-direction: column; gap: 6px; }
+#chMorpho { display: block; width: 100%; height: 170px; }
+/* Legend of the chart: the same marks as drawChart (a ring in the text colour, a dot in the accent) */
+.ch-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; padding: 0; list-style: none; font-size: 12.5px; color: var(--text); }
+.ch-legend li { display: flex; align-items: center; gap: 6px; }
+.ch-mark { display: inline-block; flex: none; border-radius: 50%; }
+.ch-mark.ring { width: 14px; height: 14px; border: 2.5px solid var(--text); }
+.ch-mark.dot { width: 11px; height: 11px; background: var(--accent); }
 
 /* Boxes of tips, in the pigment tab and in the export window. Last, so that inside a
    dialog their list wins over the general list style of .info-body */

@@ -103,9 +103,9 @@ Unir la geometría de Raup con la pigmentación de Meinhardt no es una ocurrenci
 
 ## Cómo usar la app
 
-Si quieres ponerte a prueba, el botón **Reto: imita la concha** te enseña una concha real con el nombre oculto y te pide que la imites moviendo los controles; una pista te dice qué cambiar y, al acertar, descubres de qué especie se trata. Los niveles van añadiendo parámetros, así que es una buena forma de aprender qué hace cada uno.
+Si quieres ponerte a prueba, **Reto: imita la concha**, en el menú **Actividades** de la barra de arriba, te enseña una concha real con el nombre oculto y te pide que la imites moviendo los controles; una pista te dice qué cambiar y, al acertar, descubres de qué especie se trata y comparas tus valores con los suyos. Si te atascas, tras tres intentos puedes pedir la solución. Los niveles van añadiendo parámetros, así que es una buena forma de aprender qué hace cada uno.
 
-Si es tu primera vez, el botón **Crea tu propia concha** (arriba de la barra lateral) abre una ventana que recorre cinco pasos con controles sencillos: forma, ornamento, color, aspecto y exportación. La concha se ve en grande a la izquierda y puedes girarla mientras la cambias. Al final puedes ponerle nombre y descargar un fondo de pantalla del tamaño de tu pantalla o la ficha en PDF. Todo lo que hagas ahí se queda en la app, así que después puedes seguir afinándolo con los controles completos:
+Si es tu primera vez, **Crea tu propia concha**, en ese mismo menú **Actividades**, abre una ventana que recorre cinco pasos con controles sencillos: forma, ornamento, color, aspecto y exportación. En cada uno, un recuadro explica qué representa esa parte de la concha. La concha se ve en grande a la izquierda y puedes girarla mientras la cambias. Al final puedes ponerle nombre y descargar la ficha en PDF, un modelo 3D para verla o imprimirla, o una imagen. Todo lo que hagas ahí se queda en la app, así que después puedes seguir afinándolo con los controles completos:
 
 1. **Elige un preset** (caracol, Turritella, nautilo, ammonite, almeja…) para partir de una forma real.
 2. **Mueve W, D, T y S** y observa cómo cambia la concha. W tiene dos escalas: **Lin** (1–10, para afinar caracoles y ammonites) y **Log** (1–10⁴, para bivalvos); pasa sola a Log cuando W supera 10.

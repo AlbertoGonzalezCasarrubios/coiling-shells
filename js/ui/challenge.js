@@ -2,7 +2,8 @@
  * The "match the shell" challenge: a window split in two, the target shell (its
  * name hidden) and the player's shell, both in 3D and seen from the same camera,
  * so turning one turns the other; and the sliders of the level.
- * "Check" gives the likeness and a hint; passing reveals the shell. The score,
+ * "Check" gives the likeness and a hint; passing reveals the shell and sets the
+ * target's values next to the player's, with both on Raup's W–D plane. The score,
  * hints, levels and targets live in model/challenge.js.
  *
  * Like the shell creator, the window borrows the app's 3D canvas. The player's
@@ -21,13 +22,14 @@ import { simulatePattern } from '../model/meinhardt.js';
 import { ORNAMENT_DEFAULTS } from '../model/ornament.js';
 import { APERTURE_DEFAULTS } from '../model/raup.js';
 import { ORNAMENT_PRESETS, PATTERN_PRESETS, PRESETS } from '../model/presets.js';
+import { drawMorphoOn } from './morphospace-chart.js';
 import { colorize } from './pigment.js';
 import { welcomeDlg } from './guide.js';
 import { axis, camera, ground, inner, innerMat, renderer, scene, setViewport, shellGroup, solid, solidMat } from './scene.js';
 import { GEO_PARAMS, ORN_PARAMS, RAUP_PARAMS, pauseAddress, state, storage } from './state.js';
 import { loadState, saveState } from './undo.js';
 import { lowestPoint } from './views.js';
-import { $, qsa } from './util.js';
+import { $, f, qsa } from './util.js';
 
 // Provided by main.js through init()
 let PIG_SIMPLE,
@@ -93,6 +95,11 @@ let target = null; // { name, shell, varied }
 let targetSil = null;
 let saved = null; // the player's own shell, to bring back on closing
 let passed = false;
+let lastGuess = null; // the values the player passed with (or last tried, if the solution was shown), for the comparison
+let lastTry = null; // the values of the last check
+let fails = 0; // failed checks in this round: after three the solution can be shown
+let solved = false; // the solution was shown in this round
+const FAILS_FOR_SOLUTION = 3;
 
 const best = () => +(storage.get(PROGRESS_KEY) ?? 0);
 
@@ -109,6 +116,68 @@ function shellName() {
   const { name, pattern: pat } = target;
   const shell = PRESETS[name] ? tPreset(name) : ORNAMENT_PRESETS[name] ? t(`orn.p.${name}`) : tPattern(name);
   return pat && pat !== name ? `${shell} + ${tPattern(pat)}` : shell;
+}
+
+/** A value as the controls show it: a number, a direction of coiling, a kind of pattern or a colour. */
+function valueCell(key, v) {
+  const td = document.createElement('td');
+  if (key === 'hand') td.textContent = t(v === -1 ? 'geo.sinistral' : 'geo.dextral');
+  else if (key === 'patternPreset') td.textContent = tPattern(v);
+  else if (key === 'patternBase' || key === 'patternPigment') {
+    const sw = document.createElement('span');
+    sw.className = 'ch-swatch';
+    sw.style.background = v;
+    td.append(sw, String(v));
+  } else {
+    const d = COLOUR[key] ? PIG_SLIDERS.find((p) => p.key === COLOUR[key]) : SLIDERS.find((p) => p.key === key);
+    td.textContent = d.format ? d.format(v) : f(v, d.digits ?? 2);
+  }
+  return td;
+}
+
+/** The heights of ribs, cords and spines share a name: the row says which. */
+function rowName(key) {
+  const d = SLIDERS.find((p) => p.key === key);
+  return d && ['rib', 'cord', 'spine'].includes(d.group) && key.endsWith('H')
+    ? `${t(`orn.${d.group}s`)} · ${paramName(key)}`
+    : paramName(key);
+}
+
+/**
+ * After passing: the target's values next to the player's, and both shells on Raup's W–D plane.
+ * After showing the solution the player's column is their last attempt.
+ */
+function showCompare() {
+  const L = LEVELS[level - 1];
+  const yours = t(solved ? 'ch.cmp.last' : 'ch.cmp.yours');
+  $('chCmpYours').textContent = yours;
+  $('chLegendYours').textContent = yours;
+  $('chCmpRows').replaceChildren(
+    ...L.keys.map((k) => {
+      const tr = document.createElement('tr');
+      const name = document.createElement('td');
+      name.textContent = rowName(k);
+      tr.append(name, valueCell(k, target.shell[k]), valueCell(k, lastGuess[k]));
+      return tr;
+    }),
+  );
+  const shape = L.parts.includes('shape');
+  $('chCmpMorpho').hidden = !shape;
+  $('chCompare').hidden = false;
+  if (shape) {
+    const canvas = /** @type {HTMLCanvasElement} */ ($('chMorpho'));
+    const marks = [
+      { W: target.shell.W, D: target.shell.D, ring: true },
+      { W: lastGuess.W, D: lastGuess.D },
+    ];
+    drawMorphoOn(canvas, { width: canvas.clientWidth, height: canvas.clientHeight, scale: Math.min(window.devicePixelRatio, 2) }, marks);
+  }
+}
+
+/** The result and the comparison go away as soon as the player changes something. */
+function hideResult() {
+  $('chResult').hidden = true;
+  $('chCompare').hidden = true;
 }
 
 /** The relief and the shape of a target go to the state; colour is left plain. */
@@ -281,6 +350,10 @@ function newRound() {
   target = makeTarget(level);
   targetSil = L.parts.includes('shape') ? silhouettes(target.shell) : null;
   passed = false;
+  solved = false;
+  fails = 0;
+  lastTry = null;
+  $('chSolve').hidden = true;
   drawTarget();
   const start = startShell(level, target.shell);
   applyShell(start);
@@ -288,7 +361,7 @@ function newRound() {
   else setPatternOn(false);
   markDirty();
   syncControls();
-  $('chResult').hidden = true;
+  hideResult();
   $('chNext').hidden = true;
   $('chRestart').hidden = true;
   $('chCheck').hidden = false;
@@ -297,22 +370,25 @@ function newRound() {
 
 function check() {
   const L = LEVELS[level - 1];
-  const guess = { ...target.shell };
-  for (const k of L.keys) guess[k] = k === 'patternPreset' ? kind : COLOUR[k] ? pattern[COLOUR[k]] : state[k];
+  const guess = currentGuess();
   const score = levelScore(level, guess, target.shell, targetSil ?? undefined);
   const hint = bestHint(guess, target.shell, L.keys);
   passed = score >= passScore(level) || !hint;
+  lastTry = guess;
   $('chScore').textContent = t('ch.score', score);
   $('chBar').style.setProperty('--pct', `${score}%`);
   if (passed) {
     $('chMessage').textContent = t(target.varied ? 'ch.passed.varied' : 'ch.passed', shellName());
-    if (level > best()) storage.set(PROGRESS_KEY, String(level));
+    if (level > best() && !solved) storage.set(PROGRESS_KEY, String(level));
     const last = level === LEVELS.length;
     $('chNext').hidden = last;
     // The last level passed: the challenge is complete, and can be played again from the start
     $('chRestart').hidden = !last;
     if (last) $('chMessage').textContent += ' ' + t('ch.done');
   } else {
+    $('chCompare').hidden = true;
+    fails++;
+    $('chSolve').hidden = fails < FAILS_FOR_SOLUTION || solved;
     // Harder levels name the parameter to look at, and only give the direction once it is close
     $('chMessage').textContent =
       hint.dir === 'flip'
@@ -327,7 +403,64 @@ function check() {
   }
   $('chResult').hidden = false;
   $('chResult').classList.toggle('passed', passed);
+  $('chResult').classList.remove('solved');
   syncControls();
+  if (passed) {
+    lastGuess = guess;
+    showCompare();
+    $('chCompare').scrollIntoView({ block: 'nearest' });
+  }
+}
+
+/** The values the player would check now: those of the target, with the free ones taken from the controls. */
+function currentGuess() {
+  const guess = { ...target.shell };
+  for (const k of LEVELS[level - 1].keys) guess[k] = k === 'patternPreset' ? kind : COLOUR[k] ? pattern[COLOUR[k]] : state[k];
+  return guess;
+}
+
+/** After three failed checks the solution is offered: first the app asks whether to show it. */
+function askSolution() {
+  const dlg = /** @type {HTMLDialogElement} */ ($('chConfirm'));
+  dlg.returnValue = '';
+  dlg.showModal();
+}
+
+/**
+ * Once confirmed: the target's values go to the player's shell, and the comparison shows how
+ * far the last attempt was. The level does not count as passed, even if checked again.
+ */
+function showSolution() {
+  const L = LEVELS[level - 1];
+  const s = target.shell;
+  lastGuess = lastTry ?? currentGuess();
+  // The kind of pattern first: choosing it loads that preset's constants and colours
+  if (L.keys.includes('patternPreset')) chooseKind(s.patternPreset);
+  for (const k of L.keys) {
+    if (k === 'patternPreset') continue;
+    if (COLOUR[k]) pattern[COLOUR[k]] = s[k];
+    else state[k] = s[k];
+  }
+  $('hand').value = String(state.hand);
+  if (L.parts.includes('colour')) {
+    for (const d of PIG_SLIDERS) pigControls[d.id.slice(3)].set(pattern[d.key]);
+    $('pigBase').value = pattern.base;
+    $('pigColor').value = pattern.pigment;
+    computePattern();
+  }
+  markDirty();
+  solved = true;
+  passed = false;
+  $('chSolve').hidden = true;
+  $('chScore').textContent = '';
+  $('chResult').classList.remove('passed');
+  $('chResult').classList.add('solved');
+  $('chMessage').textContent = t('ch.solved', shellName());
+  $('chResult').hidden = false;
+  $('chNext').hidden = level === LEVELS.length;
+  syncControls();
+  showCompare();
+  $('chCompare').scrollIntoView({ block: 'nearest' });
 }
 
 /** The player picks a kind of pattern: the app loads that preset (constants and colours). */
@@ -401,7 +534,7 @@ export function initChallenge(ctx) {
       pattern[key] = e.target.value;
       $(side).value = e.target.value;
       paintPattern();
-      $('chResult').hidden = true;
+      hideResult();
     });
   }
   // Colour level: the kinds of pattern and the simple pigment sliders, bound to the app's pattern
@@ -411,7 +544,7 @@ export function initChallenge(ctx) {
     b.dataset.kind = key;
     b.addEventListener('click', () => {
       chooseKind(key);
-      $('chResult').hidden = true;
+      hideResult();
     });
     $('chKinds').append(b);
   }
@@ -423,7 +556,7 @@ export function initChallenge(ctx) {
       onChange: () => {
         pigControls[d.id.slice(3)].set(pattern[d.key]);
         schedulePattern();
-        $('chResult').hidden = true;
+        hideResult();
       },
     }),
   );
@@ -432,7 +565,7 @@ export function initChallenge(ctx) {
       compact: true,
       onChange: () => {
         markDirty();
-        $('chResult').hidden = true;
+        hideResult();
       },
     }),
   );
@@ -449,6 +582,10 @@ export function initChallenge(ctx) {
   $('closeChallenge').addEventListener('click', () => challengeDlg.close());
   challengeDlg.addEventListener('close', closeChallenge);
   $('chCheck').addEventListener('click', check);
+  $('chSolve').addEventListener('click', askSolution);
+  $('chConfirm').addEventListener('close', () => {
+    if ($('chConfirm').returnValue === 'ok') showSolution();
+  });
   $('chNew').addEventListener('click', newRound);
   $('chNext').addEventListener('click', () => setLevel(level + 1));
   // Starting again forgets the progress kept in the browser: all of it, or that of one block
@@ -463,4 +600,5 @@ export function initChallenge(ctx) {
 export function relabelChallenge() {
   qsa('#chKinds [data-kind]').forEach((b) => (b.textContent = tPattern(b.dataset.kind)));
   /** @type {HTMLElement} */ (document.querySelector('.ch-how')).textContent = t('ch.how', passScore(level));
+  if (!$('chCompare').hidden) showCompare();
 }

@@ -212,6 +212,12 @@ body.clean .main { height: 100vh; height: 100dvh; }
 }
 .menu-label { margin: 4px 0 -2px; font: 600 11px var(--font); text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); border-top: 1px solid var(--border); padding-top: 10px; }
 #helpMenu .menu { min-width: 180px; gap: 2px; padding: 6px 12px; }
+/* Activities: each entry says in one line what it is for */
+#activitiesMenu .menu { width: 290px; gap: 2px; padding: 6px 12px; }
+.activities-menu .menu-item { align-items: flex-start; padding: 8px; }
+.activities-menu .menu-item svg { margin-top: 2px; }
+.menu-item-name { display: block; font-weight: 600; }
+.activities-menu small { display: block; margin-top: 2px; font-size: 12px; font-weight: 400; line-height: 1.35; color: var(--muted); }
 .chip-menu .menu {
   position: absolute; top: calc(100% + 6px); left: 0; z-index: 5;
   display: flex; flex-direction: column; gap: 8px;

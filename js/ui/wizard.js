@@ -1,12 +1,14 @@
 /**
  * Shell creator: a window that walks through shape → ornament → colour → look
- * → export with simplified controls. It is not a separate program: the 3D
+ * → export with simplified controls, and says what the shape, the ornament and
+ * the colour represent, with a link to each theory page. It is not a separate program: the 3D
  * canvas of the app moves into the window (setViewport), and every control
  * acts on the same state through the handlers of the sidebar, so undo, the
  * page address and every export keep working.
  */
 import { t, tPattern } from '../i18n/i18n.js';
 import { DEFAULT_PRESET, MODEL_DEFAULTS, ORNAMENT_PRESETS, PATTERN_PRESETS, PRESETS } from '../model/presets.js';
+import { openInfo } from './formulas.js';
 import { welcomeDlg } from './guide.js';
 import { renderer, setViewport } from './scene.js';
 import { GEO_PARAMS, ORN_PARAMS, RAUP_PARAMS, state, writeHash } from './state.js';
@@ -23,7 +25,9 @@ let PIG_SIMPLE,
   createParam,
   defaultShellName,
   downloadImage,
+  exportGLB,
   exportPDF,
+  exportSTL,
   fileStem,
   markPatternCustom,
   onOrnamentChange,
@@ -194,7 +198,9 @@ export function initWizard(ctx) {
     createParam,
     defaultShellName,
     downloadImage,
+    exportGLB,
     exportPDF,
+    exportSTL,
     fileStem,
     markPatternCustom,
     onOrnamentChange,
@@ -261,6 +267,8 @@ export function initWizard(ctx) {
   $('wzBack').addEventListener('click', () => showWizardStep(wzStep - 1));
   $('wzNext').addEventListener('click', () => (wzStep === WZ_STEPS - 1 ? wizardDlg.close() : showWizardStep(wzStep + 1)));
   qsa('#wizSteps [data-step]').forEach((b) => b.addEventListener('click', () => showWizardStep(+b.dataset.step)));
+  // Each step says what it represents and links to its page of the Theory window, which opens over the creator
+  qsa('#wizard [data-theory]').forEach((b) => b.addEventListener('click', () => openInfo(b.dataset.theory)));
 
   // Brings the shell of the main view into the creator (an undo step, like any change)
   $('wzImport').addEventListener('click', () => {
@@ -317,13 +325,24 @@ export function initWizard(ctx) {
   $('wzSeed').addEventListener('click', () => $('newSeed').click());
 
   // Export: the same functions as the export window
-  $('wzWallpaper').addEventListener('click', (e) =>
-    busy(e.currentTarget, async () => {
+  // A card chooses the kind of file (and stays marked); the button below downloads it
+  const exporters = {
+    wzPdf: exportPDF,
+    wzGlb: exportGLB,
+    wzStl: exportSTL,
+    wzPng: async () => {
       const { W, H } = chosenSize('screen');
       await downloadImage(renderViewImage(W, H), `${fileStem()}_${W}x${H}`, 'png');
+    },
+  };
+  let chosenExport = 'wzPdf';
+  qsa('#wzExports [role=radio]').forEach((b) =>
+    b.addEventListener('click', () => {
+      chosenExport = b.id;
+      qsa('#wzExports [role=radio]').forEach((o) => o.setAttribute('aria-checked', String(o === b)));
     }),
   );
-  $('wzPdf').addEventListener('click', (e) => busy(e.currentTarget, exportPDF));
+  $('wzDownload').addEventListener('click', (e) => busy(e.currentTarget, exporters[chosenExport]));
   $('wzMore').addEventListener('click', () => {
     wizardDlg.close();
     openExport();

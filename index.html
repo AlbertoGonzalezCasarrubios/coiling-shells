@@ -52,15 +52,6 @@
         </div>
       </header>
 
-      <button type="button" class="btn primary btn-wide create-btn" id="openWizard">
-        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6.5 4.2v11.6L15.8 10z" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>
-        <span data-i18n="wz.open">Create your own shell</span>
-      </button>
-      <button type="button" class="btn btn-wide create-btn challenge-btn" id="openChallenge">
-        <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="10" cy="10" r="3.2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="10" cy="10" r="0.9" fill="currentColor"/></svg>
-        <span data-i18n="ch.open">Challenge: match the shell</span>
-      </button>
-
       <nav class="tabs" role="tablist" data-i18n-title="tab.label">
         <button type="button" role="tab" id="tabbtn-shape" data-tab="shape" aria-controls="tab-shape" aria-selected="true" ><span data-i18n="tab.n.shape">Shape</span><small>Raup</small></button>
         <button type="button" role="tab" id="tabbtn-ornament" data-tab="ornament" aria-controls="tab-ornament" aria-selected="false" tabindex="-1"><span data-i18n="tab.n.ornament">Ornament</span><small data-i18n="tab.n.ornament.sub">relief</small></button>
@@ -408,6 +399,23 @@
               <div id="axis-params" class="sub-params" hidden></div>
               <label class="toggle"><input type="checkbox" id="autoRotate" /><span data-i18n="look.autoRotate">Auto-rotate</span></label>
             </div>
+              </div>
+            </details>
+            <details class="chip-menu" id="activitiesMenu">
+              <summary class="chip" data-i18n-title="tb.activities.hint">
+                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.8l2.1 4.4 4.8.6-3.5 3.3.9 4.8L10 13.6l-4.3 2.3.9-4.8-3.5-3.3 4.8-.6z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+                <span data-i18n="tb.activities">Activities</span>
+                <svg class="caret" viewBox="0 0 20 20" aria-hidden="true"><path d="m6 8 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </summary>
+              <div class="menu activities-menu">
+                <button type="button" class="menu-item" id="openWizard">
+                  <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6.5 4.2v11.6L15.8 10z" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>
+                  <span><span class="menu-item-name" data-i18n="wz.open">Create your own shell</span><small data-i18n="tb.wizard.desc">A guided version, step by step, explaining what each part represents</small></span>
+                </button>
+                <button type="button" class="menu-item" id="openChallenge">
+                  <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="10" cy="10" r="3.2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="10" cy="10" r="0.9" fill="currentColor"/></svg>
+                  <span><span class="menu-item-name" data-i18n="ch.open">Challenge: match the shell</span><small data-i18n="tb.challenge.desc">Match a hidden shell to learn what each parameter does</small></span>
+                </button>
               </div>
             </details>
             <details class="chip-menu" id="helpMenu">
@@ -771,6 +779,10 @@
         <div class="wizard-panels">
           <section class="wizard-panel" data-step="0">
             <p class="note" data-i18n="wz.shape.intro"></p>
+            <div class="wz-science">
+              <p><strong data-i18n="wz.sci.t">What it represents.</strong> <span data-i18n="wz.shape.sci"></span></p>
+              <button type="button" class="link-btn" data-theory="raup" data-i18n="wz.theory">Read more in Theory →</button>
+            </div>
             <label class="field"><span data-i18n="wz.start">Start from</span><select id="wzPreset" class="select"></select></label>
             <button type="button" class="btn btn-wide" id="wzImport" data-i18n="wz.import">Use the shell of the main view</button>
             <div id="wz-shape"></div>
@@ -781,12 +793,20 @@
           </section>
           <section class="wizard-panel" data-step="1" hidden>
             <p class="note" data-i18n="wz.orn.intro"></p>
+            <div class="wz-science">
+              <p><strong data-i18n="wz.sci.t">What it represents.</strong> <span data-i18n="wz.orn.sci"></span></p>
+              <button type="button" class="link-btn" data-theory="ornament" data-i18n="wz.theory">Read more in Theory →</button>
+            </div>
             <label class="field"><span data-i18n="wz.example">Example</span><select id="wzOrn" class="select"></select></label>
             <div id="wz-orn"></div>
             <label class="toggle"><input type="checkbox" id="wzNodules" /><span data-i18n="orn.nodules">Nodules where ribs and cords cross</span></label>
           </section>
           <section class="wizard-panel" data-step="2" hidden>
             <p class="note" data-i18n="wz.colour.intro"></p>
+            <div class="wz-science">
+              <p><strong data-i18n="wz.sci.t">What it represents.</strong> <span data-i18n="wz.colour.sci"></span></p>
+              <button type="button" class="link-btn" data-theory="meinhardt" data-i18n="wz.theory">Read more in Theory →</button>
+            </div>
             <div class="wz-choices" id="wzPatterns" role="radiogroup"></div>
             <div id="wz-pig" class="wz-pig"></div>
             <button type="button" class="btn btn-wide wz-pig" id="wzSeed" data-i18n="wz.seed">Another variant of this pattern</button>
@@ -823,8 +843,13 @@
           <section class="wizard-panel" data-step="4" hidden>
             <p class="note" data-i18n="wz.export.intro"></p>
             <label class="field"><span data-i18n="ex.name">Name of your shell</span><input type="text" id="wzName" class="text" maxlength="60" autocomplete="off" /></label>
-            <button type="button" class="btn primary btn-wide" id="wzWallpaper" data-i18n="wz.wallpaper">Wallpaper for this screen (PNG)</button>
-            <button type="button" class="btn btn-wide" id="wzPdf" data-i18n="wz.pdf">PDF sheet</button>
+            <div class="wz-exports" id="wzExports" role="radiogroup" data-i18n-title="wz.s.export">
+              <button type="button" class="wz-export" id="wzPdf" role="radio" aria-checked="true"><span class="menu-item-name" data-i18n="wz.pdf">PDF sheet</span><small data-i18n="wz.pdf.desc"></small></button>
+              <button type="button" class="wz-export" id="wzGlb" role="radio" aria-checked="false"><span class="menu-item-name" data-i18n="wz.glb">3D model with colour</span><small data-i18n="wz.glb.desc"></small></button>
+              <button type="button" class="wz-export" id="wzStl" role="radio" aria-checked="false"><span class="menu-item-name" data-i18n="wz.stl">For a 3D printer</span><small data-i18n="wz.stl.desc"></small></button>
+              <button type="button" class="wz-export" id="wzPng" role="radio" aria-checked="false"><span class="menu-item-name" data-i18n="wz.png">Image</span><small data-i18n="wz.png.desc"></small></button>
+            </div>
+            <button type="button" class="btn primary btn-wide" id="wzDownload" data-i18n="wz.download">Download</button>
             <button type="button" class="btn btn-wide" id="wzMore" data-i18n="wz.more">More export options…</button>
           </section>
         </div>
@@ -884,6 +909,23 @@
           <section class="wizard-panel">
             <p class="ch-level-name" id="chLevelName"></p>
             <p class="note" id="chIntro"></p>
+            <!-- After passing: the target's values next to the player's, and both in Raup's morphospace -->
+            <section class="ch-compare" id="chCompare" hidden>
+              <h3 class="ch-group-title" data-i18n="ch.cmp.title">Your values and the target’s</h3>
+              <table class="ch-cmp-table">
+                <thead><tr><th data-i18n="ch.cmp.param">Parameter</th><th data-i18n="ch.cmp.target">Target</th><th id="chCmpYours">Your shell</th></tr></thead>
+                <tbody id="chCmpRows"></tbody>
+              </table>
+              <p class="note" data-i18n="ch.cmp.note"></p>
+              <div class="ch-cmp-morpho" id="chCmpMorpho">
+                <canvas id="chMorpho" class="morpho" aria-hidden="true"></canvas>
+                <ul class="ch-legend">
+                  <li><span class="ch-mark ring" aria-hidden="true"></span><span data-i18n="ch.cmp.target">Target</span></li>
+                  <li><span class="ch-mark dot" aria-hidden="true"></span><span id="chLegendYours">Your shell</span></li>
+                </ul>
+                <p class="note" data-i18n="ch.cmp.morpho"></p>
+              </div>
+            </section>
             <!-- The free parameters, in the categories of the main interface -->
             <section class="ch-group" data-group="raup"><h3 class="ch-group-title" data-i18n="raup.title">Raup parameters</h3><div id="ch-g-raup"></div></section>
             <section class="ch-group" data-group="geo">
@@ -919,12 +961,24 @@
         </div>
         <div class="wizard-nav">
           <button type="button" class="btn" id="chNew" data-i18n="ch.new">Another shell</button>
+          <button type="button" class="btn" id="chSolve" data-i18n="ch.solve" hidden>Show the solution</button>
           <button type="button" class="btn primary" id="chCheck" data-i18n="ch.check">Check</button>
           <button type="button" class="btn primary" id="chNext" data-i18n="ch.next" hidden>Next level</button>
           <button type="button" class="btn primary" id="chRestart" data-i18n="ch.restart" hidden>Start again</button>
         </div>
       </div>
     </div>
+  </dialog>
+  <!-- Asked before showing the challenge's solution, over the challenge window -->
+  <dialog class="info confirm" id="chConfirm" aria-labelledby="chConfirmTitle" aria-describedby="chConfirmText">
+    <form method="dialog" class="confirm-body">
+      <h2 id="chConfirmTitle" data-i18n="ch.solve.title">Are you sure you want to see the solution?</h2>
+      <p id="chConfirmText" data-i18n="ch.solve.confirm"></p>
+      <div class="confirm-actions">
+        <button class="btn" value="cancel" autofocus data-i18n="ch.solve.cancel">Keep trying</button>
+        <button class="btn primary" value="ok" data-i18n="ch.solve">Show the solution</button>
+      </div>
+    </form>
   </dialog>
 
   <script type="module" src="js/main.js"></script>

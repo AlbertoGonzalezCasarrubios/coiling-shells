@@ -392,9 +392,14 @@ function updatePrintDims() {
   }, 120);
 }
 
+/** STL for 3D printing, with the size and wall of the export window. */
+export function exportSTL() {
+  downloadBlob(toSTL(printMesh(), shellName()), 'model/stl', `${fileStem()}_${printOptions().size}mm.stl`);
+}
+
 // --- GLB with colour ----------------------------------------------------------
 
-async function exportGLB() {
+export async function exportGLB() {
   const { GLTFExporter } = await import('three/addons/exporters/GLTFExporter.js');
   const group = new THREE.Group();
   // Lines ("Lines" and "Both" modes): plain segments with the line colour
@@ -565,11 +570,7 @@ export function initExport(ctx) {
     }),
   );
   $('exPdf').addEventListener('click', (e) => busy(e.currentTarget, exportPDF));
-  $('exStl').addEventListener('click', (e) =>
-    busy(e.currentTarget, () => {
-      downloadBlob(toSTL(printMesh(), shellName()), 'model/stl', `${fileStem()}_${printOptions().size}mm.stl`);
-    }),
-  );
+  $('exStl').addEventListener('click', (e) => busy(e.currentTarget, exportSTL));
   $('ex3mf').addEventListener('click', (e) =>
     busy(e.currentTarget, async () => {
       downloadBlob(await to3MF(printMesh(), shellName()), 'model/3mf', `${fileStem()}_${printOptions().size}mm.3mf`);

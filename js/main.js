@@ -88,7 +88,9 @@ import {
   chosenSize,
   defaultShellName,
   downloadImage,
+  exportGLB,
   exportPDF,
+  exportSTL,
   fileStem,
   openExport,
   renderViewImage,
@@ -586,8 +588,14 @@ function showTab(name) {
     $(`tab-${tab}`).hidden = name !== tab;
     $(`tab-${tab}`).style.minHeight = '';
   }
-  const lack = scroll + scroller.clientHeight - scroller.scrollHeight;
-  if (lack > 0) $(`tab-${name}`).style.minHeight = `${$(`tab-${name}`).offsetHeight + lack}px`;
+  // scrollHeight is never less than the height of the view: when the content is shorter
+  // than the view the first pass falls short, and the next ones reach the exact height
+  const panel = $(`tab-${name}`);
+  for (let pass = 0; pass < 10; pass++) {
+    const lack = scroll + scroller.clientHeight - scroller.scrollHeight;
+    if (lack <= 0) break;
+    panel.style.minHeight = `${panel.offsetHeight + lack}px`;
+  }
   scroller.scrollTop = scroll;
   if (name === 'pigment') {
     computeThumbs();
@@ -622,12 +630,11 @@ $('ovProfileToggle').addEventListener('change', (e) => {
   $('ovProfile').hidden = !e.target.checked;
   drawProfile();
 });
-// Toolbar menus (view, appearance, help): one open at a time, closed by a click outside or Escape
-const toolbarMenus = [$('viewMenu'), $('lookMenu'), $('helpMenu')];
-// The actions of the help menu open a window: the menu closes behind them
-$('helpMenu')
-  .querySelectorAll('.menu-item')
-  .forEach((b) => b.addEventListener('click', () => ($('helpMenu').open = false)));
+// Toolbar menus (view, appearance, activities, help): one open at a time, closed by a click outside or Escape
+const toolbarMenus = [$('viewMenu'), $('lookMenu'), $('activitiesMenu'), $('helpMenu')];
+// The actions of the activities and help menus open a window: the menu closes behind them
+for (const m of [$('activitiesMenu'), $('helpMenu')])
+  m.querySelectorAll('.menu-item').forEach((b) => b.addEventListener('click', () => (m.open = false)));
 document.addEventListener('pointerdown', (e) => {
   for (const m of toolbarMenus) if (m.open && !m.contains(e.target)) m.open = false;
 });
@@ -725,7 +732,9 @@ initWizard({
   createParam,
   defaultShellName,
   downloadImage,
+  exportGLB,
   exportPDF,
+  exportSTL,
   fileStem,
   markPatternCustom,
   onOrnamentChange,

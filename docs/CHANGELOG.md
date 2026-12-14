@@ -4,6 +4,19 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+### Added
+- *Create your own shell* says what each step represents: in the shape, ornament and colour steps, a short box explains that part of the shell (growth at the edge of the aperture and Raup's four parameters, how ribs and cords form, the pigment as a record of the edge in Meinhardt's models), with a link that opens its page of the Theory window.
+- Passing a level of the challenge sets the player's values next to the target's, and in the levels that judge the shape draws both shells on the W–D plane of Raup's morphospace, since somewhat different values can give very similar shells. A legend names the marks of the chart.
+- After three failed checks in a challenge level, *Show the solution* appears: after a confirmation in the app's own style, it puts the target's values on the player's shell and compares the last attempt with them; the level does not count as passed.
+
+### Changed
+- *Create your own shell* and the challenge have moved from the top of the sidebar to a new *Activities* menu in the toolbar, each with a line on what it is for: they are shortcuts to the app, and the sidebar now starts with the tabs of the models.
+- The last step of *Create your own shell* offers the PDF sheet first, then the 3D model with colour (GLB), the file for 3D printing (STL) and an image of the view, each with a line on what it holds; a card marks the kind of file and *Download* saves it. The wallpaper for the screen is no longer the main option (it is the image, and every size stays in the export window).
+- The *What it represents* boxes have a soft border and background in the theme colour instead of a coloured left edge, and their texts have been revised.
+
+### Fixed
+- On changing to a tab much shorter than the screen, the tab buttons could jump, because the height given to the short tab fell short (the height of the content was read as at least that of the view), and with *reduce motion* the new height only arrived through a transition that did not end; the height is now exact and applies at once.
+
 ## [1.6.0] - 2026-12-09
 
 ### Changed

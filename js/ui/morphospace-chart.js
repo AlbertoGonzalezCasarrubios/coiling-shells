@@ -63,11 +63,28 @@ export function drawMorpho() {
  */
 
 /**
+ * A shell marked on the chart: a filled dot, or a ring.
+ * @typedef {{ W: number, D: number, ring?: boolean }} MorphoMark
+ */
+
+/**
  * @param {HTMLCanvasElement & { labelBoxes?: { x0: number, x1: number, y0: number, y1: number, preset: string }[] }} canvas
  *   labelBoxes: where the region labels are, for clicks
- * @param {OffscreenStyle} [off] for off-screen drawing (PDF)
+ * @param {OffscreenStyle} [off] for off-screen drawing (PDF, the challenge)
+ * @param {MorphoMark[]} [marks] shells to mark instead of the current one, on a chart that
+ *   is only looked at (the challenge): its W axis fits them and the names are not links
  */
-export function drawMorphoOn(canvas, off) {
+export function drawMorphoOn(canvas, off, marks) {
+  const logMax = MORPHO.logMax;
+  if (marks) MORPHO.logMax = marks.some((m) => m.W > 10) ? 4 : 1;
+  try {
+    drawChart(canvas, off, marks);
+  } finally {
+    MORPHO.logMax = logMax;
+  }
+}
+
+function drawChart(canvas, off, marks) {
   const dpr = off ? off.scale : Math.min(window.devicePixelRatio, 2);
   const h = off ? off.height : morphoHeight(canvas);
   if (!off) canvas.style.height = `${h}px`;
@@ -134,7 +151,7 @@ export function drawMorphoOn(canvas, off) {
     ctx.textAlign = 'left';
     ctx.fillStyle = r.tOk(state.T) ? v('--text') : v('--muted');
     ctx.fillText(text, x0, y(d));
-    ctx.fillRect(x0, y(d) + 7, tw, 1); // underline: it is a link
+    if (!marks) ctx.fillRect(x0, y(d) + 7, tw, 1); // underline: it is a link
     canvas.labelBoxes.push({ x0: x0 - 3, x1: x0 + tw + 3, y0: y(d) - 9, y1: y(d) + 10, preset: r.preset });
   }
   ctx.textBaseline = 'alphabetic';
@@ -174,14 +191,21 @@ export function drawMorphoOn(canvas, off) {
   ctx.textAlign = 'left';
   ctx.fillText('D', 4, y(1) + 10);
 
-  // Current shell
-  ctx.beginPath();
-  ctx.arc(x(Math.min(X1, Math.log10(Math.max(1, state.W)))), y(state.D), 5.5, 0, Math.PI * 2);
-  ctx.fillStyle = accent;
-  ctx.fill();
-  ctx.lineWidth = 2;
-  ctx.strokeStyle = v('--surface');
-  ctx.stroke();
+  // Current shell (or the marked ones)
+  for (const m of marks ?? [{ W: state.W, D: state.D }]) {
+    ctx.beginPath();
+    ctx.arc(x(Math.min(X1, Math.log10(Math.max(1, m.W)))), y(m.D), m.ring ? 7 : 5.5, 0, Math.PI * 2);
+    if (m.ring) {
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = v('--text');
+    } else {
+      ctx.fillStyle = accent;
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = v('--surface');
+    }
+    ctx.stroke();
+  }
 }
 
 /** Group name under the pointer, if any. */
