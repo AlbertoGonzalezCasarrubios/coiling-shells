@@ -486,9 +486,10 @@ const TOUR = String.raw`(async () => {
     const hidden = () => $('p-ribH').closest('.param').classList.contains('absent');
     const ribs = $('p-ribN').closest('.param').querySelector('input[type=number]');
     const before = ribs.value;
-    const set = async (v) => { ribs.value = v; ribs.dispatchEvent(new Event('input')); await sl(300); };
-    await set('0'); const smoothHidden = hidden();
-    await set('12'); log.presence = smoothHidden && !hidden();
+    // Waits for the change instead of a fixed time (slow CI machines)
+    const set = (v) => { ribs.value = v; ribs.dispatchEvent(new Event('input')); };
+    set('0'); const smoothHidden = await until(hidden, 5000);
+    set('12'); log.presence = smoothHidden && (await until(() => !hidden(), 5000));
     ribs.value = before; ribs.dispatchEvent(new Event('input')); await sl(300);
   }
   $('tabbtn-shape').click(); $('raupTheory').click(); await sl(800);
