@@ -4,6 +4,8 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-14
+
 ### Added
 - *Create your own shell* says what each step represents: in the shape, ornament and colour steps, a short box explains that part of the shell (growth at the edge of the aperture and Raup's four parameters, how ribs and cords form, the pigment as a record of the edge in Meinhardt's models), with a link that opens its page of the Theory window.
 - Passing a level of the challenge sets the player's values next to the target's, and in the levels that judge the shape draws both shells on the W–D plane of Raup's morphospace, since somewhat different values can give very similar shells. A legend names the marks of the chart.
@@ -197,7 +199,8 @@ First release in its own repository. The app was previously published as `shells
 - Automated test suite (`npm test`) with continuous integration.
 - Licences: MIT for the code and CC BY 4.0 for texts and images.
 
-[Unreleased]: https://github.com/AlbertoGonzalezCasarrubios/coiling-shells/compare/v1.6.0...HEAD
+[Unreleased]: https://github.com/AlbertoGonzalezCasarrubios/coiling-shells/compare/v1.7.0...HEAD
+[1.7.0]: https://github.com/AlbertoGonzalezCasarrubios/coiling-shells/releases/tag/v1.7.0
 [1.6.0]: https://github.com/AlbertoGonzalezCasarrubios/coiling-shells/releases/tag/v1.6.0
 [1.5.0]: https://github.com/AlbertoGonzalezCasarrubios/coiling-shells/releases/tag/v1.5.0
 [1.4.0]: https://github.com/AlbertoGonzalezCasarrubios/coiling-shells/releases/tag/v1.4.0
