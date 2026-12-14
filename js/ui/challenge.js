@@ -105,6 +105,7 @@ const best = () => +(storage.get(PROGRESS_KEY) ?? 0);
 
 function paramName(key) {
   if (key === 'hand') return t('geo.hand');
+  if (key === 'patternPreset') return t('pig.preset');
   if (key === 'patternBase') return t('pig.base');
   if (key === 'patternPigment') return t('pig.pigment');
   if (COLOUR[key]) return tParam(PIG_SLIDERS.find((d) => d.key === COLOUR[key]).i18n).name;

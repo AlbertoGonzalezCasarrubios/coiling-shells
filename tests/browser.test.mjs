@@ -448,19 +448,22 @@ const TOUR = String.raw`(async () => {
   log.chNext = !$('chNext').hidden;
   // Passing shows the target's value next to the player's, and both in the morphospace
   log.chCompare = !$('chCompare').hidden && $('chCmpRows').rows.length === 1 && !$('chCmpMorpho').hidden && $('chMorpho').width > 0;
-  // After three failed checks the solution can be shown, once confirmed in the app's own window
+  log.chAddressPaused = location.hash === before.hash;
+  // After three failed checks the solution can be shown, once confirmed in the app's own window. In the
+  // colour level the player starts from another kind of pattern, so the checks always fail; the solution
+  // brings the target's values (the kind of pattern among them), and the level is not stored as passed
   {
-    $('chNew').click(); await sl(1200);
-    for (let i = 0; i < 3; i++) { $('chCheck').click(); await sl(150); }
+    document.querySelector('#chLevels [data-level="7"]').click(); await sl(1500);
+    for (let i = 0; i < 3; i++) { $('chCheck').click(); await sl(200); }
     const offered = !$('chSolve').hidden;
     $('chSolve').click(); await sl(200);
     const asked = $('chConfirm').open;
-    document.querySelector('#chConfirm button[value=ok]').click(); await sl(800);
-    const shown = $('chResult').classList.contains('solved') && !$('chCompare').hidden && $('chSolve').hidden;
+    document.querySelector('#chConfirm button[value=ok]').click();
+    await until(() => $('chResult').classList.contains('solved'), 5000);
+    const shown = !$('chCompare').hidden && $('chCmpRows').rows.length > 1 && $('chSolve').hidden;
     $('chCheck').click(); await sl(300);
-    log.chSolve = offered && asked && shown && $('chResult').classList.contains('passed');
+    log.chSolve = offered && asked && shown && $('chResult').classList.contains('passed') && localStorage.getItem('coiling-shells.challenge') === '1';
   }
-  log.chAddressPaused = location.hash === before.hash;
   // The colour level: the target gets its own pattern, the player chooses a kind and checks
   document.querySelector('#chLevels [data-level="7"]').click(); await sl(1500);
   document.querySelector('#chKinds [data-kind]').click(); await sl(1500);
