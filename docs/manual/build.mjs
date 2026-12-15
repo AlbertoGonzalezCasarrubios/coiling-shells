@@ -288,6 +288,11 @@ async function shoot(cdp, base, lang, only) {
       await sleep(500);
     }
     await sleep(shot.wait ?? 5000);
+    // Number fields show their value in the number format of the system's language (2,40 in
+    // Spanish); as text fields they show it as the page holds it (2.40), as in English
+    await cdp.send('Runtime.evaluate', {
+      expression: "document.querySelectorAll('input[type=number]').forEach((i) => { i.type = 'text'; }); 1",
+    });
     const params = { format: 'jpeg', quality: 88 };
     if (shot.clipRect) params.clip = { ...shot.clipRect, scale: 1 };
     if (shot.clip) {
