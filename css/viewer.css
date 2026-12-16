@@ -246,7 +246,7 @@ body.clean .main { height: 100vh; height: 100dvh; }
 .overlay .morpho { cursor: crosshair; touch-action: none; }
 .overlay .profile { height: 110px; }
 .overlay .profile-legend { margin-top: 4px; }
-.overlay input[type='range'] { margin-top: 6px; }
+.overlay .profile-moment { margin-top: 6px; }
 #ovProfileBody[hidden] { display: none; }
 /* The toolbar leaves room for the charts */
 .viewport:has(.overlay:not([hidden])) .viewer-top { right: 324px; }

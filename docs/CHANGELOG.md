@@ -4,6 +4,14 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+### Added
+- The margin profile of the advanced pigment controls has a slider for the moment of growth it shows, from the apex (0 %) to the aperture (100 %), linked to the slider of the profile on the 3D view; clicking or dragging on the space–time record still works.
+
+### Changed
+- Both sliders of the margin profile are labelled (*Moment of growth shown*, apex 0 % to aperture 100 %), and the note under the profile and the Theory window mention them. The Theory window names the *View* menu, formerly *Charts*.
+- The *Activities* menu has a play icon instead of a star.
+- README: the molecules of Meinhardt's models are said to be not known with certainty, rather than not identified in any mollusc.
+
 ## [1.7.0] - 2026-12-14
 
 ### Added

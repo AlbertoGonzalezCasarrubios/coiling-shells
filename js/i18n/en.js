@@ -315,7 +315,6 @@ export default {
   'graphs.morpho': 'Position in the morphospace (W – D)',
   'graphs.profile': 'Activator and inhibitor on the margin',
   'graphs.profile.empty': 'Choose a pattern in the Pigment tab to see the activator and the inhibitor or substrate along the margin.',
-  'graphs.time': 'Moment of growth shown in the profile',
   'tab.shape': 'Shape · Raup',
   'tab.pigment': 'Pigment · Meinhardt',
   'look.hint': 'Colours, background, mesh resolution, lines and coiling axis',
@@ -379,8 +378,11 @@ export default {
   'pig.profile.b': 'Substrate b',
   'pig.profile.threshold': 'pigment threshold',
   'pig.profile.time': 'time',
+  'pig.profile.moment': 'Moment of growth shown',
+  'pig.profile.apex': 'apex (0 %)',
+  'pig.profile.aperture': 'aperture (100 %)',
   'pig.profile.hint':
-    'Concentrations along the aperture margin at one moment, each relative to its maximum. Click or drag on the space–time record to choose the moment. Pigment is laid down where the activator rises above the threshold.',
+    'Concentrations along the aperture margin at one moment, each relative to its maximum. Choose the moment with the slider, or by clicking or dragging on the space–time record. Pigment is laid down where the activator rises above the threshold.',
   'pig.state.extinct':
     'No pattern: with these values the activator dies out and the shell stays unpigmented. Try a preset or one of the recipes below.',
   'pig.notice.extinct': 'No pattern: with these values the activator dies out and the shell stays unpigmented.',

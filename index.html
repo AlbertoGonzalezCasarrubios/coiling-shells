@@ -239,6 +239,11 @@
               <span class="lg-b" id="profileSecond">Inhibitor h</span>
               <span class="lg-t" data-i18n="pig.profile.threshold">pigment threshold</span>
             </div>
+            <label class="profile-moment">
+              <span class="profile-moment-label" data-i18n="pig.profile.moment">Moment of growth</span>
+              <input type="range" id="profileSlider" min="0" max="1000" step="1" value="1000" />
+              <span class="range-scale"><span data-i18n="pig.profile.apex">apex</span><span data-i18n="pig.profile.aperture">aperture</span></span>
+            </label>
             <p class="note" data-i18n="pig.profile.hint"></p>
           </section>
 
@@ -403,7 +408,7 @@
             </details>
             <details class="chip-menu" id="activitiesMenu">
               <summary class="chip" data-i18n-title="tb.activities.hint">
-                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.8l2.1 4.4 4.8.6-3.5 3.3.9 4.8L10 13.6l-4.3 2.3.9-4.8-3.5-3.3 4.8-.6z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+                <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8.4 6.9v6.2l4.9-3.1z" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>
                 <span data-i18n="tb.activities">Activities</span>
                 <svg class="caret" viewBox="0 0 20 20" aria-hidden="true"><path d="m6 8 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
               </summary>
@@ -499,7 +504,11 @@
                 <span class="lg-b" id="ovProfileSecond">Inhibitor h</span>
                 <span class="lg-t" data-i18n="pig.profile.threshold">pigment threshold</span>
               </div>
-              <input type="range" id="ovProfileRow" min="0" max="1000" step="1" value="1000" data-i18n-title="graphs.time" />
+              <label class="profile-moment">
+                <span class="profile-moment-label" data-i18n="pig.profile.moment">Moment of growth</span>
+                <input type="range" id="ovProfileRow" min="0" max="1000" step="1" value="1000" />
+                <span class="range-scale"><span data-i18n="pig.profile.apex">apex</span><span data-i18n="pig.profile.aperture">aperture</span></span>
+              </label>
             </div>
             <p class="note" id="ovProfileEmpty" data-i18n="graphs.profile.empty" hidden></p>
           </section>

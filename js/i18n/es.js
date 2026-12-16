@@ -317,7 +317,6 @@ export default {
   'graphs.morpho': 'Posición en el morfoespacio (W – D)',
   'graphs.profile': 'Activador e inhibidor en el borde',
   'graphs.profile.empty': 'Elige un patrón en la pestaña Pigmento para ver el activador y el inhibidor o el sustrato a lo largo del borde.',
-  'graphs.time': 'Instante del crecimiento que muestra el perfil',
   'tab.shape': 'Forma · Raup',
   'tab.pigment': 'Pigmento · Meinhardt',
   'look.hint': 'Colores, fondo, resolución de la malla, líneas y eje de enrollamiento',
@@ -382,8 +381,11 @@ export default {
   'pig.profile.b': 'Sustrato b',
   'pig.profile.threshold': 'umbral de pigmento',
   'pig.profile.time': 'tiempo',
+  'pig.profile.moment': 'Instante del crecimiento que se muestra',
+  'pig.profile.apex': 'ápice (0 %)',
+  'pig.profile.aperture': 'abertura (100 %)',
   'pig.profile.hint':
-    'Concentraciones a lo largo del borde de la abertura en un instante, cada una relativa a su máximo. Pincha o arrastra sobre el registro espacio-tiempo para elegir el instante. Se deposita pigmento donde el activador supera el umbral.',
+    'Concentraciones a lo largo del borde de la abertura en un instante, cada una relativa a su máximo. Elige el instante con el deslizador, o pinchando o arrastrando sobre el registro espacio-tiempo. Se deposita pigmento donde el activador supera el umbral.',
   'pig.state.extinct':
     'Sin patrón: con estos valores el activador se extingue y la concha queda sin pigmento. Prueba un preset o una de las recetas de abajo.',
   'pig.notice.extinct': 'Sin patrón: con estos valores el activador se extingue y la concha queda sin pigmento.',

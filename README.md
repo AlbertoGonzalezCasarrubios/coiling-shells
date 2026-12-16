@@ -224,7 +224,7 @@ These are minimal models:
 - **Raup's model** assumes that the aperture keeps the same shape and orientation throughout life (no allometry), and it has no internal structures or hinge.
 - **The ornament** is descriptive: its profiles are chosen, not grown. Spines point along the normal of the surface, and shells with a siphonal canal cannot be drawn. The mechanical model covers only the spiral cords, and only the onset of buckling.
 - **The morphospace regions** of gastropods and ammonoids hold 95 % of two published samples, which do not cover every lineage; the region of bivalves and brachiopods is an approximate outline.
-- **Meinhardt's models** treat the margin as a closed ring of equivalent cells, and the molecules involved have not been identified in any mollusc.
+- **Meinhardt's models** treat the margin as a closed ring of equivalent cells, and the molecules involved are not known with certainty.
 - **The presets** reproduce the type of form or pattern of each species, not particular specimens.
 
 [ROADMAP.md](docs/ROADMAP.md) lists ideas that anyone can pick up: a shared database for the challenge and the classroom, siphonal canals and apertures that are not ellipses, and fitting the parameters to a photo of a real shell.

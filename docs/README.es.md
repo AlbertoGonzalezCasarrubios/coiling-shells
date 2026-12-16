@@ -224,7 +224,7 @@ Son modelos mínimos:
 - **El modelo de Raup** supone que la abertura conserva la misma forma y orientación durante toda la vida (sin alometría), y no incluye estructuras internas ni charnela.
 - **La ornamentación** es descriptiva: sus perfiles se eligen, no crecen. Las espinas apuntan según la normal de la superficie, y las conchas con canal sifonal no se pueden dibujar. El modelo mecánico solo cubre los cordones espirales, y solo el comienzo del pandeo.
 - **Las regiones del morfoespacio** de gasterópodos y ammonoideos contienen el 95 % de dos muestras publicadas, que no cubren todos los linajes; la de bivalvos y braquiópodos es un contorno aproximado.
-- **Los modelos de Meinhardt** tratan el borde como un anillo cerrado de células equivalentes, y las moléculas implicadas no se han identificado en ningún molusco.
+- **Los modelos de Meinhardt** tratan el borde como un anillo cerrado de células equivalentes, y no se conocen con certeza las moléculas que intervienen.
 - **Los presets** reproducen el tipo de forma o de patrón de cada especie, no ejemplares concretos.
 
 [ROADMAP.md](ROADMAP.md) (en inglés) recoge ideas que cualquiera puede desarrollar: una base de datos compartida para el reto y la clase, canales sifonales y aberturas que no son elipses, y ajustar los parámetros a una foto de una concha real.

@@ -438,6 +438,9 @@ div.adv-only.insertion { gap: 4px; }
 .profile-legend span::before { content: ''; display: inline-block; width: 14px; height: 0; margin-right: 5px; vertical-align: middle; border-top: 2.5px solid var(--lg, currentColor); }
 .profile-legend .lg-b::before { border-top-style: dashed; border-top-width: 2px; }
 .profile-legend .lg-t::before { border-top: 1.5px dotted var(--muted); }
+/* The moment of growth that the profile shows, from the apex (0 %) to the aperture (100 %) */
+.profile-moment { display: block; margin-top: 10px; }
+.profile-moment-label { display: block; margin-bottom: 2px; font: 11px var(--font); color: var(--muted); }
 #tab-pigment[data-pmode='advanced'] .spacetime { cursor: crosshair; touch-action: none; }
 .pattern-msg { margin: 0; font-size: 12px; line-height: 1.4; color: var(--text); background: var(--accent-soft); border-radius: 8px; padding: 8px 10px; }
 

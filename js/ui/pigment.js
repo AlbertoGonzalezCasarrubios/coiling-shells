@@ -326,6 +326,10 @@ export function drawProfile() {
   qsa('.lg-b').forEach((el) => el.style.setProperty('--lg', accent));
   $('profileTime').textContent = label;
   drawProfileOn(profileCanvas, row, css);
+  const slider = $('profileSlider');
+  slider.disabled = !patternValues;
+  slider.value = String(Math.round((1000 * row) / (PATTERN_ROWS - 1)));
+  setFill(slider);
 
   // Overlay version on the 3D view: only meaningful with a pattern applied
   if ($('ovProfile').hidden) return;
@@ -333,7 +337,7 @@ export function drawProfile() {
   $('ovProfileBody').hidden = !has;
   $('ovProfileEmpty').hidden = has;
   $('ovProfileTime').textContent = has ? label : '';
-  $('ovProfileRow').value = Math.round((1000 * row) / (PATTERN_ROWS - 1));
+  $('ovProfileRow').value = String(Math.round((1000 * row) / (PATTERN_ROWS - 1)));
   setFill($('ovProfileRow'));
   if (has) drawProfileOn($('profileOv'), row, css);
 }
@@ -795,11 +799,12 @@ export function initPigment(ctx) {
 
   new ResizeObserver(drawProfile).observe(profileCanvas);
 
-  // The moment can also be chosen with the slider of the overlaid profile
-  $('ovProfileRow').addEventListener('input', (e) => {
-    profileRow = Math.round((e.target.value / 1000) * (PATTERN_ROWS - 1));
-    drawSpacetime();
-  });
+  // The moment can also be chosen with the slider of either profile (advanced view and 3D view)
+  for (const id of ['profileSlider', 'ovProfileRow'])
+    $(id).addEventListener('input', (e) => {
+      profileRow = Math.round((e.target.value / 1000) * (PATTERN_ROWS - 1));
+      drawSpacetime();
+    });
 
   spacetime.addEventListener('pointerdown', (e) => {
     capturePointer(spacetime, e);
