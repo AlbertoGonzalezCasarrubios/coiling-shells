@@ -136,6 +136,16 @@ export const inner = new THREE.Mesh(solid.geometry, innerMat);
 inner.receiveShadow = true;
 export const occluder = new THREE.Mesh(solid.geometry, occluderMat);
 occluder.renderOrder = 0;
+// The drawing by default: the triangles of the mesh as they are computed (native
+// 1 px lines, in the colour of the lines); growth and spiral lines can go on top
+export const meshWireMat = new THREE.MeshBasicMaterial({
+  color: $('lineColor').value,
+  wireframe: true,
+  transparent: true,
+  opacity: state.meshOpacity,
+});
+export const meshWire = new THREE.Mesh(solid.geometry, meshWireMat);
+meshWire.renderOrder = 1;
 export const lines = new LineSegments2(new LineSegmentsGeometry(), lineMat);
 lines.renderOrder = 1;
 export const axis = new Line2(new LineGeometry(), axisMat);
@@ -143,7 +153,7 @@ axis.visible = false;
 // The shell lives in a group whose rotation is only a display orientation:
 // the geometry, the equation and the 3D files keep the model frame (z = coiling axis)
 export const shellGroup = new THREE.Group();
-shellGroup.add(solid, inner, occluder, lines, axis);
+shellGroup.add(solid, inner, occluder, meshWire, lines, axis);
 scene.add(shellGroup);
 
 // ---------------------------------------------------------------------------

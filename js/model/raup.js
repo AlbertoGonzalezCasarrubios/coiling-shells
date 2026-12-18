@@ -46,7 +46,7 @@
  * generating curve, which grows with the shell (see ornament.js).
  */
 
-import { growthFactor, makeOrnament } from './ornament.js';
+import { growthFactor, makeOrnament, ORNAMENT_DEFAULTS } from './ornament.js';
 
 /** The aperture of Raup's model: in a plane through the axis, neither turned nor inclined. */
 export const APERTURE_DEFAULTS = { apertureTwist: 0, apertureGamma: 0, apertureDelta: 0 };
@@ -230,6 +230,42 @@ export function unfoldedAperture(p) {
 }
 
 export { bump, hasOrnament } from './ornament.js';
+
+/**
+ * How many lines the drawing has per whorl along the spiral (growth lines) and
+ * around the margin (spiral lines). Without relief they are the numbers asked
+ * for. With ribs (or cords) every crest has a line, and asking for more lines
+ * than crests adds lines evenly spaced between them: the count is then the
+ * nearest multiple of the number of crests.
+ * @param {Partial<ShellParams> & { ringsPerTurn: number, spiralLines: number }} p
+ * @returns {{ rings: number, spiral: number, ribs: boolean, cords: boolean }}
+ */
+export function lineCounts(p) {
+  const o = { ...ORNAMENT_DEFAULTS, ...p };
+  const ribs = o.ribN > 0 && o.ribH > 0,
+    cords = o.cordN > 0 && o.cordH > 0;
+  const onCrests = (asked, crests) => (asked > 0 ? crests * Math.max(1, Math.round(asked / crests)) : 0);
+  return {
+    rings: ribs ? onCrests(p.ringsPerTurn, o.ribN) : Math.max(0, p.ringsPerTurn),
+    spiral: cords ? onCrests(p.spiralLines, o.cordN) : Math.max(0, p.spiralLines),
+    ribs,
+    cords,
+  };
+}
+
+/**
+ * Rounds a mesh resolution up to a multiple of the lines drawn, so every line
+ * lies on a row or column of the mesh and they are all evenly spaced; if that
+ * passes the limit, down to the largest multiple below it.
+ * @param {number} n segments (per whorl, or around the margin)
+ * @param {number} lines lines in the same span
+ * @param {number} [max]
+ */
+export function alignToLines(n, lines, max = Infinity) {
+  if (!(lines > 0) || !Number.isInteger(lines)) return n;
+  const up = Math.ceil(n / lines) * lines;
+  return up <= max ? up : Math.max(lines, Math.floor(max / lines) * lines);
+}
 
 /**
  * Raup's parameters of a shell, without the drawing settings.
@@ -516,7 +552,8 @@ export function buildShell(p) {
   // Lines: spiral lines (constant φ) and growth lines (constant θ). With
   // ornament the drawing follows the relief, like a scientific illustration:
   // growth lines on the crests of the ribs, spiral lines on the crests of the
-  // cords and keel, and each spine outlined as a cone (its base and two profiles).
+  // cords and keel, and each spine outlined as a cone (its base and two
+  // profiles). More lines than crests are spread evenly between them (lineCounts).
   const rowOf = (theta) => Math.round(((theta - thetaMin) / -thetaMin) * nTheta);
   const colOf = (u) => {
     let best = 0,
@@ -531,27 +568,19 @@ export function buildShell(p) {
     return best;
   };
   const cr = orn.crests;
+  const nLines = lineCounts(p);
   const lineIdx = [];
   const usedPhi = new Set();
-  if (p.spiralLines > 0 && cr.cords.length) {
-    for (const u of cr.cords) usedPhi.add(colOf(u));
-  } else {
-    const nSpiral = Math.min(p.spiralLines, segPhi);
-    for (let m = 0; m < nSpiral; m++) usedPhi.add(Math.round((m * segPhi) / nSpiral) % segPhi);
-  }
+  // Cords are evenly spaced along the real margin (u), so are the lines between them
+  for (let m = 0; m < nLines.spiral; m++)
+    usedPhi.add(nLines.cords ? colOf(m / nLines.spiral) : Math.round((m * segPhi) / nLines.spiral) % segPhi);
+  if (p.spiralLines > 0 && (p.keelH ?? 0) > 0) usedPhi.add(colOf((((p.keelPos ?? 0) % 1) + 1) % 1));
   const usedTheta = new Set([cutRow]);
-  if (p.ringsPerTurn > 0 && cr.ribs.length) {
-    for (const t of cr.ribs) {
-      const i = rowOf(t);
-      if (i >= 0 && i <= cutRow) usedTheta.add(i);
-    }
-  } else {
-    const totalRings = p.ringsPerTurn > 0 ? Math.floor(p.turns * p.ringsPerTurn) : 0;
-    for (let m = 1; m <= totalRings; m++) {
-      // count from the aperture towards the apex so the aperture always has a ring
-      const i = nTheta - Math.round((m * p.segPerTurn) / p.ringsPerTurn);
-      if (i >= 0 && i <= cutRow) usedTheta.add(i);
-    }
+  // Counted from the aperture towards the apex, so the aperture always has a
+  // line and, with ribs, so do their crests (the first rib is at the aperture)
+  for (let m = 1; (-2 * Math.PI * m) / nLines.rings >= thetaMin; m++) {
+    const i = rowOf((-2 * Math.PI * m) / nLines.rings);
+    if (i >= 0 && i <= cutRow) usedTheta.add(i);
   }
   // Spine outlines, as index paths on the grid
   const spinePaths = [];

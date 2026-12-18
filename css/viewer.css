@@ -261,6 +261,26 @@ body.clean .main { height: 100vh; height: 100dvh; }
 
 /* The three lines are highlighted while the side panel is hidden */
 #toggleSidebar[aria-expanded='false'] { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 50%, var(--border)); }
+/* While the panel is shown the three lines turn into an arrow pointing left at a
+   bar: the upper and lower lines shorten and swing about their left ends to the
+   tip of the arrow, the middle one shortens to its shaft, and the bar grows.
+   Same duration and curve as the panel, so both move together. */
+.sidebar-icon path {
+  transform-box: view-box;
+  stroke-dasharray: 13 20;
+  transition:
+    transform 0.3s cubic-bezier(0.3, 0.8, 0.25, 1),
+    stroke-dasharray 0.3s cubic-bezier(0.3, 0.8, 0.25, 1),
+    stroke-dashoffset 0.3s cubic-bezier(0.3, 0.8, 0.25, 1),
+    opacity 0.2s;
+}
+.sidebar-icon .si-top { transform-origin: 3.5px 5.5px; }
+.sidebar-icon .si-bot { transform-origin: 3.5px 14.5px; }
+.sidebar-icon .si-bar { transform-origin: 3.5px 10px; transform: scaleY(0); opacity: 0; }
+#toggleSidebar[aria-expanded='true'] .si-top { transform: translate(4px, 4.5px) rotate(-45deg); stroke-dasharray: 5.66 20; }
+#toggleSidebar[aria-expanded='true'] .si-bot { transform: translate(4px, -4.5px) rotate(45deg); stroke-dasharray: 5.66 20; }
+#toggleSidebar[aria-expanded='true'] .si-mid { stroke-dasharray: 9 20; stroke-dashoffset: -4; }
+#toggleSidebar[aria-expanded='true'] .si-bar { transform: none; opacity: 1; }
 /* Undo: an icon-only chip */
 .chip.icon-only { padding-inline: 8px; }
 .chip:disabled { opacity: 0.4; cursor: default; }

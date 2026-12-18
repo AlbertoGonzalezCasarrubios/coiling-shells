@@ -336,6 +336,9 @@ input[type='range']:focus-visible::-moz-range-thumb { box-shadow: var(--knob-edg
 .refs { margin-top: auto; font-size: 11px; color: var(--muted); line-height: 1.45; border-top: 1px solid var(--border); padding-top: 12px; }
 .refs p { margin: 0; }
 .refs .license { margin-top: 6px; }
+/* The repository link carries the GitHub mark, at the height of the text */
+.refs .source-link { display: inline-flex; align-items: center; gap: 3px; }
+.refs .source-link svg { width: 11px; height: 11px; flex: none; }
 .refs a, .info-body a { color: var(--accent); }
 
 .palettes { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
@@ -464,7 +467,7 @@ div.adv-only.insertion { gap: 4px; }
 .mech-canvas { width: 100%; height: 190px; display: block; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
 .mech-out { font-family: var(--mono); font-size: 12px; }
 
-/* ---------- Side panel hidden (the three lines of the toolbar) ----------
+/* ---------- Side panel hidden (the button at the left of the toolbar) ----------
    Its column folds to nothing and the 3D view takes the whole width; the panel
    stays in the page, so every control keeps its state. */
 body.no-sidebar .app { grid-template-columns: 0 1fr; }

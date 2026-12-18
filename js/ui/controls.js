@@ -6,8 +6,8 @@
 import { t, tParam } from '../i18n/i18n.js';
 import { ornPresetKey, ornPresetSel } from './ornament-tab.js';
 import { ORNAMENT_NEEDS } from '../model/ornament.js';
-import { lineMat } from './scene.js';
-import { APERTURE_KEYS, APERTURE_PARAMS, GEO_PARAMS, RAUP_PARAMS, VIS_PARAMS, roundAperture, state } from './state.js';
+import { lineMat, meshWireMat } from './scene.js';
+import { APERTURE_KEYS, APERTURE_PARAMS, GEO_PARAMS, MESH_PARAMS, RAUP_PARAMS, VIS_PARAMS, roundAperture, state } from './state.js';
 import { apertureBreaks, unfoldedAperture } from '../model/raup.js';
 import { $, f, qsa } from './util.js';
 
@@ -208,5 +208,8 @@ export function initControls(ctx) {
         else markDirty();
       },
     }),
+  );
+  MESH_PARAMS.forEach((d) =>
+    createParam(d, $('mesh-params'), { compact: true, onChange: () => (meshWireMat.opacity = state.meshOpacity) }),
   );
 }

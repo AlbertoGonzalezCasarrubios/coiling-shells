@@ -236,7 +236,7 @@ Blue: what the user moves. Grey: the two state objects. Green: computation. Ligh
 3. **Mirror valve.** If `mirror` is set, the vertices are duplicated and reflected (y → −y), and the winding of the copy is reversed so its normals still point outwards.
 4. **Normalisation.** The shell is centred and scaled so that its largest dimension equals `size`, so the camera never needs to reframe. The complete shell is always used, even while the growth animation shows only part of it, so the scale does not change as it grows.
 5. **Triangles.** Each grid cell is split into two triangles, with front faces pointing out of the tube: both the dextral sense and the mirror reflection reverse the winding, and `raup.js` compensates for both.
-6. **Lines.** Spiral lines have constant φ; growth lines have constant θ (successive positions of the aperture). Rings are counted from the aperture towards the apex so that the final aperture always has one.
+6. **Lines.** Spiral lines have constant φ; growth lines have constant θ (successive positions of the aperture). Rings are counted from the aperture towards the apex so that the final aperture always has one. With ribs or cords every crest has a line, and more lines than crests are spread evenly between them (`lineCounts`); `main.js` makes the mesh a multiple of the lines (`alignToLines`), so they are all evenly spaced.
 7. **Vertex colours** for the growth bands of the solid mode.
 8. **Texture coordinates.** u is the **arc length** along the elliptical aperture (not the angle φ), so the cells of the pigmentation model are evenly spaced along the real margin, also when S ≠ 1. v is uniform in θ (0 at the apex, 1 at the aperture). The column φ = 2π repeats φ = 0 so the texture does not wrap inside the last triangle; the viewer then averages the normals of that seam (`fixSeamNormals`) so it is invisible under lighting.
 
@@ -289,7 +289,7 @@ In `js/ui/pigment.js` the result is coloured with a **pigmentation threshold**, 
 
 ## Rendering (`js/ui/scene.js`, `js/ui/views.js` and the render loop in `main.js`)
 
-- **Modes.** *Lines* draws only the lines; *Solid* the surface with `MeshStandardMaterial`, a directional light with soft shadows, a hemisphere light and an environment map (`RoomEnvironment`); *Both* draws both.
+- **Modes.** *Lines* draws only lines: by default the mesh itself (a `MeshBasicMaterial` with `wireframe`, native 1 px lines with an opacity of its own) and, if chosen in Appearance, the growth and spiral lines, alone or on top of it; *Solid* the surface with `MeshStandardMaterial`, a directional light with soft shadows, a hemisphere light and an environment map (`RoomEnvironment`); *Both* draws both.
 - **Lines with a width.** Native WebGL lines are always 1 px wide, so `LineSegments2` with `LineMaterial` is used. The coiling axis is a dashed `Line2` whose width (`state.axisWidth`, 1 px by default) can be changed.
 - **Hidden-line removal.** In *Lines* mode the surface is drawn with `colorWrite: false`: it only writes to the depth buffer and hides the back lines. A `polygonOffset` pushes the surface back slightly so the visible lines do not flicker.
 - **Axes gizmo.** A second scene with an orthographic camera that copies the orientation of the main camera and is drawn in a corner with `setScissor` / `setViewport`.

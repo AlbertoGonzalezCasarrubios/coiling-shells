@@ -1,7 +1,7 @@
 // Tests for Raup's coiling model (js/raup.js).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildShell } from '../js/model/raup.js';
+import { buildShell, lineCounts, alignToLines } from '../js/model/raup.js';
 
 const base = {
   W: 2.4,
@@ -253,15 +253,58 @@ function lineRowsAndColumns(shell) {
   return { rows, columns };
 }
 
+test('asking for more lines than crests adds lines evenly spaced between them', () => {
+  const ribbed = { ...base, ribN: 12, ribH: 0.1, ribW: 0.4, cordN: 8, cordH: 0.08, cordW: 0.4 };
+  // The counts are the nearest multiple of the crests; fewer lines than crests still mark every crest
+  assert.deepEqual(lineCounts({ ...ribbed, ringsPerTurn: 28, spiralLines: 18 }), { rings: 24, spiral: 16, ribs: true, cords: true });
+  assert.equal(lineCounts({ ...ribbed, ringsPerTurn: 5, spiralLines: 0 }).rings, 12);
+  assert.equal(lineCounts({ ...ribbed, ringsPerTurn: 0, spiralLines: 0 }).spiral, 0);
+  // Without relief the numbers asked for
+  assert.deepEqual(lineCounts({ ...base, ringsPerTurn: 37, spiralLines: 30 }), { rings: 37, spiral: 30, ribs: false, cords: false });
+  // On a mesh aligned to the lines, every crest has a line and the lines are evenly spaced
+  const L = lineCounts({ ...ribbed, ringsPerTurn: 36, spiralLines: 16 });
+  const shell = buildShell({
+    ...ribbed,
+    ringsPerTurn: 36,
+    spiralLines: 16,
+    segPerTurn: alignToLines(96, L.rings),
+    segPhi: alignToLines(48, L.spiral),
+  });
+  const { rows, columns } = lineRowsAndColumns(shell);
+  const gaps = (set) =>
+    new Set(
+      [...set]
+        .sort((a, b) => a - b)
+        .map((v, k, a) => (k ? v - a[k - 1] : null))
+        .slice(1),
+    );
+  assert.equal(rows.size, 36 * 4.5 + 1);
+  assert.equal(gaps(rows).size, 1, 'growth lines evenly spaced');
+  assert.equal(columns.size, 16);
+  assert.equal(gaps(columns).size, 1, 'spiral lines evenly spaced');
+  // Without relief too, whatever the number (it used to be rounded to the rows of the mesh)
+  for (const n of [30, 36, 40]) {
+    const plain = lineRowsAndColumns(
+      buildShell({ ...base, spiralLines: n, ringsPerTurn: n, segPerTurn: alignToLines(96, n), segPhi: alignToLines(48, n) }),
+    );
+    assert.equal(plain.columns.size, n);
+    assert.equal(gaps(plain.columns).size, 1);
+    assert.equal(gaps(plain.rows).size, 1);
+  }
+  assert.equal(alignToLines(96, 36), 108);
+  assert.equal(alignToLines(250, 48, 256), 240, 'below the limit');
+  assert.equal(alignToLines(96, 0), 96);
+});
+
 test('with ornament the line drawing follows the relief', () => {
   const plain = lineRowsAndColumns(buildShell(base));
   assert.equal(plain.columns.size, 16, 'spiral lines');
   assert.equal(plain.rows.size, 24 * 4.5 + 1, 'growth lines, and the aperture');
   // Ribs: one growth line on each crest (12 per whorl over 4.5 whorls, the first one at the aperture)
-  const ribs = lineRowsAndColumns(buildShell({ ...base, ribN: 12, ribH: 0.1, ribW: 0.4 }));
+  const ribs = lineRowsAndColumns(buildShell({ ...base, ringsPerTurn: 12, ribN: 12, ribH: 0.1, ribW: 0.4 }));
   assert.equal(ribs.rows.size, 12 * 4.5 + 1);
   // Cords: one spiral line on each crest
-  const cords = lineRowsAndColumns(buildShell({ ...base, cordN: 7, cordH: 0.08, cordW: 0.4 }));
+  const cords = lineRowsAndColumns(buildShell({ ...base, spiralLines: 7, cordN: 7, cordH: 0.08, cordW: 0.4 }));
   assert.equal(cords.columns.size, 7);
   // Spines: each one is outlined as a cone; spines that have not grown yet are not drawn
   const spines = { ...base, spineN: 6, spineH: 0.5, spineW: 0.4, spinePos: 0 };

@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineGeometry } from 'three/addons/lines/LineGeometry.js';
-import { buildShell } from './model/raup.js';
+import { buildShell, lineCounts, alignToLines } from './model/raup.js';
 import { $, fixSeamNormals, qsa } from './ui/util.js';
 import {
   LANG_KEY,
@@ -30,6 +30,8 @@ import {
   ground,
   inner,
   lineMat,
+  meshWire,
+  meshWireMat,
   lines,
   occluder,
   renderer,
@@ -143,26 +145,26 @@ function markDirty() {
 }
 
 /**
- * Builds a shell at the mesh resolution of the current quality setting.
+ * Builds a shell at the mesh resolution of its quality setting.
  * @param {typeof state} p shape, ornament and drawing settings (as in state)
  */
 function buildAtQuality(p) {
-  const q = QUALITY[state.quality];
+  const q = QUALITY[p.quality];
   // With a high W almost the whole shell lies in the last fraction of a whorl
   // (bivalves): θ is refined so the mesh and the growth lines are not sparse.
   const boost = Math.max(1, Math.log10(p.W));
   // Ornament needs about six segments across each rib, cord and spine, within a vertex budget
   const res = ornamentResolution(p);
-  const segPhi = Math.min(256, Math.max(q.segPhi, res.phi));
-  let segPerTurn = Math.max(Math.round(q.segPerTurn * boost), Math.round(res.perTurn * boost));
-  segPerTurn = Math.min(segPerTurn, Math.max(q.segPerTurn, Math.floor(500000 / (segPhi * Math.max(p.turns, 0.25)))));
-  return buildShell({
-    ...p,
-    segPhi,
-    segPerTurn,
-    ringsPerTurn: Math.round(p.ringsPerTurn * boost),
-    size: SHELL_SIZE,
-  });
+  const ringsPerTurn = Math.round(p.ringsPerTurn * boost);
+  // The mesh is a multiple of the lines drawn, so they are all evenly spaced
+  const lines = lineCounts({ ...p, ringsPerTurn });
+  const segPhi = alignToLines(Math.min(256, Math.max(q.segPhi, res.phi)), lines.spiral, 256);
+  const segPerTurn = alignToLines(
+    Math.max(Math.round(q.segPerTurn * boost), Math.round(res.perTurn * boost)),
+    lines.rings,
+    Math.max(q.segPerTurn, Math.floor(500000 / (segPhi * Math.max(p.turns, 0.25)))),
+  );
+  return buildShell({ ...p, segPhi, segPerTurn, ringsPerTurn, size: SHELL_SIZE });
 }
 
 /** The surface of a built shell as a Three.js geometry (normals averaged across the seam). */
@@ -201,6 +203,7 @@ function rebuild() {
   solid.geometry = meshGeo;
   occluder.geometry = meshGeo;
   inner.geometry = meshGeo;
+  meshWire.geometry = meshGeo;
   lines.geometry = lineGeo;
 
   const { x, z, yTop, yBottom } = shell.axis;
@@ -221,7 +224,9 @@ function applyMode() {
   const m = state.mode;
   solid.visible = m !== 'lines';
   inner.visible = solid.visible;
-  lines.visible = m !== 'solid' && lines.geometry.attributes.instanceStart !== undefined;
+  // The mesh and the growth and spiral lines, each if chosen in Appearance
+  meshWire.visible = m !== 'solid' && $('showMesh').checked;
+  lines.visible = m !== 'solid' && $('showLines').checked && lines.geometry.attributes.instanceStart !== undefined;
   occluder.visible = m === 'lines' && $('hideHidden').checked;
   ground.visible = m !== 'lines';
   qsa('#mode button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === m)));
@@ -335,11 +340,14 @@ function readLook() {
     quality: state.quality,
     bands: $('bands').checked,
     axis: $('showAxis').checked,
+    mesh: $('showMesh').checked,
+    lines: $('showLines').checked,
   };
 }
 function applyColours({ line, shell, bg }) {
   setPaletteInputs({ line, shell, bg });
   lineMat.color.set(line);
+  meshWireMat.color.set(line);
   applyShellMaterial();
   /** @type {THREE.Color} */ (scene.background).set(bg);
 }
@@ -347,6 +355,16 @@ function setAxisVisible(on) {
   $('showAxis').checked = on;
   axis.visible = on;
   $('axis-params').hidden = !on; // the width control only appears when the axis is visible
+}
+function setMeshVisible(on) {
+  $('showMesh').checked = on;
+  $('mesh-params').hidden = !on;
+  applyMode();
+}
+function setLinesVisible(on) {
+  $('showLines').checked = on;
+  $('vis-params').hidden = !on; // their number, width and opacity only appear with them
+  applyMode();
 }
 /** Restores an appearance (undo, links). */
 function applyLook(l) {
@@ -360,6 +378,8 @@ function applyLook(l) {
     applyShellMaterial();
   }
   if (l.axis !== now.axis) setAxisVisible(l.axis);
+  if (l.mesh !== now.mesh) setMeshVisible(l.mesh);
+  if (l.lines !== now.lines) setLinesVisible(l.lines);
   if (l.quality !== now.quality) {
     state.quality = l.quality;
     $('quality').value = l.quality;
@@ -377,6 +397,9 @@ function lookHash(q) {
   if (state.quality !== 'medium') q.set('q', state.quality[0]);
   if (!$('bands').checked) q.set('bd', '0');
   if ($('showAxis').checked) q.set('ax', '1');
+  // The mesh is drawn by default, the growth and spiral lines are not
+  if (!$('showMesh').checked) q.set('mw', '0');
+  if ($('showLines').checked) q.set('gl', '1');
 }
 /** The appearance carried by a link, applied on load. */
 function lookFromHash() {
@@ -388,6 +411,8 @@ function lookFromHash() {
   l.quality = { l: 'low', m: 'medium', h: 'high' }[fromHash.get('q')] ?? l.quality;
   if (fromHash.has('bd')) l.bands = fromHash.get('bd') !== '0';
   if (fromHash.has('ax')) l.axis = fromHash.get('ax') === '1';
+  if (fromHash.has('mw')) l.mesh = fromHash.get('mw') !== '0';
+  if (fromHash.has('gl')) l.lines = fromHash.get('gl') === '1';
   applyLook(l);
 }
 const colourChosen = () => {
@@ -396,6 +421,7 @@ const colourChosen = () => {
 };
 $('lineColor').addEventListener('input', (e) => {
   lineMat.color.set(e.target.value);
+  meshWireMat.color.set(e.target.value);
   colourChosen();
 });
 $('shellColor').addEventListener('input', () => {
@@ -419,6 +445,14 @@ $('bands').addEventListener('change', () => {
 });
 $('showAxis').addEventListener('change', (e) => {
   setAxisVisible(e.target.checked);
+  writeHash();
+});
+$('showMesh').addEventListener('change', (e) => {
+  setMeshVisible(e.target.checked);
+  writeHash();
+});
+$('showLines').addEventListener('change', (e) => {
+  setLinesVisible(e.target.checked);
   writeHash();
 });
 createParam({ key: 'axisWidth', min: 0.5, max: 6, step: 0.5, digits: 1 }, $('axis-params'), {
@@ -680,7 +714,13 @@ initExport({
   presetSel,
   recordImage,
   resize,
-  live: { lastBuild: () => lastBuild, patternValues: () => patternValues, profileRow: () => profileRow },
+  live: {
+    lastBuild: () => lastBuild,
+    patternValues: () => patternValues,
+    profileRow: () => profileRow,
+    // The surface of the current shell at another mesh resolution (for the PDF)
+    surfaceAt: (quality) => surfaceGeometry(buildAtQuality({ ...state, quality })),
+  },
 });
 
 // Welcome guide (js/ui/guide.js)

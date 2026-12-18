@@ -52,7 +52,15 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci --ignore-scripts
-      - run: npx playwright install --with-deps chromium firefox webkit
+      # Usually about 40 s; a download that hangs is cut after 4 minutes and tried again
+      - name: Install browsers
+        timeout-minutes: 13
+        run: |
+          for attempt in 1 2 3; do
+            timeout 240 npx playwright install --with-deps chromium firefox webkit && exit 0
+            echo "::warning::Browser install attempt $attempt failed or hung; trying again"
+          done
+          exit 1
       # Chromium, Firefox and WebKit; the comparisons with reference images are left out,
       # as those images are made on macOS (tests/visual/app.spec.mjs)
       - run: npx playwright test -c config/playwright.config.mjs --grep-invert @screenshot

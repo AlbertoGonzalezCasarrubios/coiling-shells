@@ -315,7 +315,7 @@
       </section>
 
       <footer class="refs">
-        <p class="license">© 2026 Alberto González Casarrubios · <a href="https://github.com/AlbertoGonzalezCasarrubios/coiling-shells" target="_blank" rel="noopener">Source</a> · MIT · CC BY 4.0</p>
+        <p class="license">© 2026 Alberto González Casarrubios · <a class="source-link" href="https://github.com/AlbertoGonzalezCasarrubios/coiling-shells" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>Source</a> · MIT · CC BY 4.0</p>
       </footer>
     </aside>
 
@@ -325,7 +325,10 @@
         <div class="viewer-top">
           <div class="toolbar">
             <button type="button" class="chip icon-only" id="toggleSidebar" aria-controls="sidebar" aria-expanded="true" data-i18n-title="tb.sidebar.hint">
-              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 5.5h13M3.5 10h13M3.5 14.5h13" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+              <!-- Three lines while the panel is hidden; a bar and an arrow pointing to it (fold it away) while it is shown -->
+              <svg class="sidebar-icon" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+                <path class="si-bar" d="M3.5 4.5v11"/><path class="si-top" d="M3.5 5.5h13"/><path class="si-mid" d="M3.5 10h13"/><path class="si-bot" d="M3.5 14.5h13"/>
+              </svg>
             </button>
             <div class="segmented" role="radiogroup" data-i18n-title="mode.label" id="mode">
               <button type="button" data-mode="lines" aria-pressed="true">
@@ -396,8 +399,12 @@
                 <option value="high" data-i18n="look.high">High</option>
               </select>
             </label>
-            <div id="vis-params"></div>
             <div class="toggles">
+              <!-- What the drawing is made of: the mesh (by default) and, on top of it or alone, growth and spiral lines -->
+              <label class="toggle"><input type="checkbox" id="showMesh" checked /><span data-i18n="look.mesh">Show the mesh (triangles)</span></label>
+              <div id="mesh-params" class="sub-params"></div>
+              <label class="toggle"><input type="checkbox" id="showLines" /><span data-i18n="look.growthLines">Show growth and spiral lines</span></label>
+              <div id="vis-params" class="sub-params" hidden></div>
               <label class="toggle"><input type="checkbox" id="hideHidden" checked /><span data-i18n="look.hideHidden">Hide back lines</span></label>
               <label class="toggle"><input type="checkbox" id="bands" checked /><span data-i18n="look.bands">Growth bands (solid)</span></label>
               <label class="toggle"><input type="checkbox" id="showAxis" /><span data-i18n="look.axis">Show coiling axis</span></label>
@@ -648,7 +655,16 @@
             <option value="page" data-i18n="ex.pdf.bg.page">Whole sheet in the current colour</option>
           </select>
         </label>
-        <label class="toggle"><input type="checkbox" id="exGrid" /><span data-i18n="ex.grid">Add the six views with the grid of lines only</span></label>
+        <label class="toggle"><input type="checkbox" id="exGrid" /><span data-i18n="ex.grid">Add the six views drawn with lines only</span></label>
+        <label class="field" id="exPdfDrawingField"><span data-i18n="ex.pdf.drawing">Line drawing in the PDF</span>
+          <select id="exPdfDrawing" class="select">
+            <option value="lines" selected data-i18n="ex.pdf.drawing.lines">Growth and spiral lines</option>
+            <option value="low" data-i18n="ex.pdf.drawing.low">Mesh, low resolution</option>
+            <option value="medium" data-i18n="ex.pdf.drawing.medium">Mesh, medium resolution</option>
+            <option value="high" data-i18n="ex.pdf.drawing.high">Mesh, high resolution</option>
+            <option value="view" data-i18n="ex.pdf.drawing.view">As in the 3D view</option>
+          </select>
+        </label>
         <label class="toggle"><input type="checkbox" id="exEq" checked /><span data-i18n="ex.eq">Include the model equations</span></label>
         <button type="button" class="btn primary" id="exPdf" data-i18n="ex.pdf.btn">Download PDF</button>
       </section>

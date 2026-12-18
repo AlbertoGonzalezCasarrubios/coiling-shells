@@ -20,6 +20,8 @@ import {
   inner,
   lineMat,
   lines,
+  meshWire,
+  meshWireMat,
   occluder,
   renderer,
   scene,
@@ -402,8 +404,16 @@ export function exportSTL() {
 export async function exportGLB() {
   const { GLTFExporter } = await import('three/addons/exporters/GLTFExporter.js');
   const group = new THREE.Group();
-  // Lines ("Lines" and "Both" modes): plain segments with the line colour
-  if (state.mode !== 'solid' && live.lastBuild().lineIndices.length) {
+  // The mesh, as the edges of its triangles, and the lines ("Lines" and "Both" modes), as in the view
+  if (state.mode !== 'solid' && $('showMesh').checked) {
+    const edges = new THREE.LineSegments(
+      new THREE.WireframeGeometry(solid.geometry),
+      new THREE.LineBasicMaterial({ color: meshWireMat.color.clone() }),
+    );
+    edges.name = `${shellName()} (mesh)`;
+    group.add(edges);
+  }
+  if (state.mode !== 'solid' && $('showLines').checked && live.lastBuild().lineIndices.length) {
     const lg = new THREE.BufferGeometry();
     lg.setAttribute('position', new THREE.BufferAttribute(live.lastBuild().positions.slice(), 3));
     lg.setIndex(new THREE.BufferAttribute(live.lastBuild().lineIndices.slice(), 1));
@@ -430,23 +440,67 @@ export async function exportGLB() {
   downloadBlob(data, 'model/gltf-binary', `${fileStem()}.glb`);
 }
 
+/** The drawing of the "Lines" mode in the 3D view: the mesh and the growth and spiral lines chosen in Appearance. */
+const meshChosen = () => $('showMesh').checked;
+const linesChosen = () => $('showLines').checked && live.lastBuild().lineIndices.length > 0;
 /**
- * The six views with the grid of lines only (spiral lines and growth lines), for the
- * PDF next to the solid shell; hidden lines are removed if they are in the 3D view.
+ * Draws with the line drawing chosen for the PDF (exPdfDrawing): the growth and
+ * spiral lines (by default: in the small views of a sheet the mesh of medium or
+ * high resolution fills them in), the mesh at a given resolution, or as in the
+ * 3D view. The views are drawn at once, so the 3D view never shows the change.
+ * @template T
+ * @param {() => T} fn
+ * @param {boolean} [drawn] whether the shell is drawn with lines (otherwise only solid)
+ * @returns {T}
  */
-function renderLinesPlate(opts) {
-  const prev = [solid.visible, inner.visible, lines.visible, occluder.visible];
-  solid.visible = inner.visible = false;
-  lines.visible = true;
-  occluder.visible = $('hideHidden').checked;
+function withPdfDrawing(fn, drawn = state.mode !== 'solid') {
+  const how = $('exPdfDrawing').value;
+  const surfaces = [solid, inner, occluder, meshWire];
+  const prevGeo = surfaces.map((o) => o.geometry);
+  const prevVis = [meshWire.visible, lines.visible];
+  let geo = null;
+  if (how === 'view') {
+    meshWire.visible = drawn && meshChosen();
+    lines.visible = drawn && linesChosen();
+  } else if (how === 'lines') {
+    meshWire.visible = false;
+    lines.visible = drawn && live.lastBuild().lineIndices.length > 0;
+  } else {
+    meshWire.visible = drawn;
+    lines.visible = false;
+    // The whole surface at that resolution, so the hidden-line removal and the
+    // solid of the Both mode match the mesh drawn
+    if (how !== state.quality) {
+      geo = live.surfaceAt(how);
+      for (const o of surfaces) o.geometry = geo;
+    }
+  }
   try {
-    return renderPlate(opts);
+    return fn();
   } finally {
-    [solid.visible, inner.visible, lines.visible, occluder.visible] = prev;
+    surfaces.forEach((o, k) => (o.geometry = prevGeo[k]));
+    [meshWire.visible, lines.visible] = prevVis;
+    geo?.dispose();
   }
 }
-/** The grid can be added: the shell is not shown as lines already, and it has lines to draw. */
-const gridAvailable = () => state.mode !== 'lines' && live.lastBuild().lineIndices.length > 0;
+/**
+ * The six views drawn with lines only, for the PDF next to the solid shell;
+ * hidden lines are removed if they are in the 3D view.
+ */
+function renderLinesPlate(opts) {
+  const prev = [solid.visible, inner.visible, occluder.visible];
+  solid.visible = inner.visible = false;
+  occluder.visible = $('hideHidden').checked;
+  try {
+    return withPdfDrawing(() => renderPlate(opts), true);
+  } finally {
+    [solid.visible, inner.visible, occluder.visible] = prev;
+  }
+}
+/** The grid can be added: the shell is not shown as lines already. */
+const gridAvailable = () => state.mode !== 'lines';
+/** The line drawing of the PDF only matters if it has lines: in Lines or Both mode, or with the grid page. */
+const syncPdfDrawing = () => ($('exPdfDrawingField').hidden = state.mode === 'solid' && !($('exGrid').checked && gridAvailable()));
 
 let pdfContext;
 export const exportPDF = () => makePDF(pdfContext());
@@ -470,6 +524,7 @@ export function openExport() {
   $('exAxis').checked = $('showAxis').checked;
   $('exLinesNote').hidden = state.mode !== 'lines';
   $('exGrid').disabled = !gridAvailable();
+  syncPdfDrawing();
   $('exPatternCard').classList.toggle('disabled', !(pattern.on && live.patternValues()));
   $('exPattern').disabled = !(pattern.on && live.patternValues());
   $('exPatternNone').hidden = pattern.on && !!live.patternValues();
@@ -519,8 +574,8 @@ export function initExport(ctx) {
     drawProfileOn,
     fileStem,
     formulaParts,
-    renderPlate,
-    renderPlateSubset,
+    renderPlate: (o) => withPdfDrawing(() => renderPlate(o)),
+    renderPlateSubset: (names, tile, bg) => withPdfDrawing(() => renderPlateSubset(names, tile, bg)),
     renderLinesPlate,
     gridWanted: () => $('exGrid').checked && gridAvailable(),
     shellName,
@@ -532,6 +587,7 @@ export function initExport(ctx) {
     if (e.target === exportDlg) exportDlg.close();
   });
   $('exBg').addEventListener('change', updatePlatePreview);
+  $('exGrid').addEventListener('change', syncPdfDrawing);
   $('exAxis').addEventListener('change', updatePlatePreview);
   $('exLabels').addEventListener('change', () => {
     updateViewImageSize();

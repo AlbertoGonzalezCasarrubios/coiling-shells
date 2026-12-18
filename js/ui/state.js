@@ -72,6 +72,7 @@ export const VIS_PARAMS = [
   { key: 'lineWidth', min: 0.5, max: 4, step: 0.1, digits: 1 },
   { key: 'lineOpacity', min: 0.1, max: 1, step: 0.05, digits: 2 },
 ];
+export const MESH_PARAMS = [{ key: 'meshOpacity', min: 0.05, max: 1, step: 0.05, digits: 2 }];
 
 // Ornament (relief): axial ribs along the growth direction, spiral cords around
 // the margin, a keel, spines, and a change of strength with growth (ornament.js)
@@ -112,7 +113,7 @@ export const MODES = ['lines', 'solid', 'both'];
  * State of the shell and of its view.
  * @type {import('../model/raup.js').ShellShape & import('../model/ornament.js').OrnamentParams & {
  *   grow: number, quality: 'low' | 'medium' | 'high', mode: 'lines' | 'solid' | 'both',
- *   spiralLines: number, ringsPerTurn: number, lineWidth: number, lineOpacity: number,
+ *   spiralLines: number, ringsPerTurn: number, lineWidth: number, lineOpacity: number, meshOpacity: number,
  *   axisWidth: number, orient: 'vertical' | 'horizontal' | 'free' }}
  */
 export const state = {
@@ -124,6 +125,7 @@ export const state = {
   ringsPerTurn: 24,
   lineWidth: 1.2,
   lineOpacity: 0.9,
+  meshOpacity: 0.45,
   axisWidth: 1,
   ...ORNAMENT_DEFAULTS,
   orient: 'vertical',

@@ -5,12 +5,22 @@ All notable changes to this project are documented in this file. The format is b
 ## [Unreleased]
 
 ### Added
+- *Mesh opacity* in *Appearance*.
 - The margin profile of the advanced pigment controls has a slider for the moment of growth it shows, from the apex (0 %) to the aperture (100 %), linked to the slider of the profile on the 3D view; clicking or dragging on the space–time record still works.
 
 ### Changed
+- The *Lines* and *Both* modes draw the mesh itself by default: the triangles the surface is made of, as the program computes them. The growth and spiral lines, which are only some of its rows and columns, are now an option in *Appearance* (*Show growth and spiral lines*), alone or on top of the mesh, with their number, width and opacity under it. Both choices travel in the address, and the GLB follows them.
+- PDF sheet: a new choice, *Line drawing in the PDF*, says how the shell is drawn wherever the sheet has lines (the plate in *Lines* and *Both* modes and the optional page of the six views): growth and spiral lines (the default, since in the small views of a sheet the mesh of medium or high resolution fills them in), the mesh at low, medium or high resolution, or as in the 3D view.
 - Both sliders of the margin profile are labelled (*Moment of growth shown*, apex 0 % to aperture 100 %), and the note under the profile and the Theory window mention them. The Theory window names the *View* menu, formerly *Charts*.
 - The *Activities* menu has a play icon instead of a star.
+- The button that hides the side panel shows an arrow pointing to a bar while the panel is open, and turns into three lines, with a short animation, while it is hidden.
+- The *Source* link at the foot of the side panel carries the GitHub mark.
 - README: the molecules of Meinhardt's models are said to be not known with certainty, rather than not identified in any mollusc.
+- With ribs or cords, the line sliders now work: every crest keeps its line, and asking for more lines than crests adds lines evenly spaced between them (the nearest multiple of the crests); before, the number asked for was ignored.
+
+### Fixed
+- Growth and spiral lines are evenly spaced whatever their number: the mesh is now a multiple of the lines drawn. Before, a number that did not divide the rows or columns of the mesh left uneven gaps, and at low resolution no more than 24 spiral lines were drawn.
+- Continuous integration: the browser install of the browser tests is cut after 4 minutes and tried again, up to three times, instead of hanging until the job's time limit.
 
 ## [1.7.0] - 2026-12-14
 
