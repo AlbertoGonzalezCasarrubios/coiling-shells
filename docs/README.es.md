@@ -23,9 +23,9 @@ En la primera visita, una guía breve muestra las partes de una concha enrollada
 
 ![La guía de bienvenida: un caracol generado con el modelo, con costillas, cordones y espinas añadidos y sus partes señaladas, y seis pasos breves sobre cómo usar la simulación](images/guide-es.png)
 
-Al cerrar la guía, la app muestra un caracol de jardín dibujado con líneas, listo para explorar:
+Al cerrar la guía, la app muestra un caracol de jardín dibujado como su malla de triángulos, listo para explorar:
 
-![La app tras la guía: una concha de caracol de jardín dibujada con líneas, con los parámetros de Raup en la barra lateral y la barra de herramientas con los menús Ver, Apariencia, Actividades y Ayuda](images/app.png)
+![La app tras la guía: una concha de caracol de jardín dibujada como su malla de triángulos, con los parámetros de Raup en la barra lateral y la barra de herramientas con los menús Ver, Apariencia, Actividades y Ayuda](images/app.png)
 
 El menú **Actividades** de la barra de herramientas reúne dos accesos directos a la app, aparte de los controles de los modelos. **Crea tu propia concha** abre una ventana que recorre cinco pasos con controles simplificados: forma, ornamento, color, aspecto y exportación. En los pasos de forma, ornamento y color, un recuadro breve dice qué representa esa parte de la concha (el crecimiento en el borde de la abertura y los cuatro parámetros de Raup, cómo se forman las costillas y los cordones, y el pigmento como registro del borde descrito por los modelos de Meinhardt), con un enlace a su página de la ventana Teoría. Parte del caracol de jardín con el que se abre la app, y un botón trae en su lugar la concha de la vista principal. Es la propia app, no una copia: la vista 3D se traslada a la ventana, así que deshacer, la dirección de la página y todas las exportaciones funcionan como siempre, y el último paso descarga la ficha en PDF, el modelo 3D con color, el archivo para imprimir en 3D o una imagen de la vista.
 
@@ -154,7 +154,7 @@ La dirección de la página también guarda la concha, el patrón y el aspecto a
 
 **Lámina de vistas estándar** (*Turritella*, dibujada con líneas, con su abertura inclinada y el eje de enrollamiento):
 
-![Lámina con las seis vistas estándar de una concha de Turritella, dibujada con líneas, con su abertura inclinada y el eje de enrollamiento](images/standard-views.png)
+![Lámina con las seis vistas estándar de una concha de Turritella, dibujada como su malla de triángulos en resolución baja, con su abertura inclinada y el eje de enrollamiento](images/standard-views.png)
 
 ## Ejecución local
 

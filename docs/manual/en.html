@@ -150,9 +150,10 @@
     </p>
     <h3>Lines, solid or both</h3>
     <p>
-      <span class="ui">Lines</span> draws the shell as a mesh of spiral lines and growth lines, the way Raup drew his shells in the 1960s.
-      <span class="ui">Solid</span> shows a surface with light and shadow; it is the mode that shows colour patterns.
-      <span class="ui">Both</span> draws the lines on top of the surface.
+      <span class="ui">Lines</span> draws the shell as its mesh: the small triangles the surface is computed with. In
+      <span class="ui">Appearance</span> you can add the spiral lines and growth lines, or keep only them, the way Raup drew his shells in
+      the 1960s. <span class="ui">Solid</span> shows a surface with light and shadow; it is the mode that shows colour patterns.
+      <span class="ui">Both</span> draws the mesh or the lines on top of the surface.
     </p>
     <h3>Only the shell</h3>
     <p>
@@ -415,9 +416,13 @@
         colour picker.
       </li>
       <li><strong>Mesh resolution</strong>: low is faster on modest computers; high is smoother, for images.</li>
-      <li>The number of <strong>spiral lines</strong> and <strong>growth lines</strong>, and the width and opacity of the lines.</li>
+      <li><strong>Show the mesh (triangles)</strong>, on by default, and the opacity of the mesh.</li>
       <li>
-        <strong>Hide back lines</strong>: in line mode, hides the lines behind the shell. Turned off, the shell looks transparent, like a
+        <strong>Show growth and spiral lines</strong>, off by default: the number of spiral lines and growth lines per whorl, and the width
+        and opacity of the lines. With ribs or cords every crest has a line, and more lines are spread evenly between the crests.
+      </li>
+      <li>
+        <strong>Hide back lines</strong>: in line mode, hides the mesh and the lines behind the shell. Turned off, the shell looks transparent, like a
         wire sculpture, as on the cover of this manual.
       </li>
       <li><strong>Growth bands</strong>: faint bands on the solid surface that mark its growth.</li>
@@ -525,7 +530,8 @@
         <td>PDF sheet</td>
         <td>
           An A4 report with the plate, the values, the morphospace and a link that reopens the shell. Optionally, a page with the six
-          views as the grid of lines only. With a pattern it adds a page with the record, the margin profile and the constants. The
+          views drawn with lines only. Wherever the sheet has lines, <span class="ui">Line drawing in the PDF</span> chooses them: growth
+          and spiral lines (the default, clearer in small views), the mesh at low, medium or high resolution, or as in the 3D view. With a pattern it adds a page with the record, the margin profile and the constants. The
           equations, also optional, take a page for the shape and another for the pigmentation.
         </td>
       </tr>
