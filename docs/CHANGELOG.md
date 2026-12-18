@@ -19,6 +19,7 @@ All notable changes to this project are documented in this file. The format is b
 - With ribs or cords, the line sliders now work: every crest keeps its line, and asking for more lines than crests adds lines evenly spaced between them (the nearest multiple of the crests); before, the number asked for was ignored.
 
 ### Fixed
+- The preview of the plate in the export window is drawn at the size it is shown, in the pixels of the screen, and again when the window changes size: before it was a small image enlarged, blurred and pixelated on high-density screens.
 - Growth and spiral lines are evenly spaced whatever their number: the mesh is now a multiple of the lines drawn. Before, a number that did not divide the rows or columns of the mesh left uneven gaps, and at low resolution no more than 24 spiral lines were drawn.
 - Continuous integration: the browser install of the browser tests is cut after 4 minutes and tried again, up to three times, instead of hanging until the job's time limit.
 

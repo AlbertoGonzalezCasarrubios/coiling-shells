@@ -347,17 +347,24 @@ function renderPlateRaw({ tile = 640, background = '#ffffff', labels = true, wid
 
 const plateBackground = () => ($('exBg').value === 'current' ? $('bgColor').value : '#ffffff');
 
+// The preview is drawn at the size it is shown, in device pixels (sharp on high-density
+// screens), up to this width so that drawing it stays quick
+const PREVIEW_MAX = 1800;
+let previewWidth = 0;
 function updatePlatePreview() {
+  const img = $('exPlatePreview');
+  const shown = img.getBoundingClientRect().width;
+  const target = Math.min(PREVIEW_MAX, Math.round((shown || 660) * (window.devicePixelRatio || 1)));
+  previewWidth = shown;
   const size = plateImageSize();
-  const k = size ? 660 / Math.max(size.W, size.H) : 0;
+  const k = size ? target / Math.max(size.W, size.H) : 0;
   const c = renderPlate({
-    tile: 220,
+    tile: Math.round(target / 3),
     background: plateBackground(),
     labels: $('exLabels').checked,
     width: size ? Math.round(size.W * k) : 0,
     height: size ? Math.round(size.H * k) : 0,
   });
-  const img = $('exPlatePreview');
   img.src = c.toDataURL('image/png');
 }
 
@@ -587,6 +594,13 @@ export function initExport(ctx) {
     if (e.target === exportDlg) exportDlg.close();
   });
   $('exBg').addEventListener('change', updatePlatePreview);
+  // Drawn again when the window changes size, once it stops changing
+  let previewTimer = 0;
+  new ResizeObserver(() => {
+    if (!exportDlg.open || Math.abs($('exPlatePreview').getBoundingClientRect().width - previewWidth) < 2) return;
+    clearTimeout(previewTimer);
+    previewTimer = setTimeout(updatePlatePreview, 250);
+  }).observe($('exPlatePreview'));
   $('exGrid').addEventListener('change', syncPdfDrawing);
   $('exAxis').addEventListener('change', updatePlatePreview);
   $('exLabels').addEventListener('change', () => {
