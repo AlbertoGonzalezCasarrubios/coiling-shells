@@ -1,6 +1,7 @@
 /**
  * Printable mesh: turns Raup's surface (which has no thickness) into a closed
- * solid with a real wall thickness, in millimetres, and writes it as STL or 3MF.
+ * solid with a real wall thickness, in millimetres, or its line drawing into
+ * tubes (buildWireMesh), and writes it as STL or 3MF.
  *
  * - The wall is built inwards: each vertex of the outer surface is offset along
  *   the normal. The thickness of each ring is capped at a fraction of the tube
@@ -216,6 +217,232 @@ export function buildPrintMesh(shape, { size = 80, wall = 1.2 } = {}) {
     dims: [0, 1, 2].map((a) => (max[a] - min[a]) * fit),
     // Largest spine in millimetres (to warn when spines are too thin to print)
     spine: shell.spine && { height: shell.spine.height * fit, base: shell.spine.base * fit },
+  };
+}
+
+/**
+ * Edges of a triangle mesh, each once, as pairs of vertex indices.
+ * @param {ArrayLike<number>} indices
+ * @returns {Uint32Array}
+ */
+export function triangleEdges(indices) {
+  const seen = new Set();
+  const out = [];
+  for (let t = 0; t < indices.length; t += 3) {
+    for (let e = 0; e < 3; e++) {
+      const a = indices[t + e],
+        b = indices[t + ((e + 1) % 3)];
+      const key = a < b ? a * 2 ** 26 + b : b * 2 ** 26 + a;
+      if (!seen.has(key)) {
+        seen.add(key);
+        out.push(a, b);
+      }
+    }
+  }
+  return new Uint32Array(out);
+}
+
+/**
+ * Printable wire model: every line of a drawing (the growth and spiral lines, or
+ * the edges of the mesh) becomes a tube of the given diameter, in millimetres.
+ *
+ * - Segments that continue one another (turning less than 45° where they meet)
+ *   are joined into one tube, so a line is a single smooth tube and only crossing
+ *   lines overlap. Each tube is a closed, outward-facing solid; where tubes cross
+ *   they overlap, and slicers merge overlapping volumes.
+ * - Points closer than the radius are merged along each tube: near the apex,
+ *   where the lines are closer than the tubes are wide, the tubes fuse into a solid
+ *   tip instead of folding over themselves.
+ * - The frame of each tube is carried along it (parallel transport), and closed
+ *   lines (growth lines) spread its twist along the loop so they close smoothly.
+ * - Print coordinates as in buildPrintMesh: z = coiling axis, base at z = 0,
+ *   centred in x and y, the largest dimension equal to `size`.
+ * @param {{ positions: ArrayLike<number>, segments: ArrayLike<number> }} drawing
+ *   points in the frame of the 3D view (y up) and pairs of indices into them
+ * @param {{ size?: number, diameter?: number, sides?: number }} [opt]
+ * @returns {{ positions: Float32Array, indices: Uint32Array, dims: number[], tubes: number }}
+ */
+export function buildWireMesh({ positions: P, segments }, { size = 80, diameter = 1.2, sides = 8 } = {}) {
+  // Points used, in print coordinates (Three.js (X, Y, Z) → (X, −Z, Y)), scaled so
+  // that the centre lines leave room for the tubes within the size
+  const used = new Set(Array.from(segments));
+  let lo = [Infinity, Infinity, Infinity],
+    hi = [-Infinity, -Infinity, -Infinity];
+  const at = (i) => [P[i * 3], -P[i * 3 + 2], P[i * 3 + 1]];
+  for (const i of used) {
+    const p = at(i);
+    for (let a = 0; a < 3; a++) {
+      lo[a] = Math.min(lo[a], p[a]);
+      hi[a] = Math.max(hi[a], p[a]);
+    }
+  }
+  const extent = Math.max(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]) || 1;
+  const scale = Math.max(size - diameter, size * 0.5) / extent;
+  const r = diameter / 2;
+
+  // Weld points at the same place (the seam of the surface and its repeated column)
+  const eps = 1e-4;
+  const ids = new Map(),
+    pts = [];
+  const weld = new Map();
+  for (const i of used) {
+    const p = at(i).map((v) => v * scale);
+    const key = p.map((v) => Math.round(v / eps)).join(',');
+    if (!ids.has(key)) {
+      ids.set(key, pts.length);
+      pts.push(p);
+    }
+    weld.set(i, ids.get(key));
+  }
+  // Unique edges between different points, and the edges at each point
+  const edges = [];
+  const seen = new Set();
+  for (let k = 0; k < segments.length; k += 2) {
+    let a = weld.get(segments[k]),
+      b = weld.get(segments[k + 1]);
+    if (a === b) continue;
+    if (a > b) [a, b] = [b, a];
+    const key = a * 2 ** 26 + b;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    edges.push([a, b]);
+  }
+  const at2 = pts.map(() => []);
+  edges.forEach(([a, b], e) => {
+    at2[a].push(e);
+    at2[b].push(e);
+  });
+
+  // Chains of edges that continue one another
+  const usedEdge = new Uint8Array(edges.length);
+  const other = (e, v) => (edges[e][0] === v ? edges[e][1] : edges[e][0]);
+  const dir = (a, b) => norm(sub(pts[b], pts[a]));
+  const extend = (line) => {
+    for (;;) {
+      const n = line.length;
+      const v = line[n - 1],
+        d = dir(line[n - 2], v);
+      let best = -1,
+        bestDot = 0.7; // at most 45° of turn
+      for (const e of at2[v]) {
+        if (usedEdge[e]) continue;
+        const c = dot(d, dir(v, other(e, v)));
+        if (c > bestDot) {
+          bestDot = c;
+          best = e;
+        }
+      }
+      if (best < 0) return false;
+      usedEdge[best] = 1;
+      const w = other(best, v);
+      if (w === line[0]) return true; // closed
+      line.push(w);
+    }
+  };
+  const lines = [];
+  for (let e = 0; e < edges.length; e++) {
+    if (usedEdge[e]) continue;
+    usedEdge[e] = 1;
+    const line = [edges[e][0], edges[e][1]];
+    let closed = extend(line);
+    if (!closed) {
+      line.reverse();
+      closed = extend(line);
+    }
+    lines.push({ pts: line.map((v) => pts[v]), closed });
+  }
+
+  const pos = [],
+    tris = [];
+  let tubes = 0;
+  const minStep = r;
+  for (const line of lines) {
+    // Points closer than the radius are merged (the ends are kept)
+    const q = [line.pts[0]];
+    for (let k = 1; k < line.pts.length; k++) {
+      const last = k === line.pts.length - 1 && !line.closed;
+      if (Math.hypot(...sub(line.pts[k], q[q.length - 1])) >= minStep) q.push(line.pts[k]);
+      else if (last && q.length > 1) q[q.length - 1] = line.pts[k];
+    }
+    let closed = line.closed;
+    if (closed && q.length > 3 && Math.hypot(...sub(q[q.length - 1], q[0])) < minStep) q.pop();
+    if (closed && q.length < 3) closed = false;
+    if (q.length < 2) continue;
+    const m = q.length;
+    // Tangents (the direction between neighbours) and frames carried along
+    const T = q.map((_, k) => {
+      const a = closed ? q[(k - 1 + m) % m] : q[Math.max(0, k - 1)];
+      const b = closed ? q[(k + 1) % m] : q[Math.min(m - 1, k + 1)];
+      return norm(sub(b, a));
+    });
+    if (T.some((t) => !Number.isFinite(t[0]))) continue;
+    const perp = (t) => norm(Math.abs(t[0]) < 0.9 ? cross(t, [1, 0, 0]) : cross(t, [0, 1, 0]));
+    const transport = (n, t) => {
+      const v = norm(
+        sub(
+          n,
+          t.map((x) => x * dot(n, t)),
+        ),
+      );
+      return Number.isFinite(v[0]) && (v[0] || v[1] || v[2]) ? v : perp(t);
+    };
+    const N = [perp(T[0])];
+    for (let k = 1; k < m; k++) N.push(transport(N[k - 1], T[k]));
+    let twist = 0;
+    if (closed) {
+      const back = transport(N[m - 1], T[0]);
+      twist = Math.atan2(dot(cross(N[0], back), T[0]), dot(N[0], back));
+    }
+    const base = pos.length / 3;
+    for (let k = 0; k < m; k++) {
+      const B = cross(T[k], N[k]);
+      const w = closed ? (-twist * k) / m : 0;
+      for (let j = 0; j < sides; j++) {
+        const a = (2 * Math.PI * j) / sides + w;
+        const c = Math.cos(a) * r,
+          s = Math.sin(a) * r;
+        pos.push(q[k][0] + c * N[k][0] + s * B[0], q[k][1] + c * N[k][1] + s * B[1], q[k][2] + c * N[k][2] + s * B[2]);
+      }
+    }
+    const v = (k, j) => base + (k % m) * sides + (j % sides);
+    for (let k = 0; k < (closed ? m : m - 1); k++) {
+      for (let j = 0; j < sides; j++) {
+        tris.push(v(k, j), v(k, j + 1), v(k + 1, j));
+        tris.push(v(k, j + 1), v(k + 1, j + 1), v(k + 1, j));
+      }
+    }
+    if (!closed) {
+      // Flat caps at both ends
+      const c0 = pos.length / 3;
+      pos.push(...q[0]);
+      const c1 = pos.length / 3;
+      pos.push(...q[m - 1]);
+      for (let j = 0; j < sides; j++) {
+        tris.push(c0, v(0, j + 1), v(0, j));
+        tris.push(c1, v(m - 1, j), v(m - 1, j + 1));
+      }
+    }
+    tubes++;
+  }
+
+  // Base at z = 0, centred in x and y, the largest dimension exactly the size
+  const out = new Float32Array(pos);
+  lo = [Infinity, Infinity, Infinity];
+  hi = [-Infinity, -Infinity, -Infinity];
+  for (let k = 0; k < out.length; k += 3) {
+    for (let a = 0; a < 3; a++) {
+      lo[a] = Math.min(lo[a], out[k + a]);
+      hi[a] = Math.max(hi[a], out[k + a]);
+    }
+  }
+  const fit = size / Math.max(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]);
+  const off = [(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, lo[2]];
+  for (let k = 0; k < out.length; k += 3) for (let a = 0; a < 3; a++) out[k + a] = (out[k + a] - off[a]) * fit;
+  return {
+    positions: out,
+    indices: new Uint32Array(tris),
+    dims: [0, 1, 2].map((a) => (hi[a] - lo[a]) * fit),
+    tubes,
   };
 }
 

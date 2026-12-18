@@ -5,6 +5,7 @@ All notable changes to this project are documented in this file. The format is b
 ## [Unreleased]
 
 ### Added
+- 3D printing: besides the solid with a wall, *Model* can export the growth and spiral lines (with the numbers set in *Appearance*) or the mesh at low resolution as tubes of a chosen thickness, in STL or 3MF: a wire sculpture of the shell. Lines that continue one another become a single tube, crossing tubes overlap and near the apex they fuse into a solid tip. The printing tips explain how to print them.
 - *Mesh opacity* in *Appearance*.
 - The margin profile of the advanced pigment controls has a slider for the moment of growth it shows, from the apex (0 %) to the aperture (100 %), linked to the slider of the profile on the 3D view; clicking or dragging on the space–time record still works.
 

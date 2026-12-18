@@ -140,16 +140,21 @@ export default {
   'ex.pdf.bg.page': 'Whole sheet in the current colour',
   'ex.print': '3D printing',
   'ex.print.desc':
-    'A closed solid with a real wall thickness, ready to open in a slicer (Cura, PrusaSlicer, Bambu Studio…). Units are millimetres; the apex points up and the base rests on the print bed.',
+    'A closed solid with a real wall thickness, or the lines of the drawing as tubes, like a wire sculpture, ready to open in a slicer (Cura, PrusaSlicer, Bambu Studio…). Units are millimetres; the apex points up and the base rests on the print bed.',
+  'ex.printModel': 'Model',
+  'ex.printModel.solid': 'Solid with a wall',
+  'ex.printModel.lines': 'Growth and spiral lines, as tubes',
+  'ex.printModel.mesh': 'Mesh (low resolution), as tubes',
   'ex.size': 'Size: largest dimension (mm)',
   'ex.wall': 'Wall thickness (mm)',
+  'ex.strut': 'Line thickness (mm)',
   'ex.dims': (x, y, z) => `Final size: ${x} × ${y} × ${z} mm`,
   'ex.spineWarn': (h, b) =>
     `The largest spines are about ${h} mm long with a base of ${b} mm: they may be too thin to print well or may snap off. A larger size, shorter spines or wider spines (advanced controls) help.`,
   'ex.stl': 'Download STL',
   'ex.3mf': 'Download 3MF',
   'ex.print.tips':
-    '<strong>Tips for printing</strong><ul><li><b>STL</b> opens in every slicer. <b>3MF</b> also stores the units, so the shell always opens at the right size.</li><li>Use supports: coiled shells have overhangs. Printing with the aperture facing up or down changes how many supports are needed.</li><li>Near the apex the tube is narrower than the wall, so that part is printed solid.</li><li>In Raup’s model each whorl overlaps the previous one slightly. Slicers usually merge overlapping volumes; if yours shows gaps where whorls cross, turn on its option to union overlapping volumes.</li><li>The file contains only the shape, not the pigment pattern.</li></ul>',
+    '<strong>Tips for printing</strong><ul><li><b>STL</b> opens in every slicer. <b>3MF</b> also stores the units, so the shell always opens at the right size.</li><li>Use supports: coiled shells have overhangs. Printing with the aperture facing up or down changes how many supports are needed.</li><li>Near the apex the tube is narrower than the wall, so that part is printed solid.</li><li>In Raup’s model each whorl overlaps the previous one slightly. Slicers usually merge overlapping volumes; if yours shows gaps where whorls cross, turn on its option to union overlapping volumes.</li><li><b>Line models</b> are tubes that overlap where lines cross; slicers merge them. Near the apex, where the lines are closer than the tubes are wide, they fuse into a solid tip. With filament they need many supports and thin lines may not print well; resin or powder printing (SLS) suits them better. The lines are those of the drawing, with the numbers set in Appearance.</li><li>The file contains only the shape, not the pigment pattern.</li></ul>',
   'ex.glb': '3D model with colour',
   'ex.glb.desc':
     'A GLB file (glTF format) with the surface of the shell, its colour and the pigment pattern, if one is applied. It opens in 3D viewers, Blender and many web and augmented-reality tools. In line mode it contains only the lines. Use STL or 3MF for printing.',

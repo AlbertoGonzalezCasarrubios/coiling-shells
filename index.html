@@ -708,8 +708,18 @@
         <h3 data-i18n="ex.print">3D printing</h3>
         <p class="note" data-i18n="ex.print.desc"></p>
         <div class="ex-row">
+          <label class="field"><span data-i18n="ex.printModel">Model</span>
+            <select id="exPrintModel" class="select">
+              <option value="solid" selected data-i18n="ex.printModel.solid">Solid with a wall</option>
+              <option value="lines" data-i18n="ex.printModel.lines">Growth and spiral lines, as tubes</option>
+              <option value="mesh" data-i18n="ex.printModel.mesh">Mesh (low resolution), as tubes</option>
+            </select>
+          </label>
+        </div>
+        <div class="ex-row">
           <label class="field"><span data-i18n="ex.size">Size (mm)</span><input type="number" id="exSize" class="num" min="20" max="300" step="5" value="80" /></label>
-          <label class="field"><span data-i18n="ex.wall">Wall (mm)</span><input type="number" id="exWall" class="num" min="0.4" max="6" step="0.1" value="1.2" /></label>
+          <label class="field" id="exWallField"><span data-i18n="ex.wall">Wall (mm)</span><input type="number" id="exWall" class="num" min="0.4" max="6" step="0.1" value="1.2" /></label>
+          <label class="field" id="exStrutField" hidden><span data-i18n="ex.strut">Line thickness (mm)</span><input type="number" id="exStrut" class="num" min="0.4" max="5" step="0.1" value="1.2" /></label>
           <span class="status" id="exDims"></span>
         </div>
         <p class="note warn" id="exSpineWarn" hidden></p>

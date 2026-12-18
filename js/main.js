@@ -720,6 +720,8 @@ initExport({
     profileRow: () => profileRow,
     // The surface of the current shell at another mesh resolution (for the PDF)
     surfaceAt: (quality) => surfaceGeometry(buildAtQuality({ ...state, quality })),
+    // The current shell with some settings changed (for the printable line models)
+    shellAt: (p) => buildAtQuality({ ...state, ...p }),
   },
 });
 

@@ -140,16 +140,21 @@ export default {
   'ex.pdf.bg.page': 'Toda la ficha en el color actual',
   'ex.print': 'Impresión 3D',
   'ex.print.desc':
-    'Un sólido cerrado con una pared de grosor real, listo para abrir en un programa de laminado (Cura, PrusaSlicer, Bambu Studio…). Las unidades son milímetros; el ápice queda hacia arriba y la base, apoyada en la cama de impresión.',
+    'Un sólido cerrado con una pared de grosor real, o las líneas del dibujo como tubos, como una escultura de alambre, listo para abrir en un programa de laminado (Cura, PrusaSlicer, Bambu Studio…). Las unidades son milímetros; el ápice queda hacia arriba y la base, apoyada en la cama de impresión.',
+  'ex.printModel': 'Modelo',
+  'ex.printModel.solid': 'Sólido con pared',
+  'ex.printModel.lines': 'Líneas de crecimiento y espirales, como tubos',
+  'ex.printModel.mesh': 'Malla (resolución baja), como tubos',
   'ex.size': 'Tamaño: dimensión mayor (mm)',
   'ex.wall': 'Grosor de la pared (mm)',
+  'ex.strut': 'Grosor de las líneas (mm)',
   'ex.dims': (x, y, z) => `Tamaño final: ${x} × ${y} × ${z} mm`,
   'ex.spineWarn': (h, b) =>
     `Las espinas más grandes miden unos ${h} mm de largo con una base de ${b} mm: pueden quedar demasiado finas para imprimirse bien o romperse. Ayuda un tamaño mayor, espinas más cortas o más anchas (controles avanzados).`,
   'ex.stl': 'Descargar STL',
   'ex.3mf': 'Descargar 3MF',
   'ex.print.tips':
-    '<strong>Consejos para imprimir</strong><ul><li>El <b>STL</b> lo abre cualquier programa de laminado. El <b>3MF</b> guarda además las unidades, así que la concha siempre se abre con el tamaño correcto.</li><li>Usa soportes: las conchas enrolladas tienen voladizos. Imprimir con la abertura hacia arriba o hacia abajo cambia cuántos soportes hacen falta.</li><li>Cerca del ápice el tubo es más estrecho que la pared, así que esa parte se imprime maciza.</li><li>En el modelo de Raup cada vuelta se solapa un poco con la anterior. Los programas de laminado suelen unir los volúmenes superpuestos; si el tuyo muestra huecos donde se cruzan las vueltas, activa su opción de unir volúmenes superpuestos.</li><li>El archivo contiene solo la forma, no el patrón de pigmento.</li></ul>',
+    '<strong>Consejos para imprimir</strong><ul><li>El <b>STL</b> lo abre cualquier programa de laminado. El <b>3MF</b> guarda además las unidades, así que la concha siempre se abre con el tamaño correcto.</li><li>Usa soportes: las conchas enrolladas tienen voladizos. Imprimir con la abertura hacia arriba o hacia abajo cambia cuántos soportes hacen falta.</li><li>Cerca del ápice el tubo es más estrecho que la pared, así que esa parte se imprime maciza.</li><li>En el modelo de Raup cada vuelta se solapa un poco con la anterior. Los programas de laminado suelen unir los volúmenes superpuestos; si el tuyo muestra huecos donde se cruzan las vueltas, activa su opción de unir volúmenes superpuestos.</li><li>Los <b>modelos de líneas</b> son tubos que se solapan donde se cruzan las líneas; los programas de laminado los unen. Cerca del ápice, donde las líneas están más juntas que el grosor de los tubos, se funden en una punta maciza. Con filamento necesitan muchos soportes y las líneas finas pueden no imprimirse bien; la impresión en resina o en polvo (SLS) les va mejor. Las líneas son las del dibujo, con los números elegidos en Apariencia.</li><li>El archivo contiene solo la forma, no el patrón de pigmento.</li></ul>',
   'ex.glb': 'Modelo 3D con color',
   'ex.glb.desc':
     'Un archivo GLB (formato glTF) con la superficie de la concha, su color y el patrón de pigmento, si hay uno aplicado. Se abre en visores 3D, en Blender y en muchas herramientas web y de realidad aumentada. En modo de líneas contiene solo las líneas. Para imprimir, usa STL o 3MF.',

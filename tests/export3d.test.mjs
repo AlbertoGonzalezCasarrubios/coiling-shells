@@ -2,7 +2,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { inflateRawSync } from 'node:zlib';
-import { buildPrintMesh, checkClosed, signedVolume, toSTL, to3MF } from '../js/export/export3d.js';
+import { buildPrintMesh, buildWireMesh, checkClosed, signedVolume, toSTL, to3MF, triangleEdges } from '../js/export/export3d.js';
+import { buildShell } from '../js/model/raup.js';
 import { PRESETS, ORNAMENT_PRESETS } from '../js/model/presets.js';
 
 const base = { W: 2.4, D: 0.08, T: 1.6, S: 1, turns: 4.5, hand: 1, mirror: false };
@@ -157,4 +158,37 @@ test('the largest spine is measured in millimetres, only when there are spines',
   const tall = buildPrintMesh({ ...shape, spineH: 2 * shape.spineH }, { size: 80 }).spine;
   assert.ok(tall.height > 1.5 * large.height);
   assert.ok(tall.base <= large.base && tall.base > 0.9 * large.base);
+});
+
+test('the line drawing and the mesh as tubes: closed, outward, sized solids, one tube per line', () => {
+  const shells = [
+    ['snail', { ...base }],
+    ['bivalve (mirror)', { ...PRESETS.almeja }],
+    [
+      'ribs, cords and spines',
+      { ...base, ribN: 12, ribH: 0.1, ribW: 0.4, cordN: 7, cordH: 0.08, cordW: 0.4, spineN: 6, spineH: 0.5, spineW: 0.4 },
+    ],
+  ];
+  for (const [label, p] of shells) {
+    const shell = buildShell({ ...p, grow: 1, segPerTurn: 48, segPhi: 24, spiralLines: 8, ringsPerTurn: 12, size: 4 });
+    for (const [kind, segments] of [
+      ['lines', shell.lineIndices],
+      ['mesh', triangleEdges(shell.indices)],
+    ]) {
+      for (const [size, diameter] of [
+        [80, 1.2],
+        [40, 0.6],
+      ]) {
+        const wire = buildWireMesh({ positions: shell.positions, segments }, { size, diameter });
+        assert.ok(wire.tubes > 0, `${label} ${kind}: has tubes`);
+        assertPrintable(wire, size, `${label} ${kind} ${size} mm, ${diameter} mm`);
+      }
+    }
+  }
+  // Without relief, the plain snail: one tube per spiral line and one per growth line
+  const plain = buildShell({ ...base, grow: 1, segPerTurn: 48, segPhi: 24, spiralLines: 8, ringsPerTurn: 12, size: 4 });
+  const wire = buildWireMesh({ positions: plain.positions, segments: plain.lineIndices }, { size: 80, diameter: 1.2 });
+  assert.ok(wire.tubes <= 8 + 12 * 4.5 + 1, `at most one tube per line (${wire.tubes})`);
+  // Each edge of a triangle mesh once
+  assert.equal(triangleEdges([0, 1, 2, 2, 1, 3]).length / 2, 5);
 });

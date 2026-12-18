@@ -4,7 +4,7 @@
  * TIFF encoding, the 3D files (STL, 3MF, GLB) and the PDF sheet (ui/pdf.js).
  */
 import * as THREE from 'three';
-import { buildPrintMesh, to3MF, toSTL } from '../export/export3d.js';
+import { buildPrintMesh, buildWireMesh, to3MF, toSTL, triangleEdges } from '../export/export3d.js';
 import { FIXED_SIZES, MAX_SIDE, encodeTIFF, fitFrame, plateLayout, slugify } from '../export/imagefile.js';
 import { t, tPreset } from '../i18n/i18n.js';
 import { hasOrnament } from '../model/ornament.js';
@@ -375,15 +375,44 @@ let printCache = { key: '', mesh: null };
 function printOptions() {
   const size = THREE.MathUtils.clamp(parseFloat($('exSize').value) || 80, 20, 300);
   const wall = THREE.MathUtils.clamp(parseFloat($('exWall').value) || 1.2, 0.4, 6);
-  return { size, wall };
+  const strut = THREE.MathUtils.clamp(parseFloat($('exStrut').value) || 1.2, 0.4, 5);
+  return { size, wall, strut, model: /** @type {'solid' | 'lines' | 'mesh'} */ ($('exPrintModel').value) };
 }
 
+/**
+ * The printable model: the solid with a wall, or the line drawing as tubes (the
+ * growth and spiral lines with the numbers of Appearance, or the edges of the mesh
+ * at low resolution), always for the whole grown shell.
+ */
 function printMesh() {
-  const { size, wall } = printOptions();
+  const { size, wall, strut, model } = printOptions();
   const shape = { ...pickShape(state), ...(hasOrnament(state) ? pickOrnament(state) : {}) };
-  const key = JSON.stringify({ shape, size, wall });
-  if (printCache.key !== key) printCache = { key, mesh: buildPrintMesh(shape, { size, wall }) };
+  const drawing =
+    model === 'lines' ? { quality: state.quality, spiralLines: state.spiralLines, ringsPerTurn: state.ringsPerTurn } : { quality: 'low' };
+  const key = JSON.stringify(model === 'solid' ? { shape, size, wall } : { shape, size, strut, model, drawing });
+  if (printCache.key !== key) {
+    let mesh;
+    if (model === 'solid') mesh = buildPrintMesh(shape, { size, wall });
+    else {
+      const shell = live.shellAt({ grow: 1, ...drawing });
+      const segments = model === 'lines' ? shell.lineIndices : triangleEdges(shell.indices);
+      mesh = { ...buildWireMesh({ positions: shell.positions, segments }, { size, diameter: strut }), spine: null };
+    }
+    printCache = { key, mesh };
+  }
   return printCache.mesh;
+}
+/** File name of the printable model: its size and, for the line models, which one. */
+const printFile = (ext) => {
+  const { size, model } = printOptions();
+  return `${fileStem()}_${model === 'solid' ? '' : `${model}_`}${size}mm.${ext}`;
+};
+/** The wall for the solid, the line thickness for the line models. */
+function syncPrintModel() {
+  const solidModel = printOptions().model === 'solid';
+  $('exWallField').hidden = !solidModel;
+  $('exStrutField').hidden = solidModel;
+  updatePrintDims();
 }
 
 let dimsTimer = 0;
@@ -403,7 +432,7 @@ function updatePrintDims() {
 
 /** STL for 3D printing, with the size and wall of the export window. */
 export function exportSTL() {
-  downloadBlob(toSTL(printMesh(), shellName()), 'model/stl', `${fileStem()}_${printOptions().size}mm.stl`);
+  downloadBlob(toSTL(printMesh(), shellName()), 'model/stl', printFile('stl'));
 }
 
 // --- GLB with colour ----------------------------------------------------------
@@ -607,7 +636,8 @@ export function initExport(ctx) {
     updateViewImageSize();
     updatePlatePreview();
   });
-  for (const id of ['exSize', 'exWall']) $(id).addEventListener('input', updatePrintDims);
+  for (const id of ['exSize', 'exWall', 'exStrut']) $(id).addEventListener('input', updatePrintDims);
+  $('exPrintModel').addEventListener('change', syncPrintModel);
 
   $('exRes').addEventListener('change', updateViewImageSize);
   for (const id of ['exW', 'exH']) $(id).addEventListener('input', updateViewImageSize);
@@ -643,7 +673,7 @@ export function initExport(ctx) {
   $('exStl').addEventListener('click', (e) => busy(e.currentTarget, exportSTL));
   $('ex3mf').addEventListener('click', (e) =>
     busy(e.currentTarget, async () => {
-      downloadBlob(await to3MF(printMesh(), shellName()), 'model/3mf', `${fileStem()}_${printOptions().size}mm.3mf`);
+      downloadBlob(await to3MF(printMesh(), shellName()), 'model/3mf', printFile('3mf'));
     }),
   );
   $('exGlb').addEventListener('click', (e) => busy(e.currentTarget, exportGLB));
