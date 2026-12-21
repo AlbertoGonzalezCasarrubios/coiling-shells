@@ -7,6 +7,7 @@ All notable changes to this project are documented in this file. The format is b
 ### Added
 - 3D printing: besides the solid with a wall, *Model* can export the growth and spiral lines (with the numbers set in *Appearance*) or the mesh at low resolution as tubes of a chosen thickness, in STL or 3MF: a wire sculpture of the shell. Lines that continue one another become a single tube, crossing tubes overlap and near the apex they fuse into a solid tip. The printing tips explain how to print them.
 - *Mesh opacity* in *Appearance*.
+- [VALIDATION.md](VALIDATION.md), Section 3: four figures of the method, drawn from two real scans (*Dactylioceras commune* and *Trochus niloticus*, both CC0) with the measurement itself (`tools/validation/method-figures.mjs`): the points with the fitted spiral motion and the points left out, all points in one half-plane with Raup's ellipse, the sectors and resamples of the bootstrap, W from the venter, and the scan beside Raup's shell built with its measured values. They replace the figure of four axial sections.
 - The margin profile of the advanced pigment controls has a slider for the moment of growth it shows, from the apex (0 %) to the aperture (100 %), linked to the slider of the profile on the 3D view; clicking or dragging on the space–time record still works.
 
 ### Changed

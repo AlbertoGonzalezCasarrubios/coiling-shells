@@ -62,6 +62,18 @@ Twenty-one 3D models from museum and teaching collections, published on Sketchfa
 5. **A second method for W.** On planispiral shells W is measured again on the outline of the shell in its median plane, the venter, which is a logarithmic spiral: positions rather than normals.
 6. **Raup's shell against the scan.** Raup's shell is built by the app's `buildShell` with the measured W, D, T, S, coiling direction and number of whorls, aligned with the scan by a similarity (rotation, translation and scale, since the scans have no common units; a search over the turn about the axis, then ICP with Horn's closed-form step; Besl & McKay 1992, Horn 1987), and the distances between the two surfaces are measured relative to the diagonal of the shell's bounding box.
 
+![How a scan is measured, on a scan of Dactylioceras commune and one of Trochus niloticus: the scan, the points with the fitted spiral motion, all points in one half-plane with Raup's ellipse, and the distance to Raup's shell](images/validation-method.png)
+
+*How a scan is measured (steps 2, 3 and 6), on two scans: Dactylioceras commune PRI 76785, planispiral, and Trochus niloticus, ffish.asia, trochospiral (both CC0). a, e: the scan, drawn as a dense sample of its surface. b, f: the 6 000 points sampled on it; blue, the points that follow the fitted spiral motion; orange, those Tukey's weights leave out; black dot, the apex; dashed, the axis; arrows, the velocity of the motion, tangent to the surface. c, g: every point taken to one half-plane through the axis by undoing its turn and its scaling, with the whorls of Raup's ellipse fitted to them (red), each W times the previous one. d, h: distance from each point of the scan to Raup's shell built with the measured values and aligned on the scan, relative to the size of the shell. The figures of this section are drawn by [`tools/validation/method-figures.mjs`](../tools/validation/method-figures.mjs), which runs the measurement with the seeds of `measure.mjs`, so every value drawn is the one in the table.*
+
+![The 24 sectors of azimuth in two halves, and the values of W of the 40 resamples, for both scans](images/validation-uncertainty.png)
+
+*Uncertainty (step 4). a, c: the 24 sectors of azimuth, seen along the axis; blue and orange, the two halves measured independently. b, d: W of the 40 resamples of sectors (blue), their 95 % interval, and W of the whole shell (red) and of each half (orange).*
+
+![The venter of Dactylioceras in its median plane with the logarithmic spiral fitted to it, and ln r against the angle](images/validation-venter.png)
+
+*W from the venter (step 5), Dactylioceras commune PRI 76785. a: points of the scan within 1 % of its size of the median plane (grey), the outermost point in each of 180 angles about the fitted centre (blue) and the logarithmic spiral fitted to them over the last whorl (red). b: the same outermost points as ln r against the angle along the last whorl; the slope of the line gives W = 1.50, against 1.55 from the surface motion. The first angles, next to the aperture, lie off the line.*
+
 **Checked on shells of known parameters.** [`tests/inverse.test.mjs`](../tests/inverse.test.mjs) builds shells with `raup.js`, keeps only the surface a scanner sees from outside and measures them on every push: W, D, T, S and the coiling direction come back within 1 %; with noise of 1 % of the size and the first whorls broken off, within 3–5 %; with ribs and spiral cords, within 3–10 %. Ribs were the hardest case: with the usual cut of Tukey's biweight (4.685) they lowered W by up to 15 %, which a tighter cut (3) removes.
 
 **When a measurement is not determined.** After a first run over all the scans, one rule was fixed for every shell: a measurement is reported as *not determined* when the 95 % interval of W spans more than a factor 1.5, or when the surface does not follow a spiral motion (median angle between the normals and the motion above 0.3 rad). Shells cut through their median plane hold half of each generating curve, so only W is measured on them.
@@ -99,9 +111,9 @@ Twenty-one 3D models from museum and teaching collections, published on Sketchfa
 
 *D ≤ 0*: the fitted section reaches across the axis (Raup's model draws it as D = 0, a solid axis). *In its region*: the shell lies in the region of its group in the app's W–D morphospace (Section 5), at its T and its D (also below 0); nautiloids have no region. The full results, with the agreement of the two halves and all the distances, are in [`tools/validation/results.json`](../tools/validation/results.json).
 
-![Axial sections of four scanned shells with the whorls of Raup's model fitted to them](images/validation-sections.svg)
+![A scan of Dactylioceras and one of Trochus beside Raup's shell built with their measured values, and the distance between them](images/validation-scan-model.png)
 
-*Axial sections of four scans (grey: every point of the scan taken along its spiral to one half-plane through the axis; red: the fitted whorls of Raup's model; dashed: the coiling axis), each with the apex up and the three wide shells at the same height. Top: Nautilus pompilius PRI 70573 (CC0) and Biomphalaria pfeifferi NHM (CC BY, NHM Imaging); below: Dactylioceras commune PRI 76785 (CC0); right: Terebra RISD Nature Lab (CC BY).*
+*The scan and Raup's shell built by the app with its measured W, D, T and S, aligned on it by a similarity (step 6): Dactylioceras commune PRI 76785 (a–c) and Trochus niloticus, ffish.asia (d–f), both CC0. c, f: distance from each point of the scan to Raup's shell, relative to the size of the shell; root mean square 0.8 % and 1.9 %.*
 
 ![Bland–Altman plots of the measurements](images/validation-bland-altman.svg)
 

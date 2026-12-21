@@ -176,5 +176,10 @@ export function compareWithModel(scan, m, turns, size) {
     modelToScan: stats(toScan),
     hausdorff: Math.max(Math.max(...toModel), Math.max(...toScan)),
     model: moved,
+    // For the figures of method-figures.mjs: the distance of each scan point, and the
+    // model's mesh with the similarity that aligns it (x ↦ s R x + t)
+    toModel,
+    shell: { positions: shell.positions, indices: shell.indices },
+    similarity: { R, s, t },
   };
 }

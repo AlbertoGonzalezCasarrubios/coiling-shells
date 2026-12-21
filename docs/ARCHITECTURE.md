@@ -79,9 +79,12 @@ docs/manual/          User manual in English: en.html, manual.css, the PDF, and 
 package.json          Scripts (test, lint, format), Prettier settings and development dependencies (npm ci)
 tools/validation/     Validation on 3D scans of real shells (docs/VALIDATION.md): meshes.json lists them,
                       download.mjs fetches them into other/mallas/, measure.mjs measures them (with
-                      js/model/inverse.js), report.mjs writes the table and figures; lib/ holds the GLB
-                      reader, the preparation of the meshes and the comparison with the model;
-                      section-error.mjs measures the expected error of the fit to an axial section
+                      js/model/inverse.js), report.mjs writes the table and the Bland–Altman figure,
+                      method-figures.mjs draws the figures of the method from two scans; lib/ holds the
+                      GLB reader, the preparation of the meshes, steps shared by measure.mjs and
+                      method-figures.mjs, the comparison with the model and the drawing of the figures
+                      (figure-page.js); section-error.mjs measures the expected error of the fit to an
+                      axial section
 tools/patterns/       Pigmentation patterns measured (docs/VALIDATION.md, Section 6): oliva-bas.mjs is
                       Meinhardt's OLIVA.BAS written again, measure.mjs compares it with the engine and
                       checks the convergence of the presets (npm run patterns)

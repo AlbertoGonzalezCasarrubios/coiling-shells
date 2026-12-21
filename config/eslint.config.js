@@ -19,6 +19,11 @@ export default [
     languageOptions: { globals: globals.node },
   },
   {
+    // Drawn in a browser page by tools/validation/method-figures.mjs
+    files: ['tools/validation/lib/figure-page.js'],
+    languageOptions: { globals: globals.browser },
+  },
+  {
     // Playwright tests: Node, with functions that run in the page
     files: ['tests/visual/*.spec.mjs'],
     languageOptions: { globals: { ...globals.node, ...globals.browser } },

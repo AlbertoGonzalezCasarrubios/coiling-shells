@@ -1,8 +1,7 @@
 // Measures Raup's parameters on the 3D models of real shells downloaded by
 // download.mjs, and compares each shell with the one Raup's model builds from
 // them. Writes tools/validation/results.json and, for each shell, a drawing of
-// its axial section with the fitted whorls (other/mallas/<id>/section-*.svg, and the
-// data of the figure in section-*.json, for report.mjs).
+// its axial section with the fitted whorls (other/mallas/<id>/section-*.svg).
 //
 //   node tools/validation/measure.mjs            every mesh in other/mallas/
 //   node tools/validation/measure.mjs <id> ...   only these
@@ -24,101 +23,16 @@ import { readGlb, samplePoints } from './lib/mesh.mjs';
 import { boxiness, components, flatFace, sizeOf, splitValves, subMesh } from './lib/prepare.mjs';
 import { fitRaupSurface, fitSpiralMotion } from '../../js/model/inverse.js';
 import { compareWithModel } from './lib/compare.mjs';
-import { median, nelderMead, quantile, rng } from '../../js/model/numeric.js';
+import { SECTORS, remeasure, sectors, venterSpiral } from './lib/steps.mjs';
+import { quantile, rng } from '../../js/model/numeric.js';
 
 const DIR = new URL('../../other/mallas/', import.meta.url);
 const OUT = new URL('results.json', import.meta.url);
 const { meshes } = JSON.parse(readFileSync(new URL('meshes.json', import.meta.url), 'utf8'));
 const POINTS = 6000,
-  BOOT = 40,
-  SECTORS = 24;
+  BOOT = 40;
 
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-
-/** Indices of the points in each sector of azimuth about the axis. */
-function sectors(points, axis, apex) {
-  const ref = Math.abs(axis[0]) < 0.9 ? [1, 0, 0] : [0, 1, 0];
-  const c = [axis[1] * ref[2] - axis[2] * ref[1], axis[2] * ref[0] - axis[0] * ref[2], axis[0] * ref[1] - axis[1] * ref[0]];
-  const e1 = c.map((x) => x / Math.hypot(...c));
-  const e2 = [axis[1] * e1[2] - axis[2] * e1[1], axis[2] * e1[0] - axis[0] * e1[2], axis[0] * e1[1] - axis[1] * e1[0]];
-  const out = Array.from({ length: SECTORS }, () => []);
-  for (let i = 0; i < points.length / 3; i++) {
-    const q = [points[3 * i] - apex[0], points[3 * i + 1] - apex[1], points[3 * i + 2] - apex[2]];
-    let t = Math.atan2(dot(q, e2), dot(q, e1));
-    if (t < 0) t += 2 * Math.PI;
-    out[Math.min(SECTORS - 1, Math.floor((t / (2 * Math.PI)) * SECTORS))].push(i);
-  }
-  return out;
-}
-
-/**
- * W, D, T and S of a subset of the points, with the same estimator as the whole
- * shell (spiral motion, then axis, apex and ellipse together), started from the
- * solution of the whole shell so that every resample is fitted the same way.
- */
-function remeasure(points, normals, ids, whole) {
-  const motion = fitSpiralMotion(points, normals, ids, whole);
-  const sub = new Float64Array(ids.length * 3);
-  ids.forEach((i, j) => sub.set(points.subarray(3 * i, 3 * i + 3), 3 * j));
-  const fit = fitRaupSurface(sub, motion, { start: whole.x, maxEval: 1500 });
-  return { W: fit.W, D: fit.D, S: fit.S, T: fit.T };
-}
-
-/**
- * W of a planispiral shell cut through its median plane: the outer edge of the cut
- * (the venter of the last whorl) is a logarithmic spiral r = r₀ e^{kθ} over one
- * whorl, and W = e^{2πk}. The centre is fitted with it.
- */
-function medianSpiralW(points, normal, centre) {
-  const ref = Math.abs(normal[0]) < 0.9 ? [1, 0, 0] : [0, 1, 0];
-  const c = [normal[1] * ref[2] - normal[2] * ref[1], normal[2] * ref[0] - normal[0] * ref[2], normal[0] * ref[1] - normal[1] * ref[0]];
-  const e1 = c.map((x) => x / Math.hypot(...c));
-  const e2 = [normal[1] * e1[2] - normal[2] * e1[1], normal[2] * e1[0] - normal[0] * e1[2], normal[0] * e1[1] - normal[1] * e1[0]];
-  const n = points.length / 3;
-  const P = Array.from({ length: n }, (_, i) => {
-    const q = [points[3 * i] - centre[0], points[3 * i + 1] - centre[1], points[3 * i + 2] - centre[2]];
-    return [dot(q, e1), dot(q, e2)];
-  });
-  const BINS = 180;
-  const envelope = (cx, cy) => {
-    const rmax = new Float64Array(BINS);
-    for (const [x, y] of P) {
-      let t = Math.atan2(y - cy, x - cx);
-      if (t < 0) t += 2 * Math.PI;
-      const b = Math.min(BINS - 1, Math.floor((t / (2 * Math.PI)) * BINS));
-      rmax[b] = Math.max(rmax[b], Math.hypot(x - cx, y - cy));
-    }
-    return rmax;
-  };
-  const fit = (cx, cy) => {
-    const rmax = envelope(cx, cy);
-    const ap = rmax.indexOf(Math.max(...rmax));
-    let best = null;
-    for (const dir of [1, -1]) {
-      // From just past the aperture, in the direction of growth, round to the aperture
-      const xs = [],
-        ys = [];
-      for (let j = 1; j <= BINS; j++) {
-        const b = (((ap + dir * j) % BINS) + BINS) % BINS;
-        if (rmax[b] > 0) (xs.push((2 * Math.PI * j) / BINS), ys.push(Math.log(rmax[b])));
-      }
-      const mx = xs.reduce((a, b) => a + b, 0) / xs.length,
-        my = ys.reduce((a, b) => a + b, 0) / ys.length;
-      let sxy = 0,
-        sxx = 0;
-      xs.forEach((x, i) => ((sxy += (x - mx) * (ys[i] - my)), (sxx += (x - mx) ** 2)));
-      const k = sxy / sxx;
-      const res = ys.map((y, i) => Math.abs(y - my - k * (xs[i] - mx)));
-      const cost = median(res);
-      if (k > 0 && (!best || cost < best.cost)) best = { k, cost };
-    }
-    return best ?? { k: 0, cost: 1e9 };
-  };
-  const scale = Math.max(...P.map(([x, y]) => Math.hypot(x, y)));
-  const opt = nelderMead(([cx, cy]) => fit(cx * scale, cy * scale).cost, [0, 0], [0.05, 0.05], { maxEval: 400 });
-  const { k, cost } = fit(opt.x[0] * scale, opt.x[1] * scale);
-  return { W: Math.exp(2 * Math.PI * k), residual: cost };
-}
 
 /** The axial section with the fitted whorls, as SVG. */
 function sectionSvg(fit, title) {
@@ -209,7 +123,10 @@ function measurePiece(mesh, label, seed, cut) {
       const q = [dense[3 * i] - fit.apex[0], dense[3 * i + 1] - fit.apex[1], dense[3 * i + 2] - fit.apex[2]];
       if (Math.abs(dot(q, fit.axis)) < 0.01 * size) near.push(dense[3 * i], dense[3 * i + 1], dense[3 * i + 2]);
     }
-    if (near.length > 300) report.venterW = { ...medianSpiralW(Float64Array.from(near), fit.axis, fit.apex), points: near.length / 3 };
+    if (near.length > 300) {
+      const { W, residual } = venterSpiral(Float64Array.from(near), fit.axis, fit.apex);
+      report.venterW = { W, residual, points: near.length / 3 };
+    }
   }
   // A shell cut through its median plane holds half of each generating curve: D, S
   // and T cannot be measured on it
@@ -223,18 +140,6 @@ function measurePiece(mesh, label, seed, cut) {
   const cmp = compareWithModel({ points, normals }, fit, turns, size);
   report.distances = { scanToModel: cmp.scanToModel, modelToScan: cmp.modelToScan, hausdorff: cmp.hausdorff };
   report.svg = sectionSvg(fit, label);
-  // The section and the fitted ellipse, for the figure of report.mjs
-  const { r, h } = fit.section;
-  const round = (v) => Number(v.toPrecision(4));
-  report.sectionData = {
-    W: fit.W,
-    D: fit.D,
-    T: fit.T,
-    S: fit.S,
-    ellipse: Object.fromEntries(['R', 'H', 'A', 'B'].map((k) => [k, fit.ellipse[k]])),
-    r: Array.from(r, round),
-    h: Array.from(h, round),
-  };
   return report;
 }
 
@@ -281,9 +186,7 @@ for (const m of meshes) {
     try {
       const rep = measurePiece(subMesh(mesh, part.keep), label, 11 + i, m.cut);
       writeFileSync(new URL(`section-${i + 1}.svg`, dir), rep.svg);
-      writeFileSync(new URL(`section-${i + 1}.json`, dir), JSON.stringify(rep.sectionData));
       delete rep.svg;
-      delete rep.sectionData;
       results.push({ ...base, piece: part.label || null, droppedPieces: dropped, ...rep });
       console.log(
         `✓ ${m.id}${part.label ? ` ${part.label}` : ''}: W ${rep.W.toFixed(3)} [${rep.ci95.W.map((v) => v.toFixed(2)).join('–')}]  D ${rep.D.toFixed(3)}  T ${rep.T.toFixed(2)}  S ${rep.S.toFixed(2)}  hand ${rep.hand}  inliers ${rep.inliers.toFixed(2)}  scan→model RMS ${(100 * rep.distances.scanToModel.rms).toFixed(1)} %${rep.venterW ? `  W(venter) ${rep.venterW.W.toFixed(3)}` : ''}${rep.onlyW ? '  (only W)' : ''}${rep.determined ? '' : '  NOT DETERMINED'}  ${((Date.now() - t0) / 1000).toFixed(0)} s`,
