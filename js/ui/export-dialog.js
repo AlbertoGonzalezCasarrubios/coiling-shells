@@ -4,7 +4,8 @@
  * TIFF encoding, the 3D files (STL, 3MF, GLB) and the PDF sheet (ui/pdf.js).
  */
 import * as THREE from 'three';
-import { buildPrintMesh, buildWireMesh, to3MF, toSTL, triangleEdges } from '../export/export3d.js';
+import { buildPrintMesh, buildWireMesh, sparseMeshEdges, squareRowsPerTurn, to3MF, toSTL } from '../export/export3d.js';
+import { hexRgb, printColours } from '../export/print-colour.js';
 import { FIXED_SIZES, MAX_SIDE, encodeTIFF, fitFrame, plateLayout, slugify } from '../export/imagefile.js';
 import { t, tPreset } from '../i18n/i18n.js';
 import { hasOrnament } from '../model/ornament.js';
@@ -12,6 +13,7 @@ import { PRESETS } from '../model/presets.js';
 import { formulaParts } from './formulas.js';
 import { drawMorphoOn } from './morphospace-chart.js';
 import { exportPDF as makePDF } from './pdf.js';
+import { showPrintPreview } from './print-preview.js';
 import {
   axis,
   axisMat,
@@ -376,32 +378,98 @@ function printOptions() {
   const size = THREE.MathUtils.clamp(parseFloat($('exSize').value) || 80, 20, 300);
   const wall = THREE.MathUtils.clamp(parseFloat($('exWall').value) || 1.2, 0.4, 6);
   const strut = THREE.MathUtils.clamp(parseFloat($('exStrut').value) || 1.2, 0.4, 5);
-  return { size, wall, strut, model: /** @type {'solid' | 'lines' | 'mesh'} */ ($('exPrintModel').value) };
+  const cells = parseInt($('exMeshCells').value, 10) || 12;
+  const colour = /** @type {'none' | 'two' | 'full' | 'drawing'} */ ($('exPrintColour').value);
+  return { size, wall, strut, cells, colour, model: /** @type {'solid' | 'lines' | 'mesh'} */ ($('exPrintModel').value) };
+}
+
+/**
+ * The surface for the printable mesh: a grid with `cells` cells around the aperture
+ * and as many rows per whorl as make them about square, each cell drawn over a few
+ * cells of a finer grid so the tubes follow the surface.
+ */
+function sparseMesh(cells) {
+  const step = Math.ceil(48 / cells);
+  const probeRows = 2 * cells * Math.max(1, Math.log10(state.W));
+  const probe = live.gridAt({ grow: 1, segPhi: cells * step, segPerTurn: Math.round(probeRows) * step });
+  const rows = squareRowsPerTurn(probe, Math.round(probeRows) * step, cells);
+  const shell = live.gridAt({ grow: 1, segPhi: cells * step, segPerTurn: rows * step });
+  return { positions: shell.positions, segments: sparseMeshEdges(shell.grid, step), surface: shell };
 }
 
 /**
  * The printable model: the solid with a wall, or the line drawing as tubes (the
- * growth and spiral lines with the numbers of Appearance, or the edges of the mesh
- * at low resolution), always for the whole grown shell.
+ * growth and spiral lines with the numbers of Appearance, or a mesh of triangles
+ * with the density chosen), always for the whole grown shell.
  */
 function printMesh() {
-  const { size, wall, strut, model } = printOptions();
+  const { size, wall, strut, cells, model } = printOptions();
   const shape = { ...pickShape(state), ...(hasOrnament(state) ? pickOrnament(state) : {}) };
   const drawing =
-    model === 'lines' ? { quality: state.quality, spiralLines: state.spiralLines, ringsPerTurn: state.ringsPerTurn } : { quality: 'low' };
+    model === 'lines' ? { quality: state.quality, spiralLines: state.spiralLines, ringsPerTurn: state.ringsPerTurn } : { cells };
   const key = JSON.stringify(model === 'solid' ? { shape, size, wall } : { shape, size, strut, model, drawing });
   if (printCache.key !== key) {
     let mesh;
     if (model === 'solid') mesh = buildPrintMesh(shape, { size, wall });
     else {
-      const shell = live.shellAt({ grow: 1, ...drawing });
-      const segments = model === 'lines' ? shell.lineIndices : triangleEdges(shell.indices);
-      mesh = { ...buildWireMesh({ positions: shell.positions, segments }, { size, diameter: strut }), spine: null };
+      let drawn;
+      if (model === 'lines') {
+        const shell = live.shellAt({ grow: 1, ...drawing });
+        drawn = { positions: shell.positions, segments: shell.lineIndices, surface: shell };
+      } else drawn = sparseMesh(cells);
+      mesh = {
+        ...buildWireMesh(drawn, { size, diameter: strut }),
+        spine: null,
+        surface: { uvs: drawn.surface.uvs, colors: drawn.surface.colors },
+      };
     }
     printCache = { key, mesh };
   }
   return printCache.mesh;
 }
+let colourCache = { key: '', mesh: null, colours: null };
+/**
+ * Colours of the printable model for the 3MF and the preview (js/export/print-colour.js),
+ * or null without colour: the pattern if one is shown, otherwise the shell colour (with
+ * the growth bands in full colour). The inner wall takes the inside colour of the 3D
+ * view in full colour, and the shell colour for filaments, so that no third colour appears.
+ */
+function printMeshColours() {
+  const { colour } = printOptions();
+  if (colour === 'none') return null;
+  const mesh = printMesh();
+  // The line models in the colour of the lines and the mesh in Appearance
+  if (colour === 'drawing') {
+    const c = hexRgb($('lineColor').value);
+    const key = `drawing ${$('lineColor').value}`;
+    if (colourCache.mesh === mesh && colourCache.key === key) return colourCache.colours;
+    const colours = new Uint8Array(mesh.positions.length);
+    for (let k = 0; k < colours.length; k += 3) colours.set(c, k);
+    colourCache = { key, mesh, colours };
+    return colours;
+  }
+  const withPattern = pattern.on && !!live.patternValues();
+  const key = JSON.stringify({
+    colour,
+    withPattern,
+    pattern: withPattern ? pattern : null,
+    shell: $('shellColor').value,
+    bands: $('bands').checked,
+  });
+  if (colourCache.mesh === mesh && colourCache.key === key) return colourCache.colours;
+  let record = null;
+  if (withPattern) {
+    const { width, height } = patternCanvas;
+    const pixels = patternCanvas.getContext('2d').getImageData(0, 0, width, height).data;
+    record = { width, height, pixels, base: hexRgb(pattern.base), pigment: hexRgb(pattern.pigment) };
+  }
+  const shell = hexRgb(withPattern ? pattern.base : $('shellColor').value);
+  const inner = colour === 'two' ? shell : shell.map((c) => Math.round(c + 0.55 * (255 - c)));
+  const colours = printColours(mesh, mesh.surface, { mode: colour, colour: shell, inner, bands: $('bands').checked, pattern: record });
+  colourCache = { key, mesh, colours };
+  return colours;
+}
+
 /** File name of the printable model: its size and, for the line models, which one. */
 const printFile = (ext) => {
   const { size, model } = printOptions();
@@ -412,6 +480,11 @@ function syncPrintModel() {
   const solidModel = printOptions().model === 'solid';
   $('exWallField').hidden = !solidModel;
   $('exStrutField').hidden = solidModel;
+  $('exMeshCellsField').hidden = printOptions().model !== 'mesh';
+  // The colour of the lines only for the line models
+  const drawing = /** @type {HTMLOptionElement} */ ($('exPrintColour').querySelector('[value="drawing"]'));
+  drawing.disabled = solidModel;
+  if (solidModel && $('exPrintColour').value === 'drawing') $('exPrintColour').value = 'none';
   updatePrintDims();
 }
 
@@ -419,7 +492,9 @@ let dimsTimer = 0;
 function updatePrintDims() {
   clearTimeout(dimsTimer);
   dimsTimer = setTimeout(() => {
-    const { dims, spine } = printMesh();
+    const model = printMesh();
+    const { dims, spine } = model;
+    showPrintPreview($('exPrintPreview'), model, { colours: printMeshColours(), perTriangle: printOptions().colour === 'two' });
     const [x, y, z] = dims.map((d) => d.toFixed(0));
     $('exDims').textContent = t('ex.dims', x, y, z);
     // Only with spines: warn when the largest ones are narrow or slender
@@ -638,6 +713,8 @@ export function initExport(ctx) {
   });
   for (const id of ['exSize', 'exWall', 'exStrut']) $(id).addEventListener('input', updatePrintDims);
   $('exPrintModel').addEventListener('change', syncPrintModel);
+  $('exMeshCells').addEventListener('change', updatePrintDims);
+  $('exPrintColour').addEventListener('change', updatePrintDims);
 
   $('exRes').addEventListener('change', updateViewImageSize);
   for (const id of ['exW', 'exH']) $(id).addEventListener('input', updateViewImageSize);
@@ -673,7 +750,12 @@ export function initExport(ctx) {
   $('exStl').addEventListener('click', (e) => busy(e.currentTarget, exportSTL));
   $('ex3mf').addEventListener('click', (e) =>
     busy(e.currentTarget, async () => {
-      downloadBlob(await to3MF(printMesh(), shellName()), 'model/3mf', printFile('3mf'));
+      const colours = printMeshColours();
+      downloadBlob(
+        await to3MF(printMesh(), shellName(), { colours, perTriangle: printOptions().colour === 'two' }),
+        'model/3mf',
+        printFile('3mf'),
+      );
     }),
   );
   $('exGlb').addEventListener('click', (e) => busy(e.currentTarget, exportGLB));

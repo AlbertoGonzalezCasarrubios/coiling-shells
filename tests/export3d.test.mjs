@@ -2,9 +2,19 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { inflateRawSync } from 'node:zlib';
-import { buildPrintMesh, buildWireMesh, checkClosed, signedVolume, toSTL, to3MF, triangleEdges } from '../js/export/export3d.js';
+import {
+  buildPrintMesh,
+  buildWireMesh,
+  checkClosed,
+  signedVolume,
+  sparseMeshEdges,
+  squareRowsPerTurn,
+  toSTL,
+  to3MF,
+} from '../js/export/export3d.js';
 import { buildShell } from '../js/model/raup.js';
 import { PRESETS, ORNAMENT_PRESETS } from '../js/model/presets.js';
+import { printColours } from '../js/export/print-colour.js';
 
 const base = { W: 2.4, D: 0.08, T: 1.6, S: 1, turns: 4.5, hand: 1, mirror: false };
 
@@ -121,6 +131,57 @@ test('3MF is a valid ZIP package with the model in millimetres', async () => {
   assert.equal((model.match(/<triangle /g) || []).length, mesh.indices.length / 3);
 });
 
+test('colour: every vertex knows where it comes from, and the 3MF stores the colours', async () => {
+  // A record of 8 × 4 pixels: base colour, with the pigment in the columns 4–7
+  const BASE = [240, 220, 190],
+    PIG = [90, 40, 20],
+    INNER = [250, 245, 240];
+  const W = 8,
+    H = 4;
+  const pixels = new Uint8Array(W * H * 4);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) pixels.set([...(x >= 4 ? PIG : BASE), 255], 4 * (y * W + x));
+  const record = { width: W, height: H, pixels, base: BASE, pigment: PIG };
+  const solid = buildPrintMesh(base, { size: 40, wall: 1.2 });
+  const n = solid.positions.length / 3;
+  assert.equal(solid.source.length, n);
+  assert.equal(
+    solid.inside.reduce((a, b) => a + b, 0),
+    n / 2,
+    'half the vertices on the inner wall',
+  );
+  assert.ok(solid.source.every((s) => s >= 0 && s < solid.surface.uvs.length / 2));
+  const key = (c, v) => `${c[3 * v]},${c[3 * v + 1]},${c[3 * v + 2]}`;
+  // For filaments: only the two colours of the pattern (and the inner colour given)
+  const two = printColours(solid, solid.surface, { mode: 'two', colour: BASE, inner: BASE, pattern: record });
+  const seen = new Set(Array.from({ length: n }, (_, v) => key(two, v)));
+  assert.deepEqual([...seen].sort(), [BASE.join(), PIG.join()].sort());
+  // Full colour: blends between them, and the inside colour inside
+  const full = printColours(solid, solid.surface, { mode: 'full', colour: BASE, inner: INNER, pattern: record });
+  assert.ok(new Set(Array.from({ length: n }, (_, v) => key(full, v))).size > 3, 'blended colours');
+  for (let v = 0; v < n; v++) if (solid.inside[v]) assert.equal(key(full, v), INNER.join());
+  // Without a pattern: the shell colour, darker with the growth bands
+  const plain = printColours(solid, solid.surface, { mode: 'full', colour: BASE, inner: INNER });
+  const banded = printColours(solid, solid.surface, { mode: 'full', colour: BASE, inner: INNER, bands: true });
+  for (let v = 0; v < n; v++) if (!solid.inside[v]) assert.equal(key(plain, v), BASE.join());
+  assert.ok(banded.some((c, k) => c < plain[k]));
+  // Tubes: the source of each vertex is a point of the drawing
+  const shell = buildShell({ ...base, grow: 1, segPerTurn: 48, segPhi: 24, size: 4 });
+  const wire = buildWireMesh({ positions: shell.positions, segments: sparseMeshEdges(shell.grid, 2) }, { size: 40 });
+  assert.equal(wire.source.length, wire.positions.length / 3);
+  const tubeColours = printColours(wire, shell, { mode: 'two', colour: BASE, inner: BASE, pattern: record });
+  assert.equal(tubeColours.length, wire.positions.length);
+  // The 3MF: a colour group of the Materials extension, per vertex or per triangle
+  for (const perTriangle of [false, true]) {
+    const model = readZip(await to3MF(solid, 'Test', { colours: two, perTriangle })).files['3D/3dmodel.model'];
+    assert.match(model, /xmlns:m="http:\/\/schemas.microsoft.com\/3dmanufacturing\/material\/2015\/02"/);
+    assert.equal((model.match(/<m:color /g) || []).length, 2);
+    assert.equal((model.match(/<triangle [^>]*pid="2"/g) || []).length, solid.indices.length / 3);
+    assert.equal((model.match(/ p2="/g) || []).length, perTriangle ? 0 : solid.indices.length / 3);
+  }
+  const plainModel = readZip(await to3MF(solid, 'Test')).files['3D/3dmodel.model'];
+  assert.doesNotMatch(plainModel, /colorgroup|pid=/);
+});
+
 test('without compression in the browser, the 3MF is stored uncompressed and still valid', async () => {
   const mesh = buildPrintMesh(base, { size: 40, wall: 1.2 });
   const original = globalThis.CompressionStream;
@@ -173,7 +234,7 @@ test('the line drawing and the mesh as tubes: closed, outward, sized solids, one
     const shell = buildShell({ ...p, grow: 1, segPerTurn: 48, segPhi: 24, spiralLines: 8, ringsPerTurn: 12, size: 4 });
     for (const [kind, segments] of [
       ['lines', shell.lineIndices],
-      ['mesh', triangleEdges(shell.indices)],
+      ['mesh', sparseMeshEdges(shell.grid, 2)],
     ]) {
       for (const [size, diameter] of [
         [80, 1.2],
@@ -189,6 +250,43 @@ test('the line drawing and the mesh as tubes: closed, outward, sized solids, one
   const plain = buildShell({ ...base, grow: 1, segPerTurn: 48, segPhi: 24, spiralLines: 8, ringsPerTurn: 12, size: 4 });
   const wire = buildWireMesh({ positions: plain.positions, segments: plain.lineIndices }, { size: 80, diameter: 1.2 });
   assert.ok(wire.tubes <= 8 + 12 * 4.5 + 1, `at most one tube per line (${wire.tubes})`);
-  // Each edge of a triangle mesh once
-  assert.equal(triangleEdges([0, 1, 2, 2, 1, 3]).length / 2, 5);
+  // The sparse mesh: every other row and column of the grid and one diagonal per cell,
+  // each edge once, all on the grid; and fewer, thinner tubes than the full mesh
+  const grid = { rows: 11, cols: 9, copies: 1, count: 99 };
+  const edges = sparseMeshEdges(grid, 2);
+  const keys = new Set();
+  for (let k = 0; k < edges.length; k += 2) keys.add(Math.min(edges[k], edges[k + 1]) * 1000 + Math.max(edges[k], edges[k + 1]));
+  assert.equal(keys.size, edges.length / 2, 'each edge once');
+  // 6 growth lines × 8 segments, 4 spiral lines × 10 segments, 5 × 4 cells × 2 steps of diagonal
+  assert.equal(edges.length / 2, 6 * 8 + 4 * 10 + 5 * 4 * 2);
+  const fine = buildShell({ ...base, grow: 1, segPerTurn: 48, segPhi: 48, size: 4 });
+  const dense = buildWireMesh({ positions: fine.positions, segments: sparseMeshEdges(fine.grid, 2) }, { size: 80 });
+  const sparse = buildWireMesh({ positions: fine.positions, segments: sparseMeshEdges(fine.grid, 6) }, { size: 80 });
+  assertPrintable(sparse, 80, 'sparse mesh');
+  assert.ok(sparse.indices.length < dense.indices.length / 2, 'a sparser mesh has fewer triangles');
+  // Rows per whorl that make the cells about square, whatever the shape: at the aperture,
+  // a cell is about as long along the spiral as it is wide around the aperture
+  for (const [name, p] of Object.entries(PRESETS)) {
+    for (const cells of [12, 4]) {
+      const step = Math.ceil(48 / cells);
+      const probe = buildShell({ ...p, grow: 1, segPhi: cells * step, segPerTurn: 2 * cells * step, size: 4 });
+      const rows = squareRowsPerTurn(probe, 2 * cells * step, cells);
+      const s = buildShell({ ...p, grow: 1, segPhi: cells, segPerTurn: rows, size: 4 });
+      const { rows: n, cols } = s.grid;
+      const P = s.positions;
+      const d = (a, b) => Math.hypot(P[3 * a] - P[3 * b], P[3 * a + 1] - P[3 * b + 1], P[3 * a + 2] - P[3 * b + 2]);
+      let around = 0,
+        along = 0;
+      for (let j = 0; j < cols - 1; j++) {
+        const k = (n - 1) * cols + j;
+        around += d(k, k + 1) / (cols - 1);
+        along += d(k, k - cols) / (cols - 1);
+      }
+      if (rows > 2)
+        assert.ok(
+          along / around > 0.6 && along / around < 1.6,
+          `${name}, ${cells} cells: cells about square (${(along / around).toFixed(2)})`,
+        );
+    }
+  }
 });

@@ -103,12 +103,23 @@
 .text::placeholder { color: var(--muted); opacity: 0.8; }
 .ex-row .status { align-self: center; }
 .ex-preview { width: 100%; aspect-ratio: 3 / 2.17; object-fit: contain; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
+.ex-print { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 12px 18px; align-items: start; }
+.ex-print-controls { display: flex; flex-direction: column; gap: 10px; }
+.ex-print-preview { margin: 0; display: flex; flex-direction: column; gap: 4px; }
+.ex-print-preview canvas {
+  display: block; width: 100%; aspect-ratio: 1; border: 1px solid var(--border); border-radius: 8px;
+  background: var(--surface); cursor: grab; touch-action: none;
+}
+.ex-print-preview canvas:active { cursor: grabbing; }
+.ex-print-preview figcaption { font-size: 11.5px; color: var(--muted); }
 .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--surface); }
 .btn.primary:hover { color: var(--surface); filter: brightness(1.08); }
 .btn:disabled { opacity: 0.6; cursor: progress; }
 .note.warn { color: var(--text); background: var(--accent-soft); border-radius: 6px; padding: 6px 8px; }
 @media (max-width: 700px) {
   .export-body { grid-template-columns: 1fr; }
+  .ex-print { grid-template-columns: 1fr; }
+  .ex-print-preview { max-width: 320px; }
 }
 
 .ex-options { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 6px; padding: 0 2px; }

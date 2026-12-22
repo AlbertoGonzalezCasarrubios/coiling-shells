@@ -25,7 +25,10 @@ const END_WINDOW = Math.PI / 3;
  *   Raup's parameters and, optionally, the ornament
  * @param {{ size?: number, wall?: number }} [opt]  size: largest dimension (mm); wall: thickness (mm)
  * @returns {{ positions: Float32Array, indices: Uint32Array, dims: number[],
- *   spine: { height: number, base: number } | null }}  spine: largest spine in mm (see buildShell)
+ *   spine: { height: number, base: number } | null, source: Int32Array, inside: Uint8Array,
+ *   surface: { uvs: Float32Array, colors: Float32Array } }}  spine: largest spine in mm (see
+ *   buildShell); source: the vertex of the surface each vertex comes from, inside: 1 on the
+ *   inner wall, surface: the texture coordinates and colours of the surface (for printColours)
  */
 export function buildPrintMesh(shape, { size = 80, wall = 1.2 } = {}) {
   const boost = Math.max(1, Math.log10(Math.max(shape.W, 1)));
@@ -55,6 +58,8 @@ export function buildPrintMesh(shape, { size = 80, wall = 1.2 } = {}) {
 
   const nPer = rows * U;
   const pos = new Float32Array(copies * nPer * 2 * 3);
+  const source = new Int32Array(copies * nPer * 2),
+    inside = new Uint8Array(copies * nPer * 2);
   const tris = [];
   const outer = (c, i, j) => c * nPer * 2 + i * U + ((j + U) % U);
   const inner = (c, i, j) => outer(c, i, j) + nPer;
@@ -110,6 +115,8 @@ export function buildPrintMesh(shape, { size = 80, wall = 1.2 } = {}) {
           const inPlane = norm([n[0] - along * planeN[0], n[1] - along * planeN[1], n[2] - along * planeN[2]]);
           if (inPlane[0] || inPlane[1] || inPlane[2]) n = inPlane;
         }
+        source[outer(c, i, j)] = source[inner(c, i, j)] = c * count + i * cols + j;
+        inside[inner(c, i, j)] = 1;
         const o = outer(c, i, j) * 3,
           q = inner(c, i, j) * 3;
         pos[o] = p[0];
@@ -217,26 +224,65 @@ export function buildPrintMesh(shape, { size = 80, wall = 1.2 } = {}) {
     dims: [0, 1, 2].map((a) => (max[a] - min[a]) * fit),
     // Largest spine in millimetres (to warn when spines are too thin to print)
     spine: shell.spine && { height: shell.spine.height * fit, base: shell.spine.base * fit },
+    source,
+    inside,
+    surface: { uvs: shell.uvs, colors: shell.colors },
   };
 }
 
 /**
- * Edges of a triangle mesh, each once, as pairs of vertex indices.
- * @param {ArrayLike<number>} indices
- * @returns {Uint32Array}
+ * Rows per whorl that make the cells of a mesh with `cells` cells around the aperture
+ * about as long as they are wide. The shell is self-similar, so the ratio is the
+ * same everywhere and is measured at the aperture: its length against how far it
+ * moves along the spiral in one whorl.
+ * @param {{ positions: ArrayLike<number>, grid: { rows: number, cols: number } }} shell
+ * @param {number} segPerTurn  rows per whorl of that shell's grid
+ * @param {number} cells
  */
-export function triangleEdges(indices) {
-  const seen = new Set();
+export function squareRowsPerTurn({ positions: P, grid: { rows, cols } }, segPerTurn, cells) {
+  const at = (i, j) => 3 * (i * cols + j);
+  const dist = (a, b) => Math.hypot(P[a] - P[b], P[a + 1] - P[b + 1], P[a + 2] - P[b + 2]);
+  const last = rows - 1;
+  let around = 0,
+    along = 0;
+  for (let j = 0; j < cols - 1; j++) {
+    around += dist(at(last, j), at(last, j + 1));
+    along += dist(at(last, j), at(last - 1, j));
+  }
+  along /= cols - 1;
+  return Math.max(2, Math.round((cells * along * segPerTurn) / (around || 1)));
+}
+
+/**
+ * A sparser mesh drawn on a finer grid: every `step`-th growth line (counted from
+ * the aperture, plus the apex) and every `step`-th spiral line, and one diagonal
+ * across each cell, as in the triangles of the surface. The lines follow the fine
+ * grid, so they lie on the surface and keep its curvature.
+ * @param {{ rows: number, cols: number, copies: number, count: number }} grid
+ *   the grid of a built shell (cols − 1 a multiple of `step`)
+ * @param {number} step  fine cells in each cell of the sparse mesh
+ * @returns {Uint32Array}  pairs of vertex indices
+ */
+export function sparseMeshEdges({ rows, cols, copies, count }, step) {
+  const segPhi = cols - 1,
+    last = rows - 1;
+  const lineRows = [];
+  for (let i = last; i > 0; i -= step) lineRows.push(i);
+  lineRows.push(0);
+  lineRows.reverse();
   const out = [];
-  for (let t = 0; t < indices.length; t += 3) {
-    for (let e = 0; e < 3; e++) {
-      const a = indices[t + e],
-        b = indices[t + ((e + 1) % 3)];
-      const key = a < b ? a * 2 ** 26 + b : b * 2 ** 26 + a;
-      if (!seen.has(key)) {
-        seen.add(key);
-        out.push(a, b);
-      }
+  for (let c = 0; c < copies; c++) {
+    const v = (i, j) => c * count + i * cols + (j % segPhi);
+    for (const i of lineRows) for (let j = 0; j < segPhi; j++) out.push(v(i, j), v(i, j + 1));
+    for (let j = 0; j < segPhi; j += step) for (let i = 0; i < last; i++) out.push(v(i, j), v(i + 1, j));
+    // Diagonals from (row a, column j + step) to (row b, column j); near the apex the
+    // first cell can be lower than it is wide
+    for (let m = 0; m + 1 < lineRows.length; m++) {
+      const a = lineRows[m],
+        d = lineRows[m + 1] - a;
+      for (let j = 0; j < segPhi; j += step)
+        for (let t = 0; t < d; t++)
+          out.push(v(a + t, j + step - Math.round((t * step) / d)), v(a + t + 1, j + step - Math.round(((t + 1) * step) / d)));
     }
   }
   return new Uint32Array(out);
@@ -260,7 +306,8 @@ export function triangleEdges(indices) {
  * @param {{ positions: ArrayLike<number>, segments: ArrayLike<number> }} drawing
  *   points in the frame of the 3D view (y up) and pairs of indices into them
  * @param {{ size?: number, diameter?: number, sides?: number }} [opt]
- * @returns {{ positions: Float32Array, indices: Uint32Array, dims: number[], tubes: number }}
+ * @returns {{ positions: Float32Array, indices: Uint32Array, dims: number[], tubes: number, source: Int32Array }}
+ *   source: the point of the drawing each vertex comes from (for printColours)
  */
 export function buildWireMesh({ positions: P, segments }, { size = 80, diameter = 1.2, sides = 8 } = {}) {
   // Points used, in print coordinates (Three.js (X, Y, Z) → (X, −Z, Y)), scaled so
@@ -283,7 +330,8 @@ export function buildWireMesh({ positions: P, segments }, { size = 80, diameter 
   // Weld points at the same place (the seam of the surface and its repeated column)
   const eps = 1e-4;
   const ids = new Map(),
-    pts = [];
+    pts = [],
+    first = [];
   const weld = new Map();
   for (const i of used) {
     const p = at(i).map((v) => v * scale);
@@ -291,6 +339,7 @@ export function buildWireMesh({ positions: P, segments }, { size = 80, diameter 
     if (!ids.has(key)) {
       ids.set(key, pts.length);
       pts.push(p);
+      first.push(i);
     }
     weld.set(i, ids.get(key));
   }
@@ -349,23 +398,25 @@ export function buildWireMesh({ positions: P, segments }, { size = 80, diameter 
       line.reverse();
       closed = extend(line);
     }
-    lines.push({ pts: line.map((v) => pts[v]), closed });
+    lines.push({ pts: line.map((v) => pts[v]), src: line.map((v) => first[v]), closed });
   }
 
   const pos = [],
-    tris = [];
+    tris = [],
+    src = [];
   let tubes = 0;
   const minStep = r;
   for (const line of lines) {
     // Points closer than the radius are merged (the ends are kept)
-    const q = [line.pts[0]];
+    const q = [line.pts[0]],
+      qs = [line.src[0]];
     for (let k = 1; k < line.pts.length; k++) {
       const last = k === line.pts.length - 1 && !line.closed;
-      if (Math.hypot(...sub(line.pts[k], q[q.length - 1])) >= minStep) q.push(line.pts[k]);
-      else if (last && q.length > 1) q[q.length - 1] = line.pts[k];
+      if (Math.hypot(...sub(line.pts[k], q[q.length - 1])) >= minStep) (q.push(line.pts[k]), qs.push(line.src[k]));
+      else if (last && q.length > 1) ((q[q.length - 1] = line.pts[k]), (qs[qs.length - 1] = line.src[k]));
     }
     let closed = line.closed;
-    if (closed && q.length > 3 && Math.hypot(...sub(q[q.length - 1], q[0])) < minStep) q.pop();
+    if (closed && q.length > 3 && Math.hypot(...sub(q[q.length - 1], q[0])) < minStep) (q.pop(), qs.pop());
     if (closed && q.length < 3) closed = false;
     if (q.length < 2) continue;
     const m = q.length;
@@ -402,6 +453,7 @@ export function buildWireMesh({ positions: P, segments }, { size = 80, diameter 
         const c = Math.cos(a) * r,
           s = Math.sin(a) * r;
         pos.push(q[k][0] + c * N[k][0] + s * B[0], q[k][1] + c * N[k][1] + s * B[1], q[k][2] + c * N[k][2] + s * B[2]);
+        src.push(qs[k]);
       }
     }
     const v = (k, j) => base + (k % m) * sides + (j % sides);
@@ -415,8 +467,10 @@ export function buildWireMesh({ positions: P, segments }, { size = 80, diameter 
       // Flat caps at both ends
       const c0 = pos.length / 3;
       pos.push(...q[0]);
+      src.push(qs[0]);
       const c1 = pos.length / 3;
       pos.push(...q[m - 1]);
+      src.push(qs[m - 1]);
       for (let j = 0; j < sides; j++) {
         tris.push(c0, v(0, j + 1), v(0, j));
         tris.push(c1, v(m - 1, j), v(m - 1, j + 1));
@@ -443,6 +497,7 @@ export function buildWireMesh({ positions: P, segments }, { size = 80, diameter 
     indices: new Uint32Array(tris),
     dims: [0, 1, 2].map((a) => (hi[a] - lo[a]) * fit),
     tubes,
+    source: Int32Array.from(src),
   };
 }
 
@@ -523,18 +578,52 @@ export function toSTL({ positions: p, indices: ix }, name = 'shell') {
 /**
  * 3MF (a ZIP package with the model in millimetres). Asynchronous: the model
  * is compressed when the runtime supports CompressionStream.
+ *
+ * With colours (printColours), they are written as a colour group of the 3MF
+ * Materials and Properties extension: one colour per vertex, blended across each
+ * triangle (full colour), or one colour per triangle (`perTriangle`, the colour
+ * of most of its vertices), so that each triangle can be given a filament.
+ * @param {{ positions: ArrayLike<number>, indices: ArrayLike<number> }} mesh
+ * @param {string} [name]
+ * @param {{ colours?: Uint8Array | null, perTriangle?: boolean }} [opt]  colours: r, g, b of each vertex
  */
-export async function to3MF({ positions: p, indices: ix }, name = 'Shell') {
+export async function to3MF({ positions: p, indices: ix }, name = 'Shell', { colours = null, perTriangle = false } = {}) {
   const v = [];
   for (let k = 0; k < p.length; k += 3) v.push(`<vertex x="${r(p[k])}" y="${r(p[k + 1])}" z="${r(p[k + 2])}"/>`);
+  // Colour of each vertex as an index into the colour group
+  let group = '',
+    props = '';
+  const ci = colours && new Int32Array(p.length / 3);
+  if (colours) {
+    const index = new Map(),
+      list = [];
+    for (let k = 0; k < ci.length; k++) {
+      const key = (colours[3 * k] << 16) | (colours[3 * k + 1] << 8) | colours[3 * k + 2];
+      if (!index.has(key)) {
+        index.set(key, list.length);
+        list.push(key);
+      }
+      ci[k] = index.get(key);
+    }
+    group = `<m:colorgroup id="2">${list.map((key) => `<m:color color="#${key.toString(16).padStart(6, '0').toUpperCase()}"/>`).join('')}</m:colorgroup>`;
+    props = ' pid="2" pindex="0"';
+  }
   const t = [];
-  for (let k = 0; k < ix.length; k += 3) t.push(`<triangle v1="${ix[k]}" v2="${ix[k + 1]}" v3="${ix[k + 2]}"/>`);
+  for (let k = 0; k < ix.length; k += 3) {
+    const [a, b, c] = [ix[k], ix[k + 1], ix[k + 2]];
+    let attr = '';
+    if (ci && perTriangle) {
+      const most = ci[b] === ci[c] ? ci[b] : ci[a];
+      attr = ` pid="2" p1="${most}"`;
+    } else if (ci) attr = ` pid="2" p1="${ci[a]}" p2="${ci[b]}" p3="${ci[c]}"`;
+    t.push(`<triangle v1="${a}" v2="${b}" v3="${c}"${attr}/>`);
+  }
   const esc = (s) => s.replace(/[<>&"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' })[c]);
   const model = `<?xml version="1.0" encoding="UTF-8"?>
-<model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">
+<model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02"${colours ? ' xmlns:m="http://schemas.microsoft.com/3dmanufacturing/material/2015/02"' : ''}>
 <metadata name="Title">${esc(name)}</metadata>
 <metadata name="Application">Coiling Shells: Form and Colour</metadata>
-<resources><object id="1" type="model" name="${esc(name)}"><mesh>
+<resources>${group}<object id="1" type="model" name="${esc(name)}"${props}><mesh>
 <vertices>${v.join('')}</vertices>
 <triangles>${t.join('')}</triangles>
 </mesh></object></resources>

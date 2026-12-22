@@ -707,12 +707,25 @@
       <section class="ex-card wide">
         <h3 data-i18n="ex.print">3D printing</h3>
         <p class="note" data-i18n="ex.print.desc"></p>
+        <div class="ex-print">
+        <div class="ex-print-controls">
         <div class="ex-row">
           <label class="field"><span data-i18n="ex.printModel">Model</span>
             <select id="exPrintModel" class="select">
               <option value="solid" selected data-i18n="ex.printModel.solid">Solid with a wall</option>
               <option value="lines" data-i18n="ex.printModel.lines">Growth and spiral lines, as tubes</option>
-              <option value="mesh" data-i18n="ex.printModel.mesh">Mesh (low resolution), as tubes</option>
+              <option value="mesh" data-i18n="ex.printModel.mesh">Mesh of triangles, as tubes</option>
+            </select>
+          </label>
+          <label class="field" id="exMeshCellsField" hidden><span data-i18n="ex.meshCells">Mesh cells around the aperture</span>
+            <select id="exMeshCells" class="select">
+              <option value="24">24</option>
+              <option value="16">16</option>
+              <option value="12" selected>12</option>
+              <option value="8">8</option>
+              <option value="6">6</option>
+              <option value="4">4</option>
+              <option value="3">3</option>
             </select>
           </label>
         </div>
@@ -722,10 +735,26 @@
           <label class="field" id="exStrutField" hidden><span data-i18n="ex.strut">Line thickness (mm)</span><input type="number" id="exStrut" class="num" min="0.4" max="5" step="0.1" value="1.2" /></label>
           <span class="status" id="exDims"></span>
         </div>
+        <div class="ex-row">
+          <label class="field"><span data-i18n="ex.printColour">Colour (3MF only)</span>
+            <select id="exPrintColour" class="select">
+              <option value="none" selected data-i18n="ex.printColour.none">None: the shape only</option>
+              <option value="two" data-i18n="ex.printColour.two">For filaments: one colour per triangle</option>
+              <option value="full" data-i18n="ex.printColour.full">Full colour, as in the 3D view</option>
+              <option value="drawing" data-i18n="ex.printColour.drawing">The colour of the lines in Appearance</option>
+            </select>
+          </label>
+        </div>
         <p class="note warn" id="exSpineWarn" hidden></p>
         <div class="ex-row">
           <button type="button" class="btn primary" id="exStl" data-i18n="ex.stl">Download STL</button>
           <button type="button" class="btn primary" id="ex3mf" data-i18n="ex.3mf">Download 3MF</button>
+        </div>
+        </div>
+        <figure class="ex-print-preview">
+          <canvas id="exPrintPreview" data-i18n-title="ex.printPreview.label"></canvas>
+          <figcaption data-i18n="ex.printPreview">Preview: drag to turn it, scroll to zoom</figcaption>
+        </figure>
         </div>
         <div class="recipes" data-i18n-html="ex.print.tips"></div>
       </section>

@@ -722,6 +722,8 @@ initExport({
     surfaceAt: (quality) => surfaceGeometry(buildAtQuality({ ...state, quality })),
     // The current shell with some settings changed (for the printable line models)
     shellAt: (p) => buildAtQuality({ ...state, ...p }),
+    // The current shell on a given grid (for the sparse printable mesh)
+    gridAt: (p) => buildShell({ ...state, ...p, size: SHELL_SIZE }),
   },
 });
 

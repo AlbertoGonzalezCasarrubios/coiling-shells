@@ -234,7 +234,16 @@ const SHOTS = [
   { name: 'appearance', url: '#m=both', js: `__m.$('#lookMenu').open = true`, clip: '#lookMenu .look-menu' },
   { name: 'wizard', url: '', js: `__m.click('#openWizard'); __m.click('#wzNext'); __m.click('#wzNext')`, wait: 9000 },
   { name: 'challenge', url: '', js: `__m.click('#openChallenge')`, wait: 7000 },
-  { name: 'export', url: `#${NAUTILUS}&pg=1&pp=nautilus`, js: `__m.click('#openExport')`, wait: 9000 },
+  // The export window alone, at its cards: PDF, image and 3D printing (the mesh as tubes,
+  // coloured for two filaments, with its preview)
+  {
+    name: 'export',
+    url: `#${NAUTILUS}&pg=1&pp=nautilus`,
+    height: 1100,
+    js: `__m.click('#openExport'); __m.select('#exPrintModel', 'mesh'); __m.select('#exMeshCells', '8'); __m.select('#exPrintColour', 'two'); __m.$('#exPdf').closest('section').scrollIntoView({ block: 'start' })`,
+    clip: '#exportDlg',
+    wait: 9000,
+  },
   { name: 'about', url: '', js: `__m.click('#openInfo')`, wait: 5000 },
   // Cover: a Turritella drawn with all its lines, light on black
   {
