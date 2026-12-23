@@ -7,14 +7,18 @@ import {
   buildWireMesh,
   checkClosed,
   signedVolume,
+  SPARSE_MESH_VERTICES,
   sparseMeshEdges,
+  sparseMeshRows,
+  sparsePrintMesh,
   squareRowsPerTurn,
   toSTL,
   to3MF,
 } from '../js/export/export3d.js';
 import { buildShell } from '../js/model/raup.js';
 import { PRESETS, ORNAMENT_PRESETS } from '../js/model/presets.js';
-import { printColours } from '../js/export/print-colour.js';
+import { insideColour, printColours } from '../js/export/print-colour.js';
+import * as THREE from 'three';
 
 const base = { W: 2.4, D: 0.08, T: 1.6, S: 1, turns: 4.5, hand: 1, mirror: false };
 
@@ -289,4 +293,165 @@ test('the line drawing and the mesh as tubes: closed, outward, sized solids, one
         );
     }
   }
+});
+
+// The printable mesh as the export window builds it (live.gridAt is buildShell with the current shape)
+const sparseOf = (p, cells) => sparsePrintMesh((q) => buildShell({ ...p, ...q, size: 4 }), cells, p);
+
+test('sparse mesh rows: the vertex limit leaves normal shells alone and bounds tight coils', () => {
+  // Every shape and ornamented preset: square cells, measured on the whole shell, as if there were no limit
+  const shapes = [...Object.entries(PRESETS)];
+  for (const [name, o] of Object.entries(ORNAMENT_PRESETS)) if (o.shape) shapes.push([name, { ...o.shape, ...o.orn }]);
+  for (const [name, p] of shapes) {
+    for (const cells of [24, 12, 3]) {
+      const step = Math.ceil(48 / cells);
+      const probeRows = Math.round(2 * cells * Math.max(1, Math.log10(p.W))) * step;
+      const probe = buildShell({ ...p, grow: 1, segPhi: cells * step, segPerTurn: probeRows, size: 4 });
+      assert.equal(sparseOf(p, cells).rows, squareRowsPerTurn(probe, probeRows, cells), `${name}, ${cells} cells: not limited`);
+    }
+  }
+  // D = 0.9, N = 20 (also with the mirror valve and a fraction of a whorl), and W = 10⁴ with
+  // N = 20: the fine grid stays within the limit, with at least 2 rows per whorl
+  const tight = [];
+  for (const W of [1.01, 1.1])
+    for (const mirror of [false, true]) for (const turns of [20, 19.75]) tight.push({ W, mirror, turns, D: 0.9 });
+  tight.push({ W: 1e4, mirror: false, turns: 20, D: 0 });
+  for (const t of tight) {
+    for (const cells of [24, 12, 3]) {
+      const p = { ...base, T: 0, ...t };
+      const mesh = sparseOf(p, cells);
+      const label = `W ${t.W}, D ${t.D}, N ${t.turns}${t.mirror ? ', mirror' : ''}, ${cells} cells`;
+      assert.ok(mesh.rows >= 2, `${label}: at least 2 rows per whorl (${mesh.rows})`);
+      const { rows, cols, copies } = mesh.surface.grid;
+      assert.equal(mesh.positions.length / 3, rows * cols * copies);
+      assert.ok(rows * cols * copies <= SPARSE_MESH_VERTICES, `${label}: ${rows * cols * copies} vertices`);
+    }
+  }
+  // The arithmetic: never fewer than 2 rows, never more than square
+  assert.equal(sparseMeshRows(500, 24, 2, 20), Math.floor((SPARSE_MESH_VERTICES / 49 - 2) / (2 * 20)));
+  assert.equal(sparseMeshRows(500, 24, 2, 20, 2), Math.floor((SPARSE_MESH_VERTICES / 98 - 2) / (2 * 20)), 'both valves');
+  assert.equal(sparseMeshRows(50, 24, 2, 20), 50, 'square when under the limit');
+  assert.equal(sparseMeshRows(5, 3, 16, 0.1), 5, 'few whorls: square');
+  assert.equal(sparseMeshRows(100, 24, 2, 1e6), 2, 'floor of 2 rows');
+});
+
+test('insideColour: the colour mixed 55 % towards white in linear light, as THREE.Color.lerp', () => {
+  assert.deepEqual(insideColour([0x5a, 0x28, 0x14]), [203, 197, 196]);
+  const white = new THREE.Color('#ffffff');
+  for (const hex of ['#5a2814', '#000000', '#ffffff', '#f0dcbe', '#ff0000', '#00ff80', '#808080', '#123456']) {
+    const want = new THREE.Color(hex).lerp(white, 0.55).getHex(THREE.SRGBColorSpace);
+    const got = insideColour([1, 3, 5].map((k) => parseInt(hex.slice(k, k + 2), 16)));
+    // ±1: both round to 8 bits, from slightly different float paths
+    [want >> 16, (want >> 8) & 255, want & 255].forEach((w, k) => assert.ok(Math.abs(got[k] - w) <= 1, `${hex}[${k}]: ${got[k]} vs ${w}`));
+  }
+  assert.deepEqual(insideColour([255, 255, 255]), [255, 255, 255]);
+});
+
+test('colour: the pattern is read with v from the apex down and u around, bilinearly, ties to the base', () => {
+  // Rows: 0 = apex in colour A, the others colour B; columns all the same
+  const A = [200, 30, 30],
+    B = [30, 30, 200];
+  const W = 4,
+    H = 8;
+  const pixels = new Uint8Array(W * H * 4);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) pixels.set([...(y === 0 ? A : B), 255], 4 * (y * W + x));
+  const record = { width: W, height: H, pixels, base: B, pigment: A };
+  const solid = buildPrintMesh(base, { size: 40, wall: 1.2 });
+  const { uvs } = solid.surface;
+  const colours = printColours(solid, solid.surface, { mode: 'full', colour: B, inner: B, pattern: record });
+  const key = (v) => `${colours[3 * v]},${colours[3 * v + 1]},${colours[3 * v + 2]}`;
+  let nApex = 0,
+    nMouth = 0,
+    zApex = 0,
+    zMouth = 0;
+  for (let v = 0; v < solid.source.length; v++) {
+    if (solid.inside[v]) continue;
+    const vv = uvs[2 * solid.source[v] + 1],
+      z = solid.positions[3 * v + 2];
+    if (vv < 0.05) {
+      assert.equal(key(v), A.join(), 'near the apex: colour of row 0');
+      nApex++;
+      zApex += z;
+    } else if (vv > 0.9) {
+      assert.equal(key(v), B.join(), 'near the aperture: colour of the last rows');
+      nMouth++;
+      zMouth += z;
+    }
+  }
+  assert.ok(nApex > 0 && nMouth > 0, 'vertices at both ends');
+  // The apex is at the top of the print (z up), the aperture lower
+  assert.ok(zApex / nApex > zMouth / nMouth, 'apex above the aperture');
+  // Exact bilinear value with a 2 x 2 record (red channel: 0, 100 / 200, 40), one vertex
+  const one = (u, v, rec, o = {}) =>
+    printColours(
+      { source: [0], inside: [0] },
+      { uvs: [u, v], colors: [1, 1, 1] },
+      { mode: 'full', colour: [0, 0, 0], inner: [0, 0, 0], pattern: rec, ...o },
+    );
+  const px = new Uint8Array([0, 0, 0, 255, 100, 0, 0, 255, 200, 0, 0, 255, 40, 0, 0, 255]);
+  const rec2 = { width: 2, height: 2, pixels: px, base: [0, 0, 0], pigment: [255, 0, 0] };
+  assert.equal(one(0.5, 0.5, rec2)[0], 85, 'centre: (0 + 100) / 2 and (200 + 40) / 2, averaged');
+  assert.equal(one(0.375, 0.375, rec2)[0], 59, '(18.75 + 40)');
+  assert.equal(one(0.25, 0.75, rec2)[0], 200, 'on the centre of pixel (0, 1)');
+  assert.equal(one(0.75, 0.25, rec2)[0], 100, 'on the centre of pixel (1, 0)');
+  assert.equal(one(0, 0.25, rec2)[0], 50, 'u wraps around: between columns 1 and 0');
+  assert.equal(one(0.25, 0, rec2)[0], 0, 'v is clamped at the apex');
+  assert.equal(one(0.25, 1, rec2)[0], 200, 'v is clamped at the aperture');
+  // Two colours: equidistant goes to the base, nearer to the nearer
+  const flat = (r) => ({ width: 1, height: 1, pixels: new Uint8Array([r, 0, 0, 255]), base: [90, 0, 0], pigment: [110, 0, 0] });
+  assert.equal(one(0.5, 0.5, flat(100), { mode: 'two' })[0], 90, 'tie: base');
+  assert.equal(one(0.5, 0.5, flat(101), { mode: 'two' })[0], 110);
+  assert.equal(one(0.5, 0.5, flat(99), { mode: 'two' })[0], 90);
+  // The inside takes the inner colour, not the pattern
+  const inner = printColours(
+    { source: [0], inside: [1] },
+    { uvs: [0.5, 0.5], colors: [1, 1, 1] },
+    { mode: 'full', colour: [0, 0, 0], inner: [7, 8, 9], pattern: rec2 },
+  );
+  assert.deepEqual([...inner], [7, 8, 9]);
+});
+
+test('3MF per triangle: the colour of the majority of its vertices', async () => {
+  // Vertices 0, 1, 2, 3 and 4: colours A, A, B, B, C
+  const A = [255, 0, 0],
+    B = [0, 255, 0],
+    C = [0, 0, 255];
+  const colours = new Uint8Array([...A, ...A, ...B, ...B, ...C]);
+  const positions = new Float32Array(15).map((_, k) => k);
+  // [majority, indices]: every position of the odd one out, a repeated index, and three
+  // different colours, which take the colour of the first vertex
+  const cases = [
+    ['A', [0, 1, 2]],
+    ['A', [0, 2, 1]],
+    ['A', [2, 0, 1]],
+    ['B', [2, 3, 0]],
+    ['B', [3, 0, 2]],
+    ['B', [0, 2, 3]],
+    ['A', [0, 0, 4]],
+    ['A', [0, 2, 4]],
+    ['B', [2, 4, 0]],
+  ];
+  const indices = new Uint32Array(cases.flatMap(([, ix]) => ix));
+  const model = readZip(await to3MF({ positions, indices }, 'Test', { colours, perTriangle: true })).files['3D/3dmodel.model'];
+  const group = [...model.matchAll(/<m:color color="#([0-9A-F]{6})"/g)].map((m) => m[1]);
+  const hex = { A: 'FF0000', B: '00FF00' };
+  const tris = [...model.matchAll(/<triangle [^>]*p1="(\d+)"/g)].map((m) => group[+m[1]]);
+  assert.equal(tris.length, cases.length);
+  cases.forEach(([m], k) => assert.equal(tris[k], hex[m], `triangle ${k}`));
+});
+
+test('sparse mesh edges with an incomplete band next to the apex', () => {
+  // 10 rows, step 4: lines at rows 9, 5, 1 and the apex (0), so the first band is one row high
+  const rows = 10,
+    cols = 9,
+    step = 4;
+  const edges = sparseMeshEdges({ rows, cols, copies: 1, count: rows * cols }, step);
+  const keys = new Set();
+  for (let k = 0; k < edges.length; k += 2) {
+    assert.ok(edges[k] < rows * cols && edges[k + 1] < rows * cols, 'inside the grid');
+    keys.add(Math.min(edges[k], edges[k + 1]) * 1000 + Math.max(edges[k], edges[k + 1]));
+  }
+  assert.equal(keys.size, edges.length / 2, 'each edge once');
+  // 4 growth lines × 8 segments, 2 spiral lines × 9 segments, 9 rows × 2 cells of diagonal
+  assert.equal(edges.length / 2, 4 * 8 + 2 * 9 + 9 * 2);
 });

@@ -4,8 +4,8 @@
  * TIFF encoding, the 3D files (STL, 3MF, GLB) and the PDF sheet (ui/pdf.js).
  */
 import * as THREE from 'three';
-import { buildPrintMesh, buildWireMesh, sparseMeshEdges, squareRowsPerTurn, to3MF, toSTL } from '../export/export3d.js';
-import { hexRgb, printColours } from '../export/print-colour.js';
+import { buildPrintMesh, buildWireMesh, sparsePrintMesh, to3MF, toSTL } from '../export/export3d.js';
+import { hexRgb, insideColour, printColours } from '../export/print-colour.js';
 import { FIXED_SIZES, MAX_SIDE, encodeTIFF, fitFrame, plateLayout, slugify } from '../export/imagefile.js';
 import { t, tPreset } from '../i18n/i18n.js';
 import { hasOrnament } from '../model/ornament.js';
@@ -384,20 +384,6 @@ function printOptions() {
 }
 
 /**
- * The surface for the printable mesh: a grid with `cells` cells around the aperture
- * and as many rows per whorl as make them about square, each cell drawn over a few
- * cells of a finer grid so the tubes follow the surface.
- */
-function sparseMesh(cells) {
-  const step = Math.ceil(48 / cells);
-  const probeRows = 2 * cells * Math.max(1, Math.log10(state.W));
-  const probe = live.gridAt({ grow: 1, segPhi: cells * step, segPerTurn: Math.round(probeRows) * step });
-  const rows = squareRowsPerTurn(probe, Math.round(probeRows) * step, cells);
-  const shell = live.gridAt({ grow: 1, segPhi: cells * step, segPerTurn: rows * step });
-  return { positions: shell.positions, segments: sparseMeshEdges(shell.grid, step), surface: shell };
-}
-
-/**
  * The printable model: the solid with a wall, or the line drawing as tubes (the
  * growth and spiral lines with the numbers of Appearance, or a mesh of triangles
  * with the density chosen), always for the whole grown shell.
@@ -416,7 +402,7 @@ function printMesh() {
       if (model === 'lines') {
         const shell = live.shellAt({ grow: 1, ...drawing });
         drawn = { positions: shell.positions, segments: shell.lineIndices, surface: shell };
-      } else drawn = sparseMesh(cells);
+      } else drawn = sparsePrintMesh(live.gridAt, cells, state);
       mesh = {
         ...buildWireMesh(drawn, { size, diameter: strut }),
         spine: null,
@@ -428,6 +414,11 @@ function printMesh() {
   return printCache.mesh;
 }
 let colourCache = { key: '', mesh: null, colours: null };
+// Counts the patterns painted (pigment.js): the record is read from patternCanvas,
+// which changes only when a computation ends, after the settings that started it
+let patternPaints = 0;
+// ...and its two colours then: the settings may already hold those of the next one
+let paintedColours = { base: '#000000', pigment: '#000000' };
 /**
  * Colours of the printable model for the 3MF and the preview (js/export/print-colour.js),
  * or null without colour: the pattern if one is shown, otherwise the shell colour (with
@@ -452,7 +443,7 @@ function printMeshColours() {
   const key = JSON.stringify({
     colour,
     withPattern,
-    pattern: withPattern ? pattern : null,
+    pattern: withPattern ? patternPaints : null,
     shell: $('shellColor').value,
     bands: $('bands').checked,
   });
@@ -461,10 +452,10 @@ function printMeshColours() {
   if (withPattern) {
     const { width, height } = patternCanvas;
     const pixels = patternCanvas.getContext('2d').getImageData(0, 0, width, height).data;
-    record = { width, height, pixels, base: hexRgb(pattern.base), pigment: hexRgb(pattern.pigment) };
+    record = { width, height, pixels, base: hexRgb(paintedColours.base), pigment: hexRgb(paintedColours.pigment) };
   }
-  const shell = hexRgb(withPattern ? pattern.base : $('shellColor').value);
-  const inner = colour === 'two' ? shell : shell.map((c) => Math.round(c + 0.55 * (255 - c)));
+  const shell = hexRgb(withPattern ? paintedColours.base : $('shellColor').value);
+  const inner = colour === 'two' ? shell : insideColour(shell);
   const colours = printColours(mesh, mesh.surface, { mode: colour, colour: shell, inner, bands: $('bands').checked, pattern: record });
   colourCache = { key, mesh, colours };
   return colours;
@@ -494,7 +485,6 @@ function updatePrintDims() {
   dimsTimer = setTimeout(() => {
     const model = printMesh();
     const { dims, spine } = model;
-    showPrintPreview($('exPrintPreview'), model, { colours: printMeshColours(), perTriangle: printOptions().colour === 'two' });
     const [x, y, z] = dims.map((d) => d.toFixed(0));
     $('exDims').textContent = t('ex.dims', x, y, z);
     // Only with spines: warn when the largest ones are narrow or slender
@@ -502,6 +492,13 @@ function updatePrintDims() {
     const thin = spine && spine.height > 0 && (spine.base < Math.max(2, 2 * wall) || spine.height > 2.5 * spine.base);
     $('exSpineWarn').hidden = !thin;
     if (thin) $('exSpineWarn').textContent = t('ex.spineWarn', spine.height.toFixed(1), spine.base.toFixed(1));
+    // Last, so that the sizes are shown even if WebGL fails (too many contexts, context lost)
+    const preview = { colours: printMeshColours(), perTriangle: printOptions().colour === 'two' };
+    try {
+      showPrintPreview($('exPrintPreview'), model, preview);
+    } catch (err) {
+      console.warn('print preview', err);
+    }
   }, 120);
 }
 
@@ -636,15 +633,36 @@ export function openExport() {
   $('exLinesNote').hidden = state.mode !== 'lines';
   $('exGrid').disabled = !gridAvailable();
   syncPdfDrawing();
-  $('exPatternCard').classList.toggle('disabled', !(pattern.on && live.patternValues()));
-  $('exPattern').disabled = !(pattern.on && live.patternValues());
-  $('exPatternNone').hidden = pattern.on && !!live.patternValues();
+  syncPatternChoice();
   $('exName').placeholder = defaultShellName();
   fillFixedSizes();
   if (!exportDlg.open) exportDlg.showModal();
   updatePrintDims();
   updateViewImageSize();
   requestAnimationFrame(updatePlatePreview);
+}
+
+/** The pattern options, available once a pattern has been computed. */
+function syncPatternChoice() {
+  const ready = pattern.on && !!live.patternValues();
+  $('exPatternCard').classList.toggle('disabled', !ready);
+  $('exPattern').disabled = !ready;
+  $('exPatternNone').hidden = ready;
+}
+
+/**
+ * A new pattern has been painted (pigment.js, paintPattern) with these two colours:
+ * the 3MF colours read it again, and with the window open its pattern options and
+ * the preview follow it.
+ * @param {string} base
+ * @param {string} pigment
+ */
+export function patternPainted(base, pigment) {
+  patternPaints++;
+  paintedColours = { base, pigment };
+  if (!exportDlg.open) return;
+  syncPatternChoice();
+  updatePrintDims();
 }
 
 /** Fixed sizes in the size menus (after "Your screen", which depends on the device). */

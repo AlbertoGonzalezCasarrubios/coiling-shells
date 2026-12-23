@@ -10,7 +10,7 @@ import { t, tPattern } from '../i18n/i18n.js';
 import { PROFILE_WIDTH, simulatePattern } from '../model/meinhardt.js';
 import { unrolledProportions } from '../model/raup.js';
 import { DEFAULT_PATTERN, MODEL_DEFAULTS, PATTERN_PRESETS } from '../model/presets.js';
-import { downloadImage } from './export-dialog.js';
+import { downloadImage, patternPainted } from './export-dialog.js';
 import { formulaView, openInfo, scheduleFormula } from './formulas.js';
 import { innerMat, renderer, solidMat } from './scene.js';
 import { fromHash, state, writeHash } from './state.js';
@@ -159,6 +159,7 @@ export function paintPattern() {
   drawSpacetime();
   applyShellMaterial();
   updatePatternMessage();
+  patternPainted(pattern.base, pattern.pigment);
 }
 
 export let stView = 'time';

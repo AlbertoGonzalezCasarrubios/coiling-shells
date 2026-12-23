@@ -16,6 +16,12 @@ const toLinear = (c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
 const toSRGB = (c) => (c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055);
 /** '#rrggbb' → [r, g, b], 0–255. */
 export const hexRgb = (h) => [1, 3, 5].map((k) => parseInt(h.slice(k, k + 2), 16));
+/**
+ * The inside of the 3D view: the colour mixed 55 % of the way to white, in linear
+ * light, as THREE.Color.lerp does (pigment.js, applyShellMaterial).
+ * @param {number[]} rgb  0–255
+ */
+export const insideColour = (rgb) => rgb.map((x) => Math.round(255 * toSRGB(toLinear(x / 255) + 0.55 * (1 - toLinear(x / 255)))));
 
 /**
  * @param {{ source: ArrayLike<number>, inside?: ArrayLike<number> }} mesh  printable mesh

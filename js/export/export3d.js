@@ -253,6 +253,47 @@ export function squareRowsPerTurn({ positions: P, grid: { rows, cols } }, segPer
   return Math.max(2, Math.round((cells * along * segPerTurn) / (around || 1)));
 }
 
+/** Vertices of the fine grid a printable mesh is drawn on, at most (both valves together). */
+export const SPARSE_MESH_VERTICES = 200000;
+
+/**
+ * Rows per whorl of a printable mesh: as many as make its cells about square, but
+ * no more than keep the fine grid it is drawn on within SPARSE_MESH_VERTICES. Tight
+ * coils with many whorls (D near 1, N up to 20) would otherwise need a million
+ * vertices and millions of triangles; there the cells come out longer than wide.
+ * @param {number} square  rows per whorl for square cells (squareRowsPerTurn)
+ * @param {number} cells  cells around the aperture
+ * @param {number} step  fine cells in each cell
+ * @param {number} turns  whorls of the shell
+ * @param {number} [copies]  valves built (2 with the mirror valve)
+ */
+export function sparseMeshRows(square, cells, step, turns, copies = 1) {
+  // Rows of the fine grid that fit, less two for the apex row and the rounding of N
+  const budget = Math.floor((SPARSE_MESH_VERTICES / (copies * (cells * step + 1)) - 2) / (step * Math.max(turns, 0.25)));
+  return Math.max(2, Math.min(square, budget));
+}
+
+/**
+ * The drawing of a printable mesh with `cells` cells around the aperture, for
+ * buildWireMesh: a grid with about square cells (within SPARSE_MESH_VERTICES), each
+ * drawn over `step` cells of a finer grid so that the tubes follow the surface.
+ * The proportions of the cells are measured on a probe of at most one whorl, as the
+ * shell is self-similar.
+ * @param {(p: object) => { positions: Float32Array, uvs: Float32Array, colors: Float32Array,
+ *   grid: { rows: number, cols: number, copies: number, count: number } }} gridAt
+ *   builds the shell with some settings changed (buildShell with the current shape)
+ * @param {number} cells
+ * @param {{ W: number, turns: number, mirror?: boolean }} shape
+ */
+export function sparsePrintMesh(gridAt, cells, { W, turns, mirror = false }) {
+  const step = Math.ceil(48 / cells);
+  const probeRows = Math.round(2 * cells * Math.max(1, Math.log10(W))) * step;
+  const probe = gridAt({ grow: 1, turns: Math.min(turns, 1), segPhi: cells * step, segPerTurn: probeRows });
+  const rows = sparseMeshRows(squareRowsPerTurn(probe, probeRows, cells), cells, step, turns, mirror ? 2 : 1);
+  const shell = gridAt({ grow: 1, segPhi: cells * step, segPerTurn: rows * step });
+  return { positions: shell.positions, segments: sparseMeshEdges(shell.grid, step), surface: shell, rows };
+}
+
 /**
  * A sparser mesh drawn on a finer grid: every `step`-th growth line (counted from
  * the aperture, plus the apex) and every `step`-th spiral line, and one diagonal
