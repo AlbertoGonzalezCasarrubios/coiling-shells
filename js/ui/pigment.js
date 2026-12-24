@@ -162,7 +162,8 @@ export function paintPattern() {
   patternPainted(pattern.base, pattern.pigment);
 }
 
-export let stView = 'time';
+// The unrolled shell by default: it looks like the shell and needs no scrolling
+export let stView = 'shell';
 let stRect = { ox: 0, oy: 0, dw: 1, dh: 1 }; // drawn area, in CSS pixels
 let patternVersion = 0;
 let unrolledCache = { key: '', canvas: null };
@@ -284,8 +285,8 @@ export function drawSpacetime() {
     if (stView === 'shell') ctx.drawImage(unrolledImage(Math.round(dw * dpr), Math.round(dh * dpr)), ox * dpr, oy * dpr);
     else ctx.drawImage(patternCanvas, 0, 0, spacetime.width, spacetime.height);
   }
-  // In the advanced view the moment of the profile is marked
-  if (patternValues && $('tab-pigment').dataset.pmode === 'advanced') {
+  // The moment of the profile is marked
+  if (patternValues) {
     const row = profileRow ?? PATTERN_ROWS - 1;
     const { ox, oy, dw, dh } = stRect;
     const y = Math.min(spacetime.height - 1, (oy + rowToFrac(row) * dh) * dpr);
@@ -400,9 +401,9 @@ export function drawProfileOn(canvas, row, css, off) {
   line(aAt, col('--text'), 1.8, []);
   ctx.setLineDash([]);
 }
-// Choose the moment of the profile on the space–time record (advanced view)
+// Choose the moment of the profile on the space–time record
 function pickProfileRow(e) {
-  if ($('tab-pigment').dataset.pmode !== 'advanced' || !patternValues) return;
+  if (!patternValues) return;
   const r = spacetime.getBoundingClientRect();
   const f = Math.min(1, Math.max(0, (e.clientY - r.top - stRect.oy) / stRect.dh));
   profileRow = fracToRow(f);
@@ -760,7 +761,7 @@ export function setSecondLabel() {
 function setPigMode(mode) {
   $('tab-pigment').dataset.pmode = mode;
   qsa('#pigMode [data-pmode]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.pmode === mode)));
-  drawSpacetime(); // the moment marker and the profile only exist in the advanced view
+  drawSpacetime(); // the profile only exists in the advanced view
 }
 
 /** Connects this part of the interface to the rest of the app. */
@@ -796,6 +797,7 @@ export function initPigment(ctx) {
   patternCanvas.width = PATTERN_WIDTH;
   patternCanvas.height = PATTERN_ROWS;
   qsa('#stView [data-stview]').forEach((b) => b.addEventListener('click', () => setStView(b.dataset.stview)));
+  setStView(stView); // captions and note of the default view
   new ResizeObserver(drawSpacetime).observe(spacetime);
 
   new ResizeObserver(drawProfile).observe(profileCanvas);

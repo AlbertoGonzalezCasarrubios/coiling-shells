@@ -444,7 +444,9 @@ div.adv-only.insertion { gap: 4px; }
 /* The moment of growth that the profile shows, from the apex (0 %) to the aperture (100 %) */
 .profile-moment { display: block; margin-top: 10px; }
 .profile-moment-label { display: block; margin-bottom: 2px; font: 11px var(--font); color: var(--muted); }
-#tab-pigment[data-pmode='advanced'] .spacetime { cursor: crosshair; touch-action: none; }
+/* Click or drag to choose the moment of the profile; on touch screens, the advanced view keeps the drag for it */
+.spacetime { cursor: crosshair; touch-action: pan-y; }
+#tab-pigment[data-pmode='advanced'] .spacetime { touch-action: none; }
 .pattern-msg { margin: 0; font-size: 12px; line-height: 1.4; color: var(--text); background: var(--accent-soft); border-radius: 8px; padding: 8px 10px; }
 
 .link-btn { font: 500 12px var(--font); color: var(--accent); background: none; border: 0; cursor: pointer; padding: 2px 4px; }
